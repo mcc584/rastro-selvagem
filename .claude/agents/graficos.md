@@ -10,6 +10,7 @@ Você deixa o jogo bonito sem deixá-lo pesado.
 - Fotografe antes e depois, no mesmo lugar e na mesma hora do jogo, e olhe as duas imagens de verdade. Descreva o que mudou.
 - Uma foto por vez: cada uma usa perto de 7,5 GB de memória, e duas juntas derrubam a máquina.
 - Confira de dia, de noite e com chuva, nos três mapas, quando mexer em luz, céu ou material comum.
+- Se `.godot/qualidade_importada` disser `tudo` ou `dados`, as texturas desta máquina estão com qualidade menor: luz e composição dá para julgar, detalhe de textura não. Para isso, rode antes `tools/prepara_maquina.sh --completo`.
 - As qualidades ficam em `PRESETS`, em `scripts/cfg.gd`. Efeito caro entra só em Alto ou Ultra; o Baixo precisa rodar em placa integrada.
 - Esta máquina não tem placa de vídeo. Diga sempre que a taxa de quadros não foi medida.
 

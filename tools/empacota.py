@@ -37,6 +37,8 @@ def compacta(sai, itens):
     os.replace(sai + ".parte", sai); t = os.path.getsize(sai); assert t < LIMITE, "%s passou de 500 MB" % sai
     return "%s: %.0f MB" % (os.path.relpath(sai, RAIZ), t / 1e6)
 
+SO_EXE = "--so-exe" in sys.argv; marca = os.path.join(RAIZ, ".godot", "qualidade_importada"); q = open(marca).read().strip() if os.path.exists(marca) else "final"
+if q == "tudo" or q == "dados" and not SO_EXE: sys.exit("parou: nesta máquina as texturas foram importadas no modo rápido, com qualidade menor. Antes, rode tools/prepara_maquina.sh %s" % ("--exporta" if SO_EXE else "--completo"))
 t0 = time.time(); os.makedirs(P, exist_ok=True); os.makedirs(E, exist_ok=True); exe = os.path.join(P, "RastroSelvagem.exe"); docs = [os.path.join(B, n) for n in ("LEIA-ME.txt", "LICENCAS.txt")]
 lista = os.path.join(RAIZ, "assets", "partes.json")
 if "--so-exe" in sys.argv:

@@ -3,6 +3,9 @@
 ## Pedidos do dono
 (vazio)
 
+## Decisões do dono
+(vazio)
+
 ## Achados
 Rodada 1, escolhida pelo gerente. "Por leitura" quer dizer que ninguém rodou ainda: pode não se confirmar.
 

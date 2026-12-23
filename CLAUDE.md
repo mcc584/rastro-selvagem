@@ -28,7 +28,7 @@ Jogo de caça em primeira pessoa para Windows, feito em Godot 4.6.3 (Forward+, J
 - `github.com/mcc584/rastro-selvagem`, ramo `main`. É público: nada de chave, e-mail, nome de pessoa ou caminho deste computador em arquivo nenhum.
 - Só entra em `main` o que passou no portão `tudo`. Uma mensagem curta por mudança, em português, dizendo o que mudou para quem joga.
 - Nada com mais de 50 MB em um arquivo só. O jogo gerado (`build/partes/`, `build/envio/`) fica fora.
-- Computador novo: `tools/prepara_maquina.sh` instala o Godot e importa os arquivos.
+- Computador novo: `tools/prepara_maquina.sh` instala o Godot e importa tudo em um ou dois minutos, com as texturas em qualidade menor. Serve para testar. `--exporta` prepara a atualização pequena; `--completo` importa na qualidade final (mais de meia hora) e é obrigatório para gerar os três .zip ou julgar textura de perto; `--arte` instala o que os geradores de `tools/` usam. `cat .godot/qualidade_importada` diz em que modo a máquina está (sem o arquivo, é a final).
 
 ## Onde está cada coisa
 - `scenes/main.tscn` e `scripts/main.gd`: abertura, carregamento e fechamento.
