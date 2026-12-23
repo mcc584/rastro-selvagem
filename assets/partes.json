@@ -1,0 +1,23 @@
+[
+	{
+		"arquivo": "dados-1.pck",
+		"zip": "RastroSelvagem-1.zip",
+		"tam": 449917036,
+		"prova": "res://assets/animals/agua.json",
+		"conteudo": "ef2c3b1c7a5f305f36b10fa330f63968"
+	},
+	{
+		"arquivo": "dados-2.pck",
+		"zip": "RastroSelvagem-2.zip",
+		"tam": 607604572,
+		"prova": "res://assets/props/barraca.json",
+		"conteudo": "0729c70c604b11fe39f3e5049dffccf9"
+	},
+	{
+		"arquivo": "dados-3.pck",
+		"zip": "RastroSelvagem-3.zip",
+		"tam": 614912960,
+		"prova": "res://assets/maps/pantanal/agua.bin",
+		"conteudo": "d9114f986bb53bc6c2c001837c739c75"
+	}
+]

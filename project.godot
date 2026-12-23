@@ -1,0 +1,83 @@
+config_version=5
+
+[application]
+config/name="Rastro Selvagem"
+config/version="1.0.0"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.6", "Forward Plus")
+config/icon="res://icon.png"
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0.02, 0.022, 0.02, 1)
+
+[autoload]
+
+Cfg="*res://scripts/cfg.gd"
+Perfil="*res://scripts/perfil.gd"
+Som="*res://scripts/som.gd"
+Rede="*res://scripts/rede.gd"
+
+[display]
+window/size/viewport_width=1600
+window/size/viewport_height=900
+window/size/mode=2
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[importer_defaults]
+
+texture={
+"compress/high_quality": true,
+"compress/mode": 2,
+"mipmaps/generate": true
+}
+
+[physics]
+common/physics_ticks_per_second=60
+common/max_physics_steps_per_frame=8
+3d/physics_engine="Jolt Physics"
+common/physics_interpolation=true
+
+[rendering]
+
+textures/canvas_textures/default_texture_filter=2
+renderer/rendering_method="forward_plus"
+textures/default_filters/anisotropic_filtering_level=4
+lights_and_shadows/directional_shadow/size=4096
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
+occlusion_culling/use_occlusion_culling=false
+textures/vram_compression/import_s3tc_bptc=true
+limits/global_shader_variables/buffer_size=65536
+
+[shader_globals]
+wetness={
+"type": "float",
+"value": 0.0
+}
+wind={
+"type": "vec3",
+"value": Vector3(1, 0, 0.3)
+}
+player_pos={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+tree_near={
+"type": "float",
+"value": 90.0
+}
+sombra_perto={
+"type": "float",
+"value": 30.0
+}
+chao_alt={
+"type": "sampler2D",
+"value": ""
+}
+relevo_base={
+"type": "float",
+"value": 130.0
+}
+rain={
+"type": "float",
+"value": 0.0
+}

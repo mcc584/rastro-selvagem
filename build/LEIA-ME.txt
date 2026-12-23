@@ -1,0 +1,51 @@
+RASTRO SELVAGEM
+Jogo de caça em primeira pessoa para Windows 10 ou 11, 64 bits. Sozinho ou com até 8 amigos.
+
+COMO ABRIR
+1. O jogo vem em três arquivos: RastroSelvagem-1.zip, RastroSelvagem-2.zip e RastroSelvagem-3.zip. Baixe os três na mesma pasta e extraia os três (botão direito, "Extrair tudo").
+   Abra a pasta RastroSelvagem-1, depois RastroSelvagem, e dê dois cliques em RastroSelvagem.exe. Ele acha sozinho as outras duas partes. Não precisa instalar nada nem ter internet.
+   Se quiser tudo em um lugar só, ponha dados-1.pck, dados-2.pck e dados-3.pck na mesma pasta do RastroSelvagem.exe.
+2. O Windows pode mostrar "O Windows protegeu o computador", porque o arquivo não tem assinatura paga. Clique em "Mais informações" e em "Executar assim mesmo".
+3. Na primeira vez que alguém abrir uma sala, o Windows pergunta sobre o firewall. Marque redes privadas e públicas e permita.
+Precisa de placa de vídeo com Vulkan (a maioria das lançadas de 2015 para cá). Se não abrir, atualize o driver da placa.
+
+O JOGO
+Três mapas de 4 x 4 km: Serra Alta (montanha, mata e lagos), Pantanal (rios e alagados) e Costa da Savana (campo aberto e mar).
+Vinte espécies, cada mapa com as suas. Cada bicho tem hora de comer, beber e dormir, ouve os seus passos, sente o seu cheiro no vento e deixa rastro. Alguns atacam.
+Você começa com um fuzil simples e R$ 500. Venda o que caçar, cumpra os contratos do quadro e compre armas, lunetas, munição, chamarizes, quadriciclo e jipe.
+Quem usa muito um tipo de arma ganha perícia com ele: a mira balança menos e a recarga fica mais rápida.
+Nas cabanas dá para entrar, dormir na cama, abrir o baú, comprar no balcão e ler os contratos. As torres de observação têm cabine fechada com janela para todo lado.
+Os melhores troféus ficam expostos no salão da sede. Tamanho, medalha, pelagem rara e animais lendários valem mais.
+
+COMANDOS (teclado)
+Andar ................. W A S D        Correr ou prender o ar ... Shift
+Agachar, deitar ....... C, Z           Pular .................... Espaço
+Mirar, atirar ......... botão direito, botão esquerdo
+Recarregar ............ R              Zoom da luneta ........... roda do mouse
+Zerar a luneta ........ PgUp e PgDn    Trocar de arma ........... 1 a 4 ou roda, 5 guarda
+Usar, examinar rastro . E              Binóculo ................. B, botão direito baixa e levanta
+Chamariz .............. Q, troca com G Item ..................... X, troca com V
+Lanterna ou farol ..... F              Mapa ..................... M
+Diário ................ Tab            Foto ..................... P
+Conversar ............. T              Menu ..................... Esc
+Controle de Xbox também funciona. As teclas podem ser trocadas em Opções.
+
+JOGAR COM AMIGOS
+Uma pessoa abre a sala em "Caçar com amigos". Na mesma casa, a sala aparece sozinha na lista.
+Pela internet, a sala mostra um código de 10 letras para mandar aos amigos. Se o código não funcionar, o roteador do anfitrião não aceitou abrir a porta: libere a porta 24690 UDP nele, ou usem todos o mesmo programa de rede virtual (Radmin VPN, ZeroTier ou Tailscale).
+Todos precisam ter a mesma versão do jogo.
+
+SE FICAR LENTO
+O jogo se ajusta sozinho: se passar alguns segundos lento, baixa a resolução interna e depois a qualidade, e avisa na tela.
+Para escolher você mesmo, vá em Opções > Imagem. A qualidade "Ultra" é para placas fortes.
+
+ONDE FICA O SEU PROGRESSO
+%APPDATA%\Godot\app_userdata\Rastro Selvagem\perfil.json
+Guarde uma cópia desse arquivo se for trocar de computador.
+
+SE ALGO DER ERRADO
+O jogo anota os erros em %APPDATA%\Godot\app_userdata\Rastro Selvagem\logs\godot.log
+Copie esse endereço na barra do Explorador de Arquivos, abra a pasta e mande o arquivo godot.log junto com o que você estava fazendo.
+
+LICENÇAS
+Veja LICENCAS.txt. Animais, armas, veículos, construções, mapas e sons foram feitos para este jogo.

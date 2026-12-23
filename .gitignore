@@ -1,0 +1,12 @@
+# gerado pelo Godot e pela exportação; dá para refazer com --import e tools/empacota.py
+.godot/
+build/partes/
+build/envio/
+build/*.exe
+build/*.pck
+build/*.zip
+build/*.parte
+# cópias de segurança desta máquina; no repositório, quem guarda é o próprio histórico
+equipe/copias/
+__pycache__/
+*.novo
