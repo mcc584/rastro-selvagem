@@ -12,8 +12,8 @@ var land: Land
 var ceu: Ceu
 var bioma := ""
 var sites: Array = []          # {n, nome, p, yaw, porta, nasce: Transform3D, garagem: Transform3D, no}
-var torres: Array = []         # {i, p, yaw, pe, topo, base, y, obra}
-var barracas: Array = []       # {p, yaw, no}
+var torres: Array = []         # {i, p, yaw, pe, topo, base, y, obra, chao}
+var barracas: Array = []       # {p, yaw, no, nasce}. A obra de um amigo, aqui e em torres, tem também `de`: o nome de quem avisou dela (Rede)
 var usos: Array = []           # {p, meio, aba, ico, nome, s, nasce}: cama, balcão, baú, mapa e contratos dentro das casas
 var salao := {}
 var _pisos := {}               # célula de 32 m -> [pisos]
@@ -23,7 +23,7 @@ var _sondas: Array[ReflectionProbe] = []      # claridade de dentro das casas: f
 var _trof: Array = []
 var _trof_on := false
 var _noite := -1.0
-var _pronto := false             # depois da montagem, cada obra nova atualiza a máscara do capim
+var _repinta := false            # obra nova: a máscara do capim é refeita no quadro seguinte, uma vez só mesmo que cheguem muitas
 var _t := 0.0
 
 func setup(l: Land, c: Ceu) -> void:
@@ -39,7 +39,7 @@ func setup(l: Land, c: Ceu) -> void:
 	for t: Dictionary in l.meta.towers: _torre(Vector3(t.x, t.y, t.z), t.a, i, false); i += 1
 	for b: Dictionary in l.meta.pontes: _ponte(b)
 	for o: Dictionary in Perfil.mapa(bioma).obras: obra(o.t, Vector3(o.x, 0, o.z), o.a, false)
-	land.pinta_fim(); _pronto = true
+	land.pinta_fim(); _repinta = false
 
 func _estrada(c: Vector2) -> Vector2:
 	var m := Vector2(0, 1); var md := 60.0
@@ -132,7 +132,7 @@ func _torre(p: Vector3, yaw: float, i: int, minha: bool) -> Dictionary:
 	var n := "palanque" if minha else "torre"; var no := PropLib.make(n); var y := land.height(p.x, p.z); no.transform = Transform3D(Basis(Vector3.UP, yaw), Vector3(p.x, y, p.z)); add_child(no); _alcance(no, 1100.0); _corpo(n, no); var inf := PropLib.info(n)
 	var t := {"i": i, "p": no.position, "yaw": yaw, "pe": land.at(no.transform * ArmaLib.vec(inf.pe)), "topo": no.transform * ArmaLib.vec(inf.topo), "y": y + float(inf.piso), "obra": minha, "no": no, "esc": no.transform * ArmaLib.vec(inf.esc), "esc2": no.transform * ArmaLib.vec(inf.esc2), "raio": float(inf.raio)}; torres.append(t)
 	for l: Array in inf.get("luz", []): var lz := OmniLight3D.new(); lz.position = ArmaLib.vec(l); lz.omni_range = 4.5; lz.light_color = Color(1.0, 0.78, 0.52); lz.distance_fade_enabled = true; lz.distance_fade_begin = 90.0; lz.distance_fade_length = 40.0; no.add_child(lz); _luzes.append([lz, no, 0.8, 0.03, 0.0])
-	var z: Array = inf.zona; var c := no.transform * Vector3(z[0], 0, z[1]); var q := _piso(Vector2(c.x, c.z), yaw, z[2], z[3], t.y); q.torre = true; q.teto = not minha; return t
+	var z: Array = inf.zona; var c := no.transform * Vector3(z[0], 0, z[1]); var q := _piso(Vector2(c.x, c.z), yaw, z[2], z[3], t.y); q.torre = true; q.teto = not minha; t.chao = q; return t
 
 func _ponte(b: Dictionary) -> void:
 	var a := Vector2(b.a[0], b.a[1]); var c := Vector2(b.b[0], b.b[1]); var v := c - a; var L := v.length(); var n := maxi(1, int(ceil((L + 1.0) / 2.0))); var d := v / L; var yaw := atan2(-d.x, -d.y); var esc := (L + 1.0) / (n * 2.0)
@@ -151,9 +151,14 @@ func obra(tipo: String, p: Vector3, yaw: float, gravar: bool) -> Dictionary:
 	var q := {}
 	if tipo == "torre": q = _torre(p, yaw, 1000 + torres.size(), true)
 	else: var no := PropLib.make("barraca"); no.transform = Transform3D(Basis(Vector3.UP, yaw), land.at(p)); add_child(no); _alcance(no, 500.0); _corpo("barraca", no); q = {"p": no.position, "yaw": yaw, "no": no, "nasce": Transform3D(Basis(Vector3.UP, yaw), land.at(no.transform * Vector3(0, 0, -3.2)))}; barracas.append(q); land.pinta(Vector2(p.x, p.z), yaw, 1.5, 1.7, 0.75)
-	if _pronto: land.pinta_fim()
+	_repinta = true
 	if gravar: Perfil.mapa(bioma).obras.append({"t": tipo, "x": p.x, "z": p.z, "a": yaw}); Perfil.sujar()
 	return q
+
+## Tira do mapa a obra que `obra` devolveu. A do perfil continua guardada.
+func tirar(q: Dictionary) -> void:
+	barracas.erase(q); torres.erase(q); for l: Array in _pisos.values(): l.erase(q.get("chao"))
+	q.no.queue_free()
 
 # ------------------------------------------------------------------ consulta
 func perto(p: Vector3, olho := Vector3.INF, dir := Vector3.FORWARD) -> Dictionary:
@@ -203,6 +208,7 @@ func arrumar_trofeus() -> void:
 		var r: Dictionary = Perfil.d.trofeus[i]; var b := Bicho.new(); b.ficha({"sp": r.sp, "macho": r.macho, "q": float(r.q), "peso": float(r.peso), "score": float(r.score), "raro": r.raro, "lenda": r.lenda, "seed": int(r.seed)}); b.clip = "alert" if i % 3 else "walk"; var no := Node3D.new(); no.transform = vaga(i); add_child(no); b.aparece(no); var bb: Array = b.meta.bbox; var comp := (float(bb[1][2]) - float(bb[0][2])) * b.alt; b.ap.advance(0.35 + i * 0.21); var ped := PropLib.make("pedestal"); ped.scale = Vector3(clampf(b.alt * 0.95, 0.55, 1.35), 1.0, clampf(comp * 0.5 + 0.12, 0.35, 1.45)); no.add_child(ped); b.no.position = Vector3(0, 0.14, -(float(bb[1][2]) + float(bb[0][2])) * 0.5 * b.alt); ped.rotation.y = PI; _trof.append(no)
 
 func tick(dt: float, cam: Vector3) -> void:
+	if _repinta: _repinta = false; land.pinta_fim()
 	_t += dt; var noite := 1.0 - smoothstep(0.15, 0.55, ceu.dia); if ceu.chuva > 0.5: noite = maxf(noite, 0.6)
 	if absf(noite - _noite) > 0.02:
 		_noite = noite
