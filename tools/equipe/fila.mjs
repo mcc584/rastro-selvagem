@@ -124,7 +124,7 @@ export function proximas(max = 2, T = todas()) {
     if (f.length) esperando.push({ t, porque: `espera ${f.join(', ')}` });
     else if (c.length) esperando.push({ t, porque: `arquivo com ${c.map((o) => o.id).join(', ')}` });
     else if (e) esperando.push({ t, porque: `mexe no mesmo arquivo que ${e.id}` });
-    else if (rodando.length + escolhidas.length >= max) esperando.push({ t, porque: `já há ${max} em andamento` });
+    else if (rodando.length + escolhidas.length >= max) esperando.push({ t, porque: `rodam ${max} por vez; antes ${rodando.length + escolhidas.length > 1 ? 'vêm' : 'vem'} ${[...rodando, ...escolhidas].map((o) => o.id).join(' e ')}` });
     else escolhidas.push(t);
   }
   return { escolhidas, esperando, rodando };
