@@ -43,6 +43,7 @@ var _foco := false
 var _foto_f := 55.0
 var _foto_t := 0.0
 var _viagem := false
+var _escada: Tween                 # subindo ou descendo de uma torre
 var _tq := 0.0
 var _grito_t := {}
 
@@ -206,14 +207,15 @@ func _mudou(b: Bicho) -> void: if Rede.online and chefe: Rede.bicho_evento.rpc(f
 func _ver_acao() -> Dictionary:
 	var p := eu.global_position
 	if eu.veic: return {"tipo": "sair", "txt": "Sair", "calado": true}
-	if eu.preso or eu.nadando: return {}
-	var f := bal.flecha_perto(p); if not f.is_empty(): return {"tipo": "flecha", "txt": "Pegar a flecha", "f": f}
+	if eu.preso: return {}
+	var f := bal.flecha_perto(p); if not eu.nadando and not f.is_empty(): return {"tipo": "flecha", "txt": "Pegar a flecha", "f": f}
 	var o := eu.cam.global_position; var dir := eu.dir_mira(); var best: Bicho = null; var bd := INF
 	for a in fauna.todos:
 		if not a.morto() or a.sumido: continue
 		var d := Vector2(a.pos.x - p.x, a.pos.z - p.z).length() - a.alt * (0.9 if a.f.sp != "jacare" else 3.0)
 		if d < 1.7 and d < bd: bd = d; best = a
 	if best: return {"tipo": "colher", "txt": "Recolher %s" % Species.nome(best.f).to_lower(), "b": best}
+	if eu.nadando: return {}      # dentro da água funda só dá para recolher o animal que morreu nela
 	for k: int in veiculos:
 		var v: Veiculo = veiculos[k]; var l := v.global_transform.affine_inverse() * (p + Vector3(0, 0.6, 0)); var mx := 1.45 if v.modelo == "quadriciclo" else 1.75; var mz := 1.7 if v.modelo == "quadriciclo" else 2.5
 		if v.virado > 1.0:      # tombado de qualquer jeito: vale a distância, não o lado dele
@@ -306,7 +308,7 @@ static func _tipo_da(mun: String) -> String:
 
 # ------------------------------------------------------------------ torre, posto, descanso e viagem
 func _subir(t: Dictionary) -> void:
-	eu.preso = true; eu.velocity = Vector3.ZERO; var topo: Vector3 = t.topo; var es: Vector3 = t.esc; var es2: Vector3 = t.esc2; es2.y = topo.y; var a := eu.global_position; var y0 := a.y; var tw := create_tween(); var v: Vector3 = (t.p as Vector3) - es; eu.yaw = lerp_angle(eu.yaw, atan2(-v.x, -v.z), 1.0); tw.tween_property(eu, "global_position", Vector3(es.x, y0, es.z), 0.35)
+	eu.preso = true; eu.velocity = Vector3.ZERO; var topo: Vector3 = t.topo; var es: Vector3 = t.esc; var es2: Vector3 = t.esc2; es2.y = topo.y; var a := eu.global_position; var y0 := a.y; var tw := create_tween(); _escada = tw; var v: Vector3 = (t.p as Vector3) - es; eu.yaw = lerp_angle(eu.yaw, atan2(-v.x, -v.z), 1.0); tw.tween_property(eu, "global_position", Vector3(es.x, y0, es.z), 0.35)
 	for i in 8: tw.tween_callback(func() -> void: Som.tocar("degrau", -8.0, randf_range(0.9, 1.1))); tw.tween_property(eu, "global_position", Vector3(es.x, y0, es.z).lerp(es2, (i + 1) / 8.0), 0.26)
 	tw.tween_property(eu, "global_position", topo, 0.4)
 	tw.tween_callback(func() -> void:
@@ -322,9 +324,13 @@ func _zonas_da_torre(p: Vector3) -> int:
 	return n
 
 func _descer(t: Dictionary) -> void:
-	eu.preso = true; var pe: Vector3 = t.pe; var es: Vector3 = t.esc; es.y = pe.y; var es2: Vector3 = t.esc2; es2.y = (t.topo as Vector3).y; var tw := create_tween(); tw.tween_property(eu, "global_position", es2, 0.3)
+	eu.preso = true; var pe: Vector3 = t.pe; var es: Vector3 = t.esc; es.y = pe.y; var es2: Vector3 = t.esc2; es2.y = (t.topo as Vector3).y; var tw := create_tween(); _escada = tw; tw.tween_property(eu, "global_position", es2, 0.3)
 	for i in 6: tw.tween_callback(func() -> void: Som.tocar("degrau", -8.0, randf_range(0.9, 1.1))); tw.tween_property(eu, "global_position", es2.lerp(es, (i + 1) / 6.0), 0.24)
 	tw.tween_property(eu, "global_position", pe, 0.25); tw.tween_callback(func() -> void: eu.preso = false; eu.na_torre = false; eu.no_chao = true; eu.vy = 0.0)
+
+## Viajar ou desmaiar no meio da escada: sem isto ela puxa o caçador de volta para a torre.
+func _solta_escada() -> void:
+	if _escada and _escada.is_valid(): _escada.kill(); eu.preso = false
 
 func abrir_posto(s: Dictionary, aba := "", onde := {}) -> void:
 	var m := Perfil.mapa(bioma); m.ultimo = s.n; Perfil.sujar(); if aba != "": telas.sel.posto = aba
@@ -332,6 +338,7 @@ func abrir_posto(s: Dictionary, aba := "", onde := {}) -> void:
 
 func descansar(h: float, onde := {}) -> void:
 	if not chefe: aviso("Só o anfitrião muda a hora", "Peça para %s descansar." % Rede.nome(1)); return
+	if not eu.vivo or _fera_impede("dormir"): return
 	_apagar(func() -> void:
 		var d := fposmod(h - ceu.hora, 24.0)
 		if d < 0.05: d = 24.0
@@ -354,21 +361,27 @@ func _apagar(f: Callable) -> void:
 	await hud.fade(0.0, 0.5); _viagem = false
 
 func viajar(t: Transform3D, nome: String, site := "") -> void:
-	if perigo(): aviso("Perigo por perto", "Não dá para viajar com uma fera atrás de você."); return
+	if not eu.vivo or _fera_impede("viajar"): return
 	_apagar(func() -> void:
-		if eu.veic: eu.veic.linear_velocity = Vector3.ZERO; eu.veic.vel = 0.0; sair_veiculo()
+		_solta_escada(); if eu.veic: eu.veic.linear_velocity = Vector3.ZERO; eu.veic.vel = 0.0; sair_veiculo()
 		eu.colocar(t)
 		if site != "": Perfil.mapa(bioma).ultimo = site; Perfil.sujar()
 		aviso(nome, "%s, %s" % [hm(snappedf(ceu.hora, 0.25)), str(Ceu.TIPOS[ceu.clima].nome).to_lower()], Color(1, 0.86, 0.5)))
+
+func _fera_impede(oq: String) -> bool:
+	if not perigo(): return false
+	var t := "Não dá para %s com uma fera atrás de você." % oq; aviso("Perigo por perto", t); telas.nota(t); return true
 
 func perigo() -> bool:
 	for a in fauna.todos: if a.est in [Bicho.ATAQUE, Bicho.ESPREITA] and not a.sumido and a.pos.distance_to(eu.global_position) < 90.0: return true
 	return false
 
 func _desmaiou(motivo: String) -> void:
-	Perfil.d.stats.desmaios = int(Perfil.d.stats.desmaios) + 1; var perde := mini(int(float(Perfil.d.dinheiro) * 0.10), 500); await get_tree().create_timer(1.6).timeout; var m := Perfil.mapa(bioma); var s := lugares.mais_perto(eu.global_position, m.postos)
+	Perfil.d.stats.desmaios = int(Perfil.d.stats.desmaios) + 1; var perde := mini(int(float(Perfil.d.dinheiro) * 0.10), 500); await get_tree().create_timer(1.6).timeout
+	while _viagem: await get_tree().process_frame      # a tela ainda está escura por causa de dormir ou viajar: espera a vez, senão ninguém acorda quem desmaiou
+	var m := Perfil.mapa(bioma); var s := lugares.mais_perto(eu.global_position, m.postos)
 	_apagar(func() -> void:
-		Perfil.pagar(perde)
+		Perfil.pagar(perde); _solta_escada()
 		if chefe:
 			for a in fauna.todos: if a.est in [Bicho.ATAQUE, Bicho.ESPREITA]: a.est = Bicho.SAINDO; a.t_est = 0.0; a.alerta = 0.2
 		eu.reviver(s.nasce); aviso("Você desmaiou", "Causa: %s. Resgate até %s: %s." % [motivo if motivo != "" else "ferimentos", s.nome, Perfil.reais(perde)], Color(1, 0.5, 0.4)))
@@ -392,17 +405,24 @@ func novo_veiculo(id: int, modelo: String, dono: int, t: Transform3D) -> Veiculo
 func tirar_veiculo(id: int) -> void:
 	if not veiculos.has(id): return
 	var v: Veiculo = veiculos[id]
-	if eu and eu.veic == v: sair_veiculo()
+	if eu and eu.veic == v: v.vel = 0.0; sair_veiculo()      # o veículo vai sumir: sai dele mesmo andando
+	for q: int in v.ocupa.values(): if bonecos.has(q): bonecos[q].sentar(null, -1)
 	veiculos.erase(id); v.queue_free()
 
 func _meu_veiculo(m: String, s: Dictionary) -> void:
 	if not m in Perfil.d.veic: return
 	trazer_veiculo(m, s)
 
-func trazer_veiculo(m: String, s: Dictionary) -> void:
-	var id := meu_id * 10 % 2000000000 + 1; Perfil.mapa(bioma).veic = m; Perfil.sujar(); var t: Transform3D = s.garagem
+## Devolve falso se um amigo está usando o veículo.
+func trazer_veiculo(m: String, s: Dictionary) -> bool:
+	var id := meu_id * 10 % 2000000000 + 1
+	if veiculos.has(id):
+		for q: int in (veiculos[id] as Veiculo).ocupa.values():
+			if q != meu_id: aviso("Veículo em uso", "%s está nele. Espere descer." % Rede.nome(q)); return false
+	Perfil.mapa(bioma).veic = m; Perfil.sujar(); var t: Transform3D = s.garagem
 	if chefe: veiculo_para(id, m, meu_id, t)
 	else: Rede.pede_veiculo.rpc_id(1, id, m, t)
+	return true
 
 func veiculo_para(id: int, m: String, dono: int, t: Transform3D) -> void:
 	novo_veiculo(id, m, dono, t); if Rede.online: Rede.veiculo_novo.rpc(id, m, dono, t)

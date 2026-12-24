@@ -157,6 +157,6 @@ static func _garagem(t: Telas, s: Dictionary) -> Control:
 	for m: String in Armas.VEICULOS:
 		var q: Dictionary = Armas.VEICULOS[m]; var p := UiKit.painel(Color(UiKit.TINTA, 0.92), 0); p.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(p); var v := UiKit.caixa_v(0); p.add_child(v); v.add_child(Vitrine.new(Vector2(300, 280)).veiculo(m)); var mg := MarginContainer.new(); for k in ["left", "right", "bottom", "top"]: mg.add_theme_constant_override("margin_" + k, 20)
 		v.add_child(mg); var w := UiKit.caixa_v(9); mg.add_child(w); w.add_child(UiKit.rotulo(q.nome, 32, UiKit.PAPEL, UiKit.F_B)); w.add_child(UiKit.texto(q.txt, 18)); var tem := Perfil.tem(m)
-		if tem: w.add_child(UiKit.botao("Trazer para cá", func() -> void: t.jogo.trazer_veiculo(m, s); t.fechar(); t.jogo.aviso(q.nome, "Está esperando do lado de fora.", UiKit.OURO), true, "viagem"))
+		if tem: w.add_child(UiKit.botao("Trazer para cá", func() -> void: var veio := t.jogo.trazer_veiculo(m, s); t.fechar(); if veio: t.jogo.aviso(q.nome, "Está esperando do lado de fora.", UiKit.OURO), true, "viagem"))
 		else: w.add_child(UiKit.botao("Ver na loja, %s" % Perfil.reais(q.pr), func() -> void: t.sel.posto = "loja"; t.sel.loja = "veic"; t.sel["loja_veic"] = m; t.atualizar(), false, "loja"))
 	return h
