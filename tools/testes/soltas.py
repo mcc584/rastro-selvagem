@@ -1,30 +1,31 @@
 #!/usr/bin/env python3
 """Acha partes escritas que ninguém usa: função nunca chamada, variável nunca lida, sinal sem ouvinte, tecla sem função, som que não existe."""
-import re,glob,os
+import collections,re,glob,os
 RAIZ=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..')); achou=0
 def diz(*a):
     global achou
     achou+=1; print(*a)
 fs=[f for f in sorted(glob.glob(RAIZ+'/scripts/*.gd')) if '/dev_' not in f]
 T={f:open(f).read() for f in fs}; tudo='\n'.join(T.values())+open(RAIZ+'/scenes/main.tscn').read()
-sem=re.sub(r'(?m)#.*$','',tudo)
+sem=re.sub(r'(?m)#.*$','',tudo); onde=collections.defaultdict(list)      # onde cada palavra aparece, em uma leitura só
+for m in re.finditer(r'\w+',sem): onde[m.group()].append(m)
 motor={'_ready','_process','_physics_process','_input','_unhandled_input','_notification','_draw','_integrate_forces','_enter_tree','_exit_tree','_gui_input','_init','_unhandled_key_input','_shortcut_input','_static_init'}
 print('== funções que ninguém chama')
 for f in fs:
     for m in re.finditer(r'(?m)^(?:static )?func (\w+)\(',T[f]):
         n=m.group(1)
         if n in motor: continue
-        k=len(re.findall(r'\b%s\b'%re.escape(n),sem))
+        k=len(onde[n])
         if k<=1: diz(f.split('/')[-1],n)
 print('== variáveis de classe citadas uma vez só')
 for f in fs:
     for m in re.finditer(r'(?m)^(?:@\w+(?:\([^)]*\))? )?(?:static )?(?:var|const) (\w+)',T[f]):
-        n=m.group(1); k=len(re.findall(r'\b%s\b'%re.escape(n),sem))
+        n=m.group(1); k=len(onde[n])
         if k<=1: diz(f.split('/')[-1],n)
 print('== variáveis de classe só escritas, nunca lidas')
 for f in fs:
     for m in re.finditer(r'(?m)^var (\w+)',T[f]):
-        n=m.group(1); usos=[x for x in re.finditer(r'\b%s\b'%re.escape(n),sem)]
+        n=m.group(1); usos=onde[n]
         lidos=0
         for x in usos:
             dep=sem[x.end():x.end()+4]; ant=sem[max(0,x.start()-5):x.start()]
