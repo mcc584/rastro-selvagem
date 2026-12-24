@@ -1,0 +1,398 @@
+{
+	"coordenador": {
+		"grupo": "condução",
+		"area": "Divide o pedido em tarefas, diz o que roda junto e confere as entregas",
+		"arquivos": [
+			"equipe/tarefas/"
+		],
+		"testes": []
+	},
+	"gerente": {
+		"grupo": "condução",
+		"area": "Prioridades, contratação, demissão e desempenho dos agentes",
+		"arquivos": [
+			".claude/",
+			"equipe/areas.json",
+			"equipe/diario.md",
+			"CLAUDE.md",
+			"equipe/arquitetura.json"
+		],
+		"testes": []
+	},
+	"prompts": {
+		"grupo": "condução",
+		"area": "Transforma o pedido do dono em tarefa clara",
+		"arquivos": [],
+		"testes": []
+	},
+	"programador": {
+		"grupo": "código",
+		"area": "Andamento da caçada, abertura do jogo e função que atravessa várias áreas",
+		"arquivos": [
+			"scripts/jogo.gd",
+			"scripts/main.gd",
+			"scenes/"
+		],
+		"testes": [
+			"t1",
+			"t5",
+			"quedas"
+		]
+	},
+	"caca": {
+		"grupo": "código",
+		"area": "Caçador, câmera, armas nas mãos, luneta e rastros",
+		"arquivos": [
+			"scripts/cacador.gd",
+			"scripts/arma_lib.gd",
+			"scripts/arma_mao.gd",
+			"scripts/arma_vm.gd",
+			"scripts/rastro.gd",
+			"tools/make_weapons.py",
+			"assets/weapons/"
+		],
+		"testes": [
+			"t1",
+			"t2",
+			"t4",
+			"quedas",
+			"lente",
+			"trocas"
+		]
+	},
+	"codigo": {
+		"grupo": "código",
+		"area": "Compilação, avisos, código solto e as ferramentas que os encontram",
+		"arquivos": [
+			"scripts/dev_*.gd",
+			"tools/testes/liga.py",
+			"tools/testes/soltas.py",
+			"tools/testes/avisos.sh",
+			"tools/testes/todos.gd",
+			"tools/equipe/"
+		],
+		"testes": [
+			"todos"
+		]
+	},
+	"bugs": {
+		"grupo": "código",
+		"area": "Defeitos relatados e vigia do jogo",
+		"arquivos": [],
+		"testes": [
+			"todos"
+		]
+	},
+	"testes": {
+		"grupo": "código",
+		"area": "Bateria de testes e tudo o que ainda não tem teste",
+		"arquivos": [
+			"tools/testes/"
+		],
+		"testes": [
+			"todos"
+		]
+	},
+	"animais": {
+		"grupo": "natureza",
+		"area": "Inteligência dos animais: sentidos, fuga, ataque e bando",
+		"arquivos": [
+			"scripts/fauna.gd",
+			"scripts/bicho.gd",
+			"scripts/species.gd",
+			"tools/species.py"
+		],
+		"testes": [
+			"fauna",
+			"juntos",
+			"t4"
+		]
+	},
+	"animacao": {
+		"grupo": "natureza",
+		"area": "Movimento dos animais, do caçador, das mãos e das armas",
+		"arquivos": [
+			"scripts/animal_lib.gd",
+			"scripts/corpo.gd",
+			"scripts/boneco.gd",
+			"tools/anim.py",
+			"tools/make_animals.py",
+			"tools/make_hunter.py",
+			"tools/make_horns.py",
+			"tools/coat.py",
+			"tools/quad.py",
+			"assets/animals/",
+			"assets/hunter/",
+			"tools/prev.py",
+			"tools/sheet.py",
+			"tools/view.py"
+		],
+		"testes": [
+			"maos_veic",
+			"t4",
+			"trocas"
+		]
+	},
+	"fisica": {
+		"grupo": "natureza",
+		"area": "Bala, impacto, veículo no terreno, queda, água e colisão",
+		"arquivos": [
+			"scripts/balistica.gd"
+		],
+		"apoio": [
+			"scripts/veiculo.gd"
+		],
+		"testes": [
+			"t2",
+			"t3b",
+			"t4",
+			"t6"
+		]
+	},
+	"mundo": {
+		"grupo": "natureza",
+		"area": "Veículos, vegetação, casas, torres, água e objetos",
+		"arquivos": [
+			"scripts/veiculo.gd",
+			"scripts/lugares.gd",
+			"scripts/flora.gd",
+			"scripts/relva.gd",
+			"scripts/plants.gd",
+			"scripts/prop_lib.gd",
+			"tools/make_props.py",
+			"tools/casas.py",
+			"tools/moveis.py",
+			"tools/make_plants.py",
+			"tools/make_leaves.py",
+			"tools/make_tabuas.py",
+			"tools/make_impostors.py",
+			"tools/hard.py",
+			"tools/glb.py",
+			"assets/props/",
+			"assets/plants/",
+			"assets/trees/"
+		],
+		"testes": [
+			"t2",
+			"t3",
+			"t3b",
+			"t6",
+			"t7",
+			"maos_veic"
+		]
+	},
+	"mapas": {
+		"grupo": "natureza",
+		"area": "Relevo, trilhas, rios e onde fica cada coisa nos três mapas",
+		"arquivos": [
+			"scripts/land.gd",
+			"tools/make_map.py",
+			"tools/make_ground.py",
+			"assets/maps/"
+		],
+		"testes": [
+			"t1",
+			"t3",
+			"t3b",
+			"t7",
+			"fauna"
+		]
+	},
+	"graficos": {
+		"grupo": "imagem e som",
+		"area": "Luz, céu, água, materiais, sombras e as quatro qualidades",
+		"arquivos": [
+			"shaders/",
+			"scripts/ceu.gd",
+			"scripts/efeitos.gd",
+			"tools/make_fx.py",
+			"tools/mats.py",
+			"assets/tex/"
+		],
+		"apoio": [
+			"scripts/cfg.gd"
+		],
+		"testes": [
+			"sol",
+			"lente",
+			"trocas"
+		]
+	},
+	"interface": {
+		"grupo": "imagem e som",
+		"area": "Painel, menus, loja, mapa, teclado e controle",
+		"arquivos": [
+			"scripts/hud.gd",
+			"scripts/telas.gd",
+			"scripts/tela_*.gd",
+			"scripts/ui_kit.gd",
+			"scripts/vitrine.gd",
+			"tools/make_icon.py",
+			"tools/make_icons.py",
+			"tools/clareia_fotos.py",
+			"assets/ui/",
+			"assets/fonts/",
+			"icon.png",
+			"icon.ico",
+			"icon.png.import"
+		],
+		"testes": [
+			"t5",
+			"t9",
+			"lente"
+		]
+	},
+	"som": {
+		"grupo": "imagem e som",
+		"area": "Tiros, animais, passos, vento, chuva e motor",
+		"arquivos": [
+			"scripts/som.gd",
+			"tools/make_audio.py",
+			"assets/audio/"
+		],
+		"testes": [
+			"ronco"
+		]
+	},
+	"rede": {
+		"grupo": "amigos e dados",
+		"area": "Jogo com até 8 amigos: conexão, sincronização e quem decide o quê",
+		"arquivos": [
+			"scripts/rede.gd",
+			"tools/testes/mp.gd"
+		],
+		"testes": [
+			"redes"
+		]
+	},
+	"dados": {
+		"grupo": "amigos e dados",
+		"area": "Progresso salvo, opções, cópias de segurança e versões do arquivo",
+		"arquivos": [
+			"scripts/perfil.gd",
+			"assets/data/"
+		],
+		"apoio": [
+			"scripts/cfg.gd"
+		],
+		"testes": [
+			"perfil",
+			"t5"
+		]
+	},
+	"seguranca": {
+		"grupo": "amigos e dados",
+		"area": "O que chega de fora e o que sai para o público",
+		"arquivos": [],
+		"apoio": [
+			"scripts/rede.gd",
+			"scripts/perfil.gd"
+		],
+		"testes": [
+			"perfil",
+			"redes"
+		]
+	},
+	"design": {
+		"grupo": "regras do jogo",
+		"area": "O que prende quem joga: ritmo, dificuldade e regras novas",
+		"arquivos": [
+			"equipe/design.md"
+		],
+		"testes": [
+			"t5",
+			"t8"
+		]
+	},
+	"economia": {
+		"grupo": "regras do jogo",
+		"area": "Preços, pagamentos, experiência e equilíbrio",
+		"arquivos": [
+			"scripts/armas.gd"
+		],
+		"apoio": [
+			"scripts/species.gd"
+		],
+		"testes": [
+			"t5",
+			"t8"
+		]
+	},
+	"missoes": {
+		"grupo": "regras do jogo",
+		"area": "Contratos, metas, conquistas e acontecimentos",
+		"arquivos": [
+			"scripts/contratos.gd",
+			"scripts/conquistas.gd"
+		],
+		"testes": [
+			"t5"
+		]
+	},
+	"narrativa": {
+		"grupo": "regras do jogo",
+		"area": "Textos, nomes, dicas e descrições em português",
+		"arquivos": [
+			"scripts/textos.gd"
+		],
+		"apoio": [
+			"build/LEIA-ME.txt"
+		],
+		"testes": [
+			"t5"
+		]
+	},
+	"meshy": {
+		"grupo": "entrega",
+		"area": "Modelos 3D pelo Meshy, do pedido ao arquivo conferido",
+		"arquivos": [
+			"equipe/modelos/",
+			".mcp.json"
+		],
+		"testes": []
+	},
+	"otimizacao": {
+		"grupo": "entrega",
+		"area": "Custo por quadro, memória, tempo de abrir e tamanho",
+		"arquivos": [
+			"scripts/quad_lod.gd",
+			"scripts/tex_leve.gd",
+			"scripts/cfg.gd"
+		],
+		"testes": [
+			"t10",
+			"vig"
+		]
+	},
+	"compatibilidade": {
+		"grupo": "entrega",
+		"area": "Windows, placas fracas, resoluções e controles",
+		"arquivos": [
+			"tools/testes/windows.sh",
+			"tools/prepara_maquina.sh"
+		],
+		"testes": [
+			"windows"
+		]
+	},
+	"publicacao": {
+		"grupo": "entrega",
+		"area": "Gera o .exe, divide, confere, numera e entrega",
+		"arquivos": [
+			"project.godot",
+			"export_presets.cfg",
+			"scripts/partes.gd",
+			"tools/partes.gd",
+			"tools/empacota.py",
+			"tools/licencas.gd",
+			"build/",
+			"assets/partes.json",
+			".github/",
+			"HANDOFF.md",
+			"README.md"
+		],
+		"testes": [
+			"partes"
+		]
+	}
+}

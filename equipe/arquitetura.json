@@ -1,0 +1,398 @@
+{
+	"titulo": "Arquitetura do jogo",
+	"origem": "Desenho enviado pelo dono em 24/12/2026, cortado depois dos sistemas: a última parte são os blocos que o jogo tem e que não apareciam nele. A camada do meio previa Three.js; o jogo usa Godot, que é o que gera o programa independente para Windows. Trocar de motor é decisão do dono, nunca de um agente.",
+	"camadas": [
+		{
+			"nome": "Jogo 3D: camada principal",
+			"blocos": [
+				{
+					"nome": "Interface e menus",
+					"agentes": [
+						"interface",
+						"narrativa"
+					],
+					"arquivos": [
+						"scripts/telas.gd",
+						"scripts/tela_mapa.gd",
+						"scripts/tela_diario.gd",
+						"scripts/tela_colheita.gd",
+						"scripts/tela_posto.gd",
+						"scripts/ui_kit.gd",
+						"scripts/textos.gd",
+						"scripts/vitrine.gd"
+					],
+					"testes": [
+						"t5",
+						"t9"
+					]
+				},
+				{
+					"nome": "Câmera em primeira pessoa",
+					"agentes": [
+						"caca"
+					],
+					"arquivos": [
+						"scripts/cacador.gd"
+					],
+					"testes": [
+						"t2",
+						"lente",
+						"trocas"
+					]
+				},
+				{
+					"nome": "Controles",
+					"agentes": [
+						"interface",
+						"compatibilidade"
+					],
+					"arquivos": [
+						"scripts/cacador.gd",
+						"scripts/cfg.gd"
+					],
+					"testes": [
+						"t9"
+					]
+				},
+				{
+					"nome": "Painel de jogo (HUD)",
+					"agentes": [
+						"interface"
+					],
+					"arquivos": [
+						"scripts/hud.gd"
+					],
+					"testes": [
+						"sol",
+						"lente"
+					]
+				}
+			]
+		},
+		{
+			"nome": "Engine 3D: Godot 4.6.3",
+			"blocos": [
+				{
+					"nome": "Renderização 3D",
+					"agentes": [
+						"graficos",
+						"otimizacao"
+					],
+					"arquivos": [
+						"scripts/cfg.gd",
+						"scripts/quad_lod.gd",
+						"project.godot"
+					],
+					"testes": [
+						"vig",
+						"trocas"
+					]
+				},
+				{
+					"nome": "Câmera e iluminação",
+					"agentes": [
+						"graficos"
+					],
+					"arquivos": [
+						"scripts/ceu.gd",
+						"shaders/ceu.gdshader",
+						"shaders/lente.gdshader"
+					],
+					"testes": [
+						"sol",
+						"lente"
+					]
+				},
+				{
+					"nome": "Materiais e texturas",
+					"agentes": [
+						"graficos",
+						"otimizacao"
+					],
+					"arquivos": [
+						"shaders/terreno.gdshader",
+						"shaders/pelo.gdshader",
+						"shaders/casca.gdshader",
+						"scripts/tex_leve.gd"
+					],
+					"testes": []
+				},
+				{
+					"nome": "Modelos e animações",
+					"agentes": [
+						"animacao",
+						"caca",
+						"mundo",
+						"meshy"
+					],
+					"arquivos": [
+						"scripts/animal_lib.gd",
+						"scripts/corpo.gd",
+						"scripts/boneco.gd",
+						"scripts/arma_mao.gd",
+						"scripts/prop_lib.gd"
+					],
+					"testes": [
+						"maos_veic"
+					]
+				},
+				{
+					"nome": "Água e partículas",
+					"agentes": [
+						"graficos"
+					],
+					"arquivos": [
+						"shaders/agua.gdshader",
+						"shaders/respingo.gdshader",
+						"scripts/efeitos.gd"
+					],
+					"testes": []
+				},
+				{
+					"nome": "Sombras e efeitos",
+					"agentes": [
+						"graficos"
+					],
+					"arquivos": [
+						"scripts/ceu.gd",
+						"scripts/efeitos.gd",
+						"shaders/fogo.gdshader"
+					],
+					"testes": []
+				}
+			]
+		},
+		{
+			"nome": "Sistemas do jogo",
+			"blocos": [
+				{
+					"nome": "Mundo e terreno",
+					"agentes": [
+						"mapas",
+						"mundo"
+					],
+					"arquivos": [
+						"scripts/land.gd",
+						"scripts/lugares.gd"
+					],
+					"testes": [
+						"t3",
+						"t3b",
+						"t7"
+					]
+				},
+				{
+					"nome": "Vegetação e clima",
+					"agentes": [
+						"mundo",
+						"graficos"
+					],
+					"arquivos": [
+						"scripts/flora.gd",
+						"scripts/relva.gd",
+						"scripts/plants.gd",
+						"scripts/ceu.gd"
+					],
+					"testes": [
+						"t5",
+						"t8"
+					]
+				},
+				{
+					"nome": "IA dos animais",
+					"agentes": [
+						"animais"
+					],
+					"arquivos": [
+						"scripts/fauna.gd",
+						"scripts/bicho.gd",
+						"scripts/species.gd"
+					],
+					"testes": [
+						"fauna",
+						"juntos"
+					]
+				},
+				{
+					"nome": "Jogador e movimentação",
+					"agentes": [
+						"caca",
+						"fisica"
+					],
+					"arquivos": [
+						"scripts/cacador.gd"
+					],
+					"testes": [
+						"t1",
+						"t7",
+						"quedas"
+					]
+				},
+				{
+					"nome": "Armas e balística",
+					"agentes": [
+						"caca",
+						"fisica"
+					],
+					"arquivos": [
+						"scripts/balistica.gd",
+						"scripts/armas.gd",
+						"scripts/arma_vm.gd",
+						"scripts/arma_mao.gd",
+						"scripts/arma_lib.gd"
+					],
+					"testes": [
+						"t4",
+						"lente",
+						"trocas"
+					]
+				},
+				{
+					"nome": "Rastreamento e caça",
+					"agentes": [
+						"caca",
+						"animais"
+					],
+					"arquivos": [
+						"scripts/rastro.gd"
+					],
+					"testes": [
+						"t4",
+						"fauna"
+					]
+				},
+				{
+					"nome": "Missões e progressão",
+					"agentes": [
+						"missoes",
+						"economia",
+						"design"
+					],
+					"arquivos": [
+						"scripts/contratos.gd",
+						"scripts/conquistas.gd"
+					],
+					"testes": [
+						"t5",
+						"t8"
+					]
+				},
+				{
+					"nome": "Inventário e equipamentos",
+					"agentes": [
+						"economia",
+						"interface"
+					],
+					"arquivos": [
+						"scripts/armas.gd",
+						"scripts/tela_posto.gd",
+						"scripts/perfil.gd"
+					],
+					"testes": [
+						"t5",
+						"trocas"
+					]
+				},
+				{
+					"nome": "Áudio espacial",
+					"agentes": [
+						"som"
+					],
+					"arquivos": [
+						"scripts/som.gd"
+					],
+					"testes": [
+						"ronco"
+					]
+				},
+				{
+					"nome": "Salvamento",
+					"agentes": [
+						"dados",
+						"seguranca"
+					],
+					"arquivos": [
+						"scripts/perfil.gd"
+					],
+					"testes": [
+						"perfil"
+					]
+				}
+			]
+		},
+		{
+			"nome": "Também no jogo",
+			"blocos": [
+				{
+					"nome": "Abertura e andamento da caçada",
+					"agentes": [
+						"programador"
+					],
+					"arquivos": [
+						"scripts/main.gd",
+						"scripts/jogo.gd",
+						"scenes/main.tscn"
+					],
+					"testes": [
+						"t1",
+						"t5",
+						"quedas"
+					]
+				},
+				{
+					"nome": "Jogo com até 8 amigos",
+					"agentes": [
+						"rede",
+						"seguranca"
+					],
+					"arquivos": [
+						"scripts/rede.gd"
+					],
+					"testes": [
+						"rede"
+					]
+				},
+				{
+					"nome": "Veículos",
+					"agentes": [
+						"mundo",
+						"fisica"
+					],
+					"arquivos": [
+						"scripts/veiculo.gd"
+					],
+					"testes": [
+						"t2",
+						"t3",
+						"t6",
+						"maos_veic"
+					]
+				},
+				{
+					"nome": "Programa para Windows",
+					"agentes": [
+						"publicacao",
+						"compatibilidade"
+					],
+					"arquivos": [
+						"project.godot",
+						"export_presets.cfg",
+						"scripts/partes.gd",
+						"tools/empacota.py"
+					],
+					"testes": [
+						"partes",
+						"windows"
+					]
+				}
+			]
+		}
+	],
+	"nota": "Bloco sem teste automático é conferido olhando fotos do jogo rodando (tools/testes/foto.sh).",
+	"regras": [
+		"Uma camada usa as de baixo. A tela mostra o que os sistemas calculam: conta de dinheiro, dano ou missão não mora na interface.",
+		"Cada tarefa vai para o agente do bloco. Função que atravessa vários blocos é do `programador`.",
+		"Mudou uma camada de baixo? Rode também os testes dos blocos de cima que a usam.",
+		"Arquivo novo em `scripts/` ganha dono em `equipe/areas.json` e lugar em `equipe/arquitetura.json` na mesma tarefa."
+	]
+}

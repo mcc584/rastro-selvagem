@@ -1,55 +1,59 @@
 # Arquitetura do jogo e quem cuida de cada parte
 
-Base: o desenho que o dono mandou em 24/12/2026. O desenho sugere Three.js como proposta inicial; o jogo já está pronto em Godot 4.6.3, para Windows, e continua nele. Trocar de motor é decisão do dono, nunca de um agente.
+Gerado de `equipe/arquitetura.json` por `node tools/equipe/estado.mjs arquitetura --grava`. Não edite aqui.
 
-Uma camada usa as de baixo: a tela mostra o que os sistemas calculam, e não calcula por conta própria.
+Desenho enviado pelo dono em 24/12/2026, cortado depois dos sistemas: a última parte são os blocos que o jogo tem e que não apareciam nele. A camada do meio previa Three.js; o jogo usa Godot, que é o que gera o programa independente para Windows. Trocar de motor é decisão do dono, nunca de um agente.
 
-## 1. Camada principal
-| Bloco | Agente | Arquivos | Testes |
+## 1. Jogo 3D: camada principal
+| Bloco | Quem cuida | Arquivos | Testes |
 |---|---|---|---|
-| Interface e menus | `interface` | `telas.gd`, `tela_*.gd`, `ui_kit.gd`, `vitrine.gd`, `textos.gd` | `t5`, `t7`, `trocas` |
-| HUD | `interface` | `hud.gd` | `lente`, `t8`, `trocas` |
-| Controles e opções | `interface` | `cfg.gd`, menos `PRESETS` | `t9` |
-| Câmera | `caca` | `cacador.gd` | `lente`, `trocas`, `t2` |
+| Interface e menus | `interface`, `narrativa` | `scripts/telas.gd`, `scripts/tela_mapa.gd`, `scripts/tela_diario.gd`, `scripts/tela_colheita.gd`, `scripts/tela_posto.gd`, `scripts/ui_kit.gd`, `scripts/textos.gd`, `scripts/vitrine.gd` | `t5`, `t9` |
+| Câmera em primeira pessoa | `caca` | `scripts/cacador.gd` | `t2`, `lente`, `trocas` |
+| Controles | `interface`, `compatibilidade` | `scripts/cacador.gd`, `scripts/cfg.gd` | `t9` |
+| Painel de jogo (HUD) | `interface` | `scripts/hud.gd` | `sol`, `lente` |
 
-## 2. Motor 3D (Godot 4.6.3)
-| Bloco | Agente | Arquivos | Testes |
+## 2. Engine 3D: Godot 4.6.3
+| Bloco | Quem cuida | Arquivos | Testes |
 |---|---|---|---|
-| Renderização, sombras e efeitos | `graficos` | `PRESETS` em `cfg.gd`, `tex_leve.gd` | `vig`, foto |
-| Iluminação | `graficos` | `ceu.gd`, `shaders/ceu.gdshader` | `sol`, foto |
-| Materiais e texturas | `graficos` | `shaders/` | foto |
-| Água e partículas | `graficos` | `shaders/agua.gdshader`, `efeitos.gd` | foto, `t4` |
-| Modelos e animações | dono do sistema que usa o modelo; `meshy` quando for modelo novo de lá | `animal_lib.gd` (`animais`), `arma_lib.gd` e `corpo.gd` (`caca`), `prop_lib.gd` (`mundo`) | foto e o teste do sistema |
+| Renderização 3D | `graficos`, `otimizacao` | `scripts/cfg.gd`, `scripts/quad_lod.gd`, `project.godot` | `vig`, `trocas` |
+| Câmera e iluminação | `graficos` | `scripts/ceu.gd`, `shaders/ceu.gdshader`, `shaders/lente.gdshader` | `sol`, `lente` |
+| Materiais e texturas | `graficos`, `otimizacao` | `shaders/terreno.gdshader`, `shaders/pelo.gdshader`, `shaders/casca.gdshader`, `scripts/tex_leve.gd` | foto do jogo rodando |
+| Modelos e animações | `animacao`, `caca`, `mundo`, `meshy` | `scripts/animal_lib.gd`, `scripts/corpo.gd`, `scripts/boneco.gd`, `scripts/arma_mao.gd`, `scripts/prop_lib.gd` | `maos_veic` |
+| Água e partículas | `graficos` | `shaders/agua.gdshader`, `shaders/respingo.gdshader`, `scripts/efeitos.gd` | foto do jogo rodando |
+| Sombras e efeitos | `graficos` | `scripts/ceu.gd`, `scripts/efeitos.gd`, `shaders/fogo.gdshader` | foto do jogo rodando |
 
 ## 3. Sistemas do jogo
-| Bloco | Agente | Arquivos | Testes |
+| Bloco | Quem cuida | Arquivos | Testes |
 |---|---|---|---|
-| Mundo e terreno | `mundo` | `land.gd`, `quad_lod.gd`, `lugares.gd`, `veiculo.gd`, `prop_lib.gd` | `t2`, `t3`, `t3b`, `t6`, `t7`, `maos_veic` |
-| Vegetação | `mundo` | `flora.gd`, `relva.gd`, `plants.gd` | `t1`, `t8`, `t10` |
-| Clima | `graficos` | `ceu.gd` | `t5`, foto |
-| IA dos animais | `animais` | `fauna.gd`, `bicho.gd`, `species.gd`, `animal_lib.gd` | `fauna`, `t4`, `t10` |
-| Jogador e movimentação | `caca` | `cacador.gd`, `corpo.gd`, `boneco.gd` | `t1`, `t5`, `t7` |
-| Armas e balística | `caca` | `balistica.gd`, `armas.gd`, `arma_*.gd` | `t4`, `lente`, `trocas` |
-| Rastreamento e caça | `caca` | `rastro.gd` | `t4` |
-| Missões e progressão | `design` | `contratos.gd`, `conquistas.gd` | `t5`, `t8` |
-| Inventário e equipamentos | `design` decide, `programador` faz | itens em `perfil.gd` | `t5`, `t8` |
-| Áudio espacial | `som` | `som.gd` | `ronco`, `t4` |
-| Salvamento | `programador`, conferido por `seguranca` | `perfil.gd` | `t5`, `t8` |
+| Mundo e terreno | `mapas`, `mundo` | `scripts/land.gd`, `scripts/lugares.gd` | `t3`, `t3b`, `t7` |
+| Vegetação e clima | `mundo`, `graficos` | `scripts/flora.gd`, `scripts/relva.gd`, `scripts/plants.gd`, `scripts/ceu.gd` | `t5`, `t8` |
+| IA dos animais | `animais` | `scripts/fauna.gd`, `scripts/bicho.gd`, `scripts/species.gd` | `fauna`, `juntos` |
+| Jogador e movimentação | `caca`, `fisica` | `scripts/cacador.gd` | `t1`, `t7`, `quedas` |
+| Armas e balística | `caca`, `fisica` | `scripts/balistica.gd`, `scripts/armas.gd`, `scripts/arma_vm.gd`, `scripts/arma_mao.gd`, `scripts/arma_lib.gd` | `t4`, `lente`, `trocas` |
+| Rastreamento e caça | `caca`, `animais` | `scripts/rastro.gd` | `t4`, `fauna` |
+| Missões e progressão | `missoes`, `economia`, `design` | `scripts/contratos.gd`, `scripts/conquistas.gd` | `t5`, `t8` |
+| Inventário e equipamentos | `economia`, `interface` | `scripts/armas.gd`, `scripts/tela_posto.gd`, `scripts/perfil.gd` | `t5`, `trocas` |
+| Áudio espacial | `som` | `scripts/som.gd` | `ronco` |
+| Salvamento | `dados`, `seguranca` | `scripts/perfil.gd` | `perfil` |
 
-## 4. Base comum
-Não vem do desenho: a imagem estava cortada depois dos sistemas. São as partes do jogo que sobraram.
-
-| Bloco | Agente | Arquivos | Testes |
+## 4. Também no jogo
+| Bloco | Quem cuida | Arquivos | Testes |
 |---|---|---|---|
-| Abertura e caçada | `programador` | `main.gd`, `jogo.gd`, `partes.gd` | `t1`, `partes` |
-| Jogo com amigos | `programador`, conferido por `seguranca` | `rede.gd` | `redes` |
-| Ferramentas de foto | quem estiver usando | `dev_*.gd` | |
+| Abertura e andamento da caçada | `programador` | `scripts/main.gd`, `scripts/jogo.gd`, `scenes/main.tscn` | `t1`, `t5`, `quedas` |
+| Jogo com até 8 amigos | `rede`, `seguranca` | `scripts/rede.gd` | `rede` |
+| Veículos | `mundo`, `fisica` | `scripts/veiculo.gd` | `t2`, `t3`, `t6`, `maos_veic` |
+| Programa para Windows | `publicacao`, `compatibilidade` | `project.godot`, `export_presets.cfg`, `scripts/partes.gd`, `tools/empacota.py` | `partes`, `windows` |
 
-Trabalham em todas as camadas: `gerente`, `coordenador`, `prompts`, `bugs`, `codigo`, `otimizacao`, `seguranca`, `testes`.
+## Em todas as camadas
+- `coordenador`: Divide o pedido em tarefas, diz o que roda junto e confere as entregas.
+- `gerente`: Prioridades, contratação, demissão e desempenho dos agentes.
+- `prompts`: Transforma o pedido do dono em tarefa clara.
+- `codigo`: Compilação, avisos, código solto e as ferramentas que os encontram.
+- `bugs`: Defeitos relatados e vigia do jogo.
+- `testes`: Bateria de testes e tudo o que ainda não tem teste.
 
-## Como usar
-- Cada tarefa diz a camada e o bloco. Quem faz é o agente do bloco; função nova que atravessa vários blocos é do `programador`.
-- Para mexer em arquivo de outro bloco, combine a ordem com quem conduz a rodada: um agente por arquivo de cada vez.
-- `species.gd` é de `animais` e `armas.gd` é de `caca`, mas preço, prêmio e nível quem decide é `design`.
-- Se mudou uma camada de baixo, rode também os testes dos blocos de cima que a usam.
-- Arquivo novo em `scripts/` entra nesta tabela na mesma tarefa. Bloco sem agente é assunto do `gerente`.
+## Regras
+- Uma camada usa as de baixo. A tela mostra o que os sistemas calculam: conta de dinheiro, dano ou missão não mora na interface.
+- Cada tarefa vai para o agente do bloco. Função que atravessa vários blocos é do `programador`.
+- Mudou uma camada de baixo? Rode também os testes dos blocos de cima que a usam.
+- Arquivo novo em `scripts/` ganha dono em `equipe/areas.json` e lugar em `equipe/arquitetura.json` na mesma tarefa.
