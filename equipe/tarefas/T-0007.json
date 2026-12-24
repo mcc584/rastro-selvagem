@@ -13,13 +13,28 @@
 	"origem": "bugs",
 	"chave": "bandos-diferentes-que-se-cruzam-ainda-podem-se-sobrepor",
 	"criada": "2026-12-24T02:39:49Z",
-	"atualizada": "2026-12-24T09:18:23Z",
-	"status": "EM EXECUÇÃO",
-	"pulso": "2026-12-24T09:18:23Z",
-	"agente_id": null,
-	"arquivos": [],
-	"resultado": "",
-	"testes": [],
+	"atualizada": "2026-12-24T20:16:45Z",
+	"status": "CONCLUÍDA",
+	"pulso": null,
+	"agente_id": "a2ff385d146867e9e",
+	"arquivos": [
+		"scripts/fauna.gd",
+		"scripts/bicho.gd",
+		"tools/testes/juntos.gd"
+	],
+	"resultado": "Em volta do caçador, os animais que atacam não passam mais por dentro uns dos outros: 0,00% das medidas na serra e no Pantanal e até 0,06% na savana (antes 4,8%, 3,1% e 6,2% na média dos três sorteios). Com o caçador andando de lado, que o teste antigo não olhava, os búfalos caíram de 23% para 0,03%. Quem larga o ataque recua reto por onde o corpo cabe e só então vira; quem espera atrás abre caminho; quem chega vai para a vaga livre mais perto. Bandos diferentes: medido antes de mexer e já estava dentro do combinado (até 0,26% no dia inteiro), por isso não mudei nada nessa parte. Mordidas por ataque com o caçador parado: diferença de 3% a menos até 8% a mais, conforme a espécie; o jacaré morde no mesmo tempo. A variável encostado saiu. Custos do conserto: quem larga leva de 0,1 a 0,3 s a mais para se afastar 3 m, e um búfalo que vem correndo às vezes para de repente ao encostar em outro. Fora da roda de ataque nada mudou: posições idênticas, número por número, na calma e na fuga. Medido em números, não visto na tela. FALTA RODAR no código final, por ordem da condução (portão da T-0011 em andamento): chumbo e t10.",
+	"testes": [
+		{
+			"quando": "2026-12-24T19:52:55Z",
+			"oque": "rodar.sh juntos fauna t4 no código final: juntos 21 certos e 0 errados nos 3 mapas; fauna 2213 e 2297 e 2439 certos e 0 errados; t4 105 certos e 0 errados nos 3 mapas",
+			"ok": true
+		},
+		{
+			"quando": "2026-12-24T20:16:45Z",
+			"oque": "equipe/portao.sh tudo: 63 passaram, 0 falharam (2026-12-24 20:06 UTC)",
+			"ok": true
+		}
+	],
 	"recusas": 0,
 	"vezes": 1,
 	"historico": [
@@ -42,6 +57,41 @@
 			"quando": "2026-12-24T09:18:23Z",
 			"por": "equipe",
 			"oque": "Aceitar se (gerente): medir antes, separando mesmo bando de outro bando, em horas diferentes. Outro bando até 0,3% nos três mapas e em três sorteios; em volta do jogador: serra abaixo de 4,8% (alvo 3,0%), savana até 6,65%, pantanal até 3,2%; passo de lado até 2,0 m/s; custo por quadro igual, folga de 5%; tirar encostado sem piorar."
+		},
+		{
+			"quando": "2026-12-24T13:38:10Z",
+			"por": "equipe",
+			"oque": "O limite de uso do plano parou o agente às 09:30 UTC; retomado às 13:40 UTC do mesmo ponto."
+		},
+		{
+			"quando": "2026-12-24T19:52:55Z",
+			"por": "animais",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: Em volta do caçador, os animais que atacam não passam mais por dentro uns dos outros: 0,00% das medidas na serra e no Pantanal e até 0,06% na savana (antes 4,8%, 3,1% e 6,2% na média dos três sorteios"
+		},
+		{
+			"quando": "2026-12-24T19:53:13Z",
+			"por": "animais",
+			"oque": "Correções da entrega: quem larga recua por onde o corpo cabe e vai virando conforme há espaço (não espera sair para virar); mordidas por ataque com o caçador parado vão de 4% a menos a 8% a mais; quem larga leva até 0,3 s a mais para se afastar 3 m. Com o caçador correndo em zigue-zague a diferença é maior: búfalo 3,61 para 2,40 golpes por ataque, leão 1,88 para 2,55."
+		},
+		{
+			"quando": "2026-12-24T19:53:13Z",
+			"por": "animais",
+			"oque": "Medidas, sorteios 7, 1 e 2. juntos antigo (sem mudança) antes e depois, em volta do jogador: serra 4,24 5,42 4,79 para 0,00 0,00 0,00; pantanal 3,02 3,20 3,22 para 0,00 0,00 0,00; savana 6,65 5,61 6,38 para 0,00 0,00 0,06. Passo de lado até 2,00 m/s. Esse teste antigo ainda falha no pantanal com sorteio 1, como antes: bando de 4 jacarés que não chega em 12 s (antes 1 bando, agora 2). Bandos diferentes, código antigo: dia inteiro, serra 0,08 0,06 0,07; pantanal 0,03 0,03 0,04; savana 0,26 0,19 0,18; pior hora 1,18 na savana às 8 h. Forçando cada bando a fugir por cima do vizinho, em 13 horas do dia: serra e pantanal até 0,09; savana 0,35 0,27 0,24, ou seja, um dos nove passa de 0,3. Jacaré no pantanal, 14 s, 6 sorteios: 39 de 39 ataques com mordida, 7,51 golpes, a primeira aos 5,91 s, igual antes e depois."
+		},
+		{
+			"quando": "2026-12-24T19:53:13Z",
+			"por": "animais",
+			"oque": "Teste juntos mudado: separa mesmo bando de outro bando, olha mais seis horas do dia, o jogador andando, o momento de largar o ataque e quem fica preso; limite em volta do jogador de 10% para 2%, atacando de 1% para 0,3%. Duas mudanças podem parecer folga e quem revisar deve ver: o jacaré que começa a 15 m ganha o tempo de andar até lá (mínimo de 12 s, como antes), e o jogador não é mais posto atrás de paredão (na serra um de 5 m impedia o bando de chegar em 6 s, também no código antigo). Calmo e fugindo contam só o mesmo bando; o outro tem o seu limite de 0,3%. O teste novo reprova o código antigo nos 3 mapas (3, 3 e 4 erradas). Custo: t10 só na versão 17, 6 vezes por mapa alternando com a antiga: média de 15 cenas 3,362 para 2,977 ms (11,5% a menos); depois dela só mudou a roda de ataque, que o t10 não mede."
+		},
+		{
+			"quando": "2026-12-24T20:06:13Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2026-12-24T20:16:45Z",
+			"por": "equipe",
+			"oque": "EM TESTES → CONCLUÍDA"
 		}
 	]
 }

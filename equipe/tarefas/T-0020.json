@@ -1,0 +1,28 @@
+{
+	"id": "T-0020",
+	"titulo": "O teste de três jogadores falha por pressa quando a internet imitada é ruim",
+	"descricao": "Medido em 24/12 com atraso.py a 250 ms, 5% de perda e soluço de 200 ms, fora da bateria: conferências de tools/testes/mp.gd que esperam um tempo fixo (0,6 a 0,8 s) e olham uma vez só falham em lugares diferentes a cada vez, no código antigo (\"vejo o animal ferido\") e no novo (\"vê o anfitrião\", \"clima e hora iguais\"). A 140 ms e 2%, que é o da bateria, não apareceu. Trocar por esperas que olham até um limite de segundos, sem mudar o que é conferido. Prova: dez partidas seguidas com a internet ruim, sem falha.",
+	"prioridade": "BAIXA",
+	"agente": "rede",
+	"depende": [],
+	"reserva": [],
+	"origem": "rede",
+	"chave": "o-teste-de-tres-jogadores-falha-por-pressa-quando-a-internet-imitada-e-ruim",
+	"criada": "2026-12-24T14:58:57Z",
+	"atualizada": "2026-12-24T14:58:57Z",
+	"status": "PENDENTE",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [],
+	"resultado": "",
+	"testes": [],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2026-12-24T14:58:57Z",
+			"por": "rede",
+			"oque": "criada"
+		}
+	]
+}

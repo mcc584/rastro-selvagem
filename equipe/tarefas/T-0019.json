@@ -1,0 +1,28 @@
+{
+	"id": "T-0019",
+	"titulo": "No mapa, a barraca de um amigo aparece como \"Sua barraca\"",
+	"descricao": "Por leitura, sem rodar: scripts/tela_mapa.gd:73 escreve \"Sua barraca\" para qualquer barraca, também para a que um amigo montou. Com a T-0011 mais gente passa a ver as dos outros. Em Lugares.barracas a obra de um amigo tem a chave `de`; a própria não tem. Para quem chegou depois, `de` traz o nome do anfitrião, que foi quem avisou dela: serve para dizer que é de um amigo, não de qual. Prova: o amigo monta, o anfitrião clica nela no mapa e não lê mais \"Sua barraca\".",
+	"prioridade": "BAIXA",
+	"agente": "interface",
+	"depende": [],
+	"reserva": [],
+	"origem": "rede",
+	"chave": "no-mapa-a-barraca-de-um-amigo-aparece-como-sua-barraca",
+	"criada": "2026-12-24T14:47:25Z",
+	"atualizada": "2026-12-24T14:47:25Z",
+	"status": "PENDENTE",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [],
+	"resultado": "",
+	"testes": [],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2026-12-24T14:47:25Z",
+			"por": "rede",
+			"oque": "criada"
+		}
+	]
+}

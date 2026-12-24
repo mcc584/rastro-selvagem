@@ -2,10 +2,6 @@
 
 Gerada por `node tools/equipe/fila.mjs`; não edite aqui. Cada tarefa inteira está em `equipe/tarefas/`. O passo a passo da rodada está em `.claude/skills/rodada/SKILL.md`.
 
-## EM EXECUÇÃO
-- **T-0007** Bandos diferentes que se cruzam ainda podem se sobrepor (baixa, `animais`)
-- **T-0011** Quem entra depois não vê a barraca nem a torre de outro amigo (baixa, `rede`)
-
 ## PENDENTE
 - **T-0013** Sala cheia: o nono amigo lê que ninguém respondeu (média, `rede`)
 - **T-0015** Cada bago de chumbo conta como um tiro na colheita (média, `programador`, depois de T-0010)
@@ -14,8 +10,15 @@ Gerada por `node tools/equipe/fila.mjs`; não edite aqui. Cada tarefa inteira es
 - **T-0016** Quem acaba de entrar e fere um bicho bravo causa erro no registro do anfitrião (baixa, `animais`)
 - **T-0017** Amigo aceito pode dizer que feriu mais do que a arma permite e ficar com o prêmio (baixa, `rede`)
 - **T-0018** Dois que saem no mesmo quadro deixam linhas de erro no registro do anfitrião (baixa, `rede`)
+- **T-0019** No mapa, a barraca de um amigo aparece como "Sua barraca" (baixa, `interface`)
+- **T-0020** O teste de três jogadores falha por pressa quando a internet imitada é ruim (baixa, `rede`)
+- **T-0021** Bandos que param no mesmo lugar ficam um dentro do outro por alguns segundos (baixa, `animais`)
+- **T-0022** O teste chumbo falha por pressa quando a máquina está ocupada (baixa, `rede`)
+- **T-0023** Quem larga o ataque porque o caçador entrou no carro anda para a frente, por cima dele (baixa, `animais`)
 
-## CONCLUÍDA (9)
+## CONCLUÍDA (11)
+- **T-0007** Bandos diferentes que se cruzam ainda podem se sobrepor (baixa, `animais`): Em volta do caçador, os animais que atacam não passam mais por dentro uns dos outros: 0,00% das medidas na serra e no Pantanal e até 0,06% na savana (antes 4,8%, 3,1% e 6,2% na média dos três sorteios). Com o caçador and
+- **T-0011** Quem entra depois não vê a barraca nem a torre de outro amigo (baixa, `rede`): Quem entra no meio da caçada vê as barracas e torres que os amigos montaram, e não só as do anfitrião. Quem sai e volta vê as mesmas, sem repetida, e a obra de um não entra no perfil do outro. Quem entra e sai sem parar 
 - **T-0010** Chumbo fino em bicho grande entope a rede (média, `rede`): Tiro de chumbo fino em bicho grande não entope mais a sala, e quem entra e sai trocando de número também não: cada animal guarda no máximo nove números de jogador (os oito da sala e um que junta quem saiu) e até 300 feri
 - **T-0005** Mensagem ruim que chega pela rede (alta, `seguranca`): Quem conecta e não foi aceito não mexe mais em nada da caçada. Mensagem com valor errado, fora da faixa, enorme ou em excesso é ignorada sem erro no registro, no anfitrião e no amigo. Quem abusa por 5 segundos seguidos é
 - **T-0006** Animal que sai do ataque dá um passo de lado rápido demais (média, `animais`): O animal que larga o ataque não escorrega mais de lado. Antes ele saía a 2,4 m/s de lado em quase toda saída e chegava a 7,6 m/s, porque acelerava para a fuga com o passo ainda aberto. Agora ninguém anda de lado nem de r

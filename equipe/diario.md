@@ -40,3 +40,15 @@
   - No meio da rodada o limite de uso do plano acabou; os dois agentes continuaram depois, do ponto em que estavam.
   - Ficaram na fila: T-0007, T-0010, T-0011 e T-0012.
 - 2026-12-24 09:08 UTC, APROVADO (tudo): T-0010: chumbo fino em bicho grande não entope mais a rede. 63 passaram, 0 falharam.
+- 2026-12-24 19:38 UTC, RECUSADO (tudo): T-0011: quem entra no meio da caçada vê as barracas e torres que os amigos montaram. 61 passaram, 2 falharam.
+  - FALHOU t4 savana (90 certos, 1 errados, 30.7 s, 0 erros de script, 33 s): /tmp/rastro_testes/t4_savana.txt
+  - FALHOU: acertou o bicho
+  - FALHOU t10 serra (4 certos, 1 errados, 21.5 s, 0 erros de script, 24 s): /tmp/rastro_testes/t10_serra.txt
+  - FALHOU: perto de 9 bichos: lógica abaixo de 8 ms
+- 2026-12-24 20:06 UTC, APROVADO (tudo): T-0011: quem entra no meio da caçada vê as obras dos amigos; T-0007: no ataque os animais se espalham em volta do caçador. 63 passaram, 0 falharam.
+- 2026-12-24, rodada das 07:37 UTC, terminada às 20:20. O limite de uso do plano parou os agentes duas vezes (09:30 e 16:30); continuaram do ponto em que estavam.
+  - T-0010, `rede`: chumbo fino em bicho grande não entope mais a rede. Recusada uma vez por `seguranca` (a lista de feridas crescia sem teto com quem entra e sai); refeita com teto fixo e aceita.
+  - T-0011, `rede`: quem entra no meio da caçada vê as barracas e torres de todos. Aceita por `seguranca` na primeira revisão. Limite conhecido: com mais de 60 obras de quem já saiu, o mapa pode diferir um pouco entre os jogadores.
+  - T-0007, `animais`: no ataque os animais se espalham em volta do caçador, sem passar um por dentro do outro (na serra, de 4 a 5% das medidas para zero). Aceita na primeira revisão, só pela leitura do código e pelos testes; ninguém viu na tela. Com o caçador em zigue-zague, o búfalo acerta menos (3,61 para 2,40 golpes por ataque) e o leão mais (1,88 para 2,55).
+  - Recusa das 19:38, conferida: o `t4` punha o caçador atrás de uma lombada e a bala parava no chão (no código anterior, 2 de 12 vezes); corrigido no teste, 32 de 32. O `t10` rodou com outro agente testando ao mesmo tempo; sozinho dá 3,7 a 3,9 ms nos dois códigos.
+  - Abertas: T-0019 a T-0023. A T-0015 é a primeira da próxima rodada.

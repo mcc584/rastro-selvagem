@@ -9,7 +9,7 @@
 	"origem": "gerente",
 	"chave": "barraca-e-torre-que-o-amigo-ja-tinha-guardadas-nao-aparecem-para-os-outros",
 	"criada": "2026-12-24T07:48:09Z",
-	"atualizada": "2026-12-24T07:48:09Z",
+	"atualizada": "2026-12-24T14:47:25Z",
 	"status": "PENDENTE",
 	"pulso": null,
 	"agente_id": null,
@@ -23,6 +23,11 @@
 			"quando": "2026-12-24T07:48:09Z",
 			"por": "gerente",
 			"oque": "criada"
+		},
+		{
+			"quando": "2026-12-24T14:47:25Z",
+			"por": "rede",
+			"oque": "Repetido em 24/12 com dois jogos na savana, já com o código da T-0011: o amigo entra com 1 barraca guardada e vê 1; o anfitrião vê 0. A T-0011 não resolve, mas deixa pronto o resto: Rede._monta não repete obra que já está no lugar, e mandar_mundo passa adiante tudo o que o anfitrião vê. Falta o amigo avisar das suas ao entrar. Hoje a mensagem obra não serve para isso: só vale a até 80 m de quem manda, e são 20 de uma vez e 2 por segundo."
 		}
 	]
 }

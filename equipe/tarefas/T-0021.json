@@ -1,0 +1,28 @@
+{
+	"id": "T-0021",
+	"titulo": "Bandos que param no mesmo lugar ficam um dentro do outro por alguns segundos",
+	"descricao": "Medido na T-0007, dia inteiro, três sorteios, só bandos diferentes: a média do dia fica em até 0,26% das medidas, dentro do combinado (0,3%), mas na savana chega a 1,18% entre 8 h e 9 h. Dois pares fazem 85% do total da savana: os cudos 25 e 28, que bebem a 3 m um do outro, e os leões 9 com os cudos 26. Na serra, os javalis 32 e as raposas 45. Em scripts/fauna.gd, _ancorar, _livre e _apertado só olham o próprio bando quando o animal escolhe onde parar; olhar também os bandos de centro próximo custa só nessa hora, não por quadro. Prova: sobreposição entre bandos por hora antes e depois, juntos e t10.",
+	"prioridade": "BAIXA",
+	"agente": "animais",
+	"depende": [],
+	"reserva": [],
+	"origem": "animais",
+	"chave": "bandos-que-param-no-mesmo-lugar-ficam-um-dentro-do-outro-por-alguns-segundos",
+	"criada": "2026-12-24T19:52:28Z",
+	"atualizada": "2026-12-24T19:52:28Z",
+	"status": "PENDENTE",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [],
+	"resultado": "",
+	"testes": [],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2026-12-24T19:52:28Z",
+			"por": "animais",
+			"oque": "criada"
+		}
+	]
+}

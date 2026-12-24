@@ -1,0 +1,33 @@
+{
+	"id": "T-0023",
+	"titulo": "Quem larga o ataque porque o caçador entrou no carro anda para a frente, por cima dele",
+	"descricao": "Em _atacar (scripts/fauna.gd), quando o jogador entra no carro o animal passa a SAINDO com a ameaça atrás dele, então segue para a frente, que é onde está o jogador. Medido na savana, sem tela, com 14 bandos de búfalo, leão e facócero atacando de perto: 6 de 42 animais passaram por cima do ponto do jogador no código da 1.1.1, 2 de 40 com a T-0007. Deviam recuar, como quem larga depois de morder. Prova: nenhum passa por cima, e juntos continua certo.",
+	"prioridade": "BAIXA",
+	"agente": "animais",
+	"depende": [],
+	"reserva": [],
+	"origem": "animais",
+	"chave": "quem-larga-o-ataque-porque-o-cacador-entrou-no-carro-anda-para-a-frente-por-cima-dele",
+	"criada": "2026-12-24T19:52:28Z",
+	"atualizada": "2026-12-24T19:52:35Z",
+	"status": "PENDENTE",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [],
+	"resultado": "",
+	"testes": [],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2026-12-24T19:52:28Z",
+			"por": "animais",
+			"oque": "criada"
+		},
+		{
+			"quando": "2026-12-24T19:52:35Z",
+			"por": "animais",
+			"oque": "Correção da medida: foram 16 bandos (6 de búfalo, 5 de leão e 5 de facócero), e não 14; o código antigo comparado é o de antes da T-0007 (depois da T-0010), não o da 1.1.1."
+		}
+	]
+}

@@ -7,18 +7,34 @@
 	"depende": [],
 	"reserva": [
 		"scripts/rede.gd",
-		"tools/testes/mp.gd"
+		"tools/testes/mp.gd",
+		"scripts/lugares.gd"
 	],
 	"origem": "seguranca",
 	"chave": "quem-entra-depois-nao-ve-a-barraca-nem-a-torre-de-outro-amigo",
 	"criada": "2026-12-24T07:00:43Z",
-	"atualizada": "2026-12-24T09:18:23Z",
-	"status": "EM EXECUÇÃO",
-	"pulso": "2026-12-24T09:18:23Z",
-	"agente_id": null,
-	"arquivos": [],
-	"resultado": "",
-	"testes": [],
+	"atualizada": "2026-12-24T20:16:45Z",
+	"status": "CONCLUÍDA",
+	"pulso": null,
+	"agente_id": "aca9faa5315973124",
+	"arquivos": [
+		"scripts/rede.gd",
+		"scripts/lugares.gd",
+		"tools/testes/mp.gd"
+	],
+	"resultado": "Quem entra no meio da caçada vê as barracas e torres que os amigos montaram, e não só as do anfitrião. Quem sai e volta vê as mesmas, sem repetida, e a obra de um não entra no perfil do outro. Quem entra e sai sem parar não enche o mapa: de todos os que já foram ficam de pé no máximo 60 obras, e some primeiro a de quem montou mais em menos tempo de sala. Joga com a 1.1.1; se o anfitrião for 1.1.1 o defeito continua, porque é ele quem manda a lista.",
+	"testes": [
+		{
+			"quando": "2026-12-24T15:09:10Z",
+			"oque": "rodar.sh redes: rede serra, pantanal e savana e internet pantanal passaram, 3 jogadores e 75 conferências em cada, 0 erradas. O mesmo teste no código anterior falha nas quatro: o terceiro vê [1, 0] em vez de [2, 1], e 40 pessoas que entram e saem deixam 603 barracas e 201 torres",
+			"ok": true
+		},
+		{
+			"quando": "2026-12-24T20:16:45Z",
+			"oque": "equipe/portao.sh tudo: 63 passaram, 0 falharam (2026-12-24 20:06 UTC)",
+			"ok": true
+		}
+	],
 	"recusas": 0,
 	"vezes": 1,
 	"historico": [
@@ -36,6 +52,56 @@
 			"quando": "2026-12-24T09:18:23Z",
 			"por": "equipe",
 			"oque": "Aceitar se (gerente): o terceiro que entra vê 2 barracas e 1 torre (hoje 1 e 0), nos três mapas e na internet imitada; quem sai e volta vê as mesmas, sem repetida; o perfil do anfitrião continua com 1 obra."
+		},
+		{
+			"quando": "2026-12-24T09:26:53Z",
+			"por": "rede",
+			"oque": "reservou scripts/lugares.gd"
+		},
+		{
+			"quando": "2026-12-24T13:38:10Z",
+			"por": "equipe",
+			"oque": "O limite de uso do plano parou o agente às 09:30 UTC; retomado às 13:40 UTC do mesmo ponto."
+		},
+		{
+			"quando": "2026-12-24T15:09:10Z",
+			"por": "rede",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: Quem entra no meio da caçada vê as barracas e torres que os amigos montaram, e não só as do anfitrião. Quem sai e volta vê as mesmas, sem repetida, e a obra de um não entra no perfil do outro. Quem en"
+		},
+		{
+			"quando": "2026-12-24T15:09:10Z",
+			"por": "rede",
+			"oque": "rodar.sh intruso t5 t7 t8 saida, nos três mapas: 39, 136, 126, 25 e 24 certos em cada, 0 errados. chumbo 77, suave 36, perfil 301, quedas 157, t1, t2, t3, t3b, t6 e trocas: 0 errados. cheia savana: 107 certos."
+		},
+		{
+			"quando": "2026-12-24T15:09:10Z",
+			"por": "rede",
+			"oque": "Partida misturada: anfitrião novo com dois amigos 1.1.1 passa inteira na serra (internet imitada), no pantanal e na savana. Anfitrião 1.1.1 com amigos novos joga até o fim, e o terceiro continua vendo [1, 0]."
+		},
+		{
+			"quando": "2026-12-24T15:09:10Z",
+			"por": "rede",
+			"oque": "Máscara do capim lida de volta da placa (Vulkan por processador), sozinho na savana: barraca 0,00 para 0,75 antes e depois da mudança, agora no quadro seguinte; torre 0,00 nos dois, porque ela nunca tirou o capim. Mudou scripts/lugares.gd, que é de mundo."
+		},
+		{
+			"quando": "2026-12-24T15:09:51Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2026-12-24T15:28:23Z",
+			"por": "equipe",
+			"oque": "seguranca aprovou: 150 entradas e saídas deixam 62 barracas e 2 torres, pior quadro 41 ms; 1.1.1 entra sem erro. Observação: com mais de 60 obras de quem já saiu, os mapas podem diferir entre jogos."
+		},
+		{
+			"quando": "2026-12-24T20:06:13Z",
+			"por": "equipe",
+			"oque": "Portão de 19:41 UTC recusou por dois testes de outra área: t4 savana (o lugar do tiro tinha uma lombada na frente; já falhava 2 em 12 no main; teste corrigido, 32 de 32) e t10 serra (outro agente testava ao mesmo tempo; sozinho dá 3,7 a 3,9 ms nos dois códigos)."
+		},
+		{
+			"quando": "2026-12-24T20:16:45Z",
+			"por": "equipe",
+			"oque": "EM TESTES → CONCLUÍDA"
 		}
 	]
 }

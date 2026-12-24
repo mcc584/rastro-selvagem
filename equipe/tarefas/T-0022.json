@@ -1,0 +1,28 @@
+{
+	"id": "T-0022",
+	"titulo": "O teste chumbo falha por pressa quando a máquina está ocupada",
+	"descricao": "Visto na T-0007: com outros testes rodando ao mesmo tempo, tools/testes/chumbo.gd reclama que o veículo demorou mais de 0,3 s, também no código antigo (0,55 s do anfitrião e 0,77 s do amigo; em outra vez, 1,12 s). Sozinho, na mesma máquina, deu 0,06 a 0,09 s. A bateria roda três testes juntos, então o portão pode recusar por isso. Medir o atraso em quadros, ou descontar os quadros longos da própria máquina, sem subir o limite. Prova: o teste passa com a máquina ocupada e continua falhando na 1.1.1.",
+	"prioridade": "BAIXA",
+	"agente": "rede",
+	"depende": [],
+	"reserva": [],
+	"origem": "animais",
+	"chave": "o-teste-chumbo-falha-por-pressa-quando-a-maquina-esta-ocupada",
+	"criada": "2026-12-24T19:52:28Z",
+	"atualizada": "2026-12-24T19:52:28Z",
+	"status": "PENDENTE",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [],
+	"resultado": "",
+	"testes": [],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2026-12-24T19:52:28Z",
+			"por": "animais",
+			"oque": "criada"
+		}
+	]
+}
