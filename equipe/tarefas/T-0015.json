@@ -1,0 +1,35 @@
+{
+	"id": "T-0015",
+	"titulo": "Cada bago de chumbo conta como um tiro na colheita",
+	"descricao": "Por leitura, sem rodar: um tiro de espingarda com 6 bagos ou mais no animal paga 35% a menos em vez de 15% a mais, e não vale como um só tiro (scripts/perfil.gd:296, scripts/contratos.gd:92). Atinge também quem joga sozinho. Fazer depois da T-0010. Prova: um disparo de chumbo que mata conta 1 tiro na colheita e no contrato, sozinho e em rede.",
+	"prioridade": "MÉDIA",
+	"agente": "programador",
+	"depende": [
+		"T-0010"
+	],
+	"reserva": [],
+	"origem": "gerente",
+	"chave": "cada-bago-de-chumbo-conta-como-um-tiro-na-colheita",
+	"criada": "2026-12-24T07:48:09Z",
+	"atualizada": "2026-12-24T07:48:22Z",
+	"status": "PENDENTE",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [],
+	"resultado": "",
+	"testes": [],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2026-12-24T07:48:09Z",
+			"por": "gerente",
+			"oque": "criada"
+		},
+		{
+			"quando": "2026-12-24T07:48:22Z",
+			"por": "equipe",
+			"oque": "Aberta como T-0013 por engano de numeração: outra sessão usou o mesmo número ao mesmo tempo."
+		}
+	]
+}

@@ -5,13 +5,18 @@
 	"prioridade": "MÉDIA",
 	"agente": "rede",
 	"depende": [],
-	"reserva": [],
+	"reserva": [
+		"scripts/rede.gd",
+		"scripts/jogo.gd",
+		"scripts/fauna.gd",
+		"tools/testes/chumbo.gd"
+	],
 	"origem": "seguranca",
 	"chave": "chumbo-fino-em-bicho-grande-entope-a-rede",
 	"criada": "2026-12-24T07:00:43Z",
-	"atualizada": "2026-12-24T07:00:43Z",
-	"status": "PENDENTE",
-	"pulso": null,
+	"atualizada": "2026-12-24T07:48:09Z",
+	"status": "EM EXECUÇÃO",
+	"pulso": "2026-12-24T07:48:09Z",
 	"agente_id": null,
 	"arquivos": [],
 	"resultado": "",
@@ -23,6 +28,16 @@
 			"quando": "2026-12-24T07:00:43Z",
 			"por": "seguranca",
 			"oque": "criada"
+		},
+		{
+			"quando": "2026-12-24T07:48:09Z",
+			"por": "rede",
+			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2026-12-24T07:48:09Z",
+			"por": "equipe",
+			"oque": "Aceitar se (gerente): 12 tiros em 6 s, búfalo a 7 m, anfitrião atirando e amigo atirando: até 6 avisos/s, cada um até 16 KB, até 100 KB/s por amigo; veículo pedido logo depois aparece em até 0,3 s; mesma colheita e experiência com 1, 2, 6, 120 e 650 feridas; compatível com quem tem a 1.1.1."
 		}
 	]
 }

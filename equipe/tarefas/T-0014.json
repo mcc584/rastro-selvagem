@@ -1,0 +1,28 @@
+{
+	"id": "T-0014",
+	"titulo": "Barraca e torre que o amigo já tinha guardadas não aparecem para os outros",
+	"descricao": "Por leitura, sem rodar: cada jogo só carrega as obras do próprio perfil (scripts/lugares.gd:41). Prova: amigo entra com uma barraca já guardada no perfil dele e o anfitrião a vê.",
+	"prioridade": "BAIXA",
+	"agente": "rede",
+	"depende": [],
+	"reserva": [],
+	"origem": "gerente",
+	"chave": "barraca-e-torre-que-o-amigo-ja-tinha-guardadas-nao-aparecem-para-os-outros",
+	"criada": "2026-12-24T07:48:09Z",
+	"atualizada": "2026-12-24T07:48:09Z",
+	"status": "PENDENTE",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [],
+	"resultado": "",
+	"testes": [],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2026-12-24T07:48:09Z",
+			"por": "gerente",
+			"oque": "criada"
+		}
+	]
+}

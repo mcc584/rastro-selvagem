@@ -2,12 +2,16 @@
 
 Gerada por `node tools/equipe/fila.mjs`; não edite aqui. Cada tarefa inteira está em `equipe/tarefas/`. O passo a passo da rodada está em `.claude/skills/rodada/SKILL.md`.
 
-## PENDENTE
+## EM EXECUÇÃO
 - **T-0010** Chumbo fino em bicho grande entope a rede (média, `rede`)
+
+## PENDENTE
 - **T-0013** Sala cheia: o nono amigo lê que ninguém respondeu (média, `rede`)
+- **T-0015** Cada bago de chumbo conta como um tiro na colheita (média, `programador`, depois de T-0010)
 - **T-0007** Bandos diferentes que se cruzam ainda podem se sobrepor (baixa, `animais`)
 - **T-0011** Quem entra depois não vê a barraca nem a torre de outro amigo (baixa, `rede`)
 - **T-0012** Pacote que nem o Godot entende enche o registro do anfitrião (baixa, `seguranca`)
+- **T-0014** Barraca e torre que o amigo já tinha guardadas não aparecem para os outros (baixa, `rede`)
 
 ## CONCLUÍDA (8)
 - **T-0005** Mensagem ruim que chega pela rede (alta, `seguranca`): Quem conecta e não foi aceito não mexe mais em nada da caçada. Mensagem com valor errado, fora da faixa, enorme ou em excesso é ignorada sem erro no registro, no anfitrião e no amigo. Quem abusa por 5 segundos seguidos é
