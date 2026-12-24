@@ -4,6 +4,8 @@
 cd "$(dirname "$0")/.." || exit 2
 nivel=${1:-rapido}; oque=${2:-sem descrição}; quando=$(date -u +"%Y-%m-%d %H:%M UTC"); mkdir -p equipe
 exec 8>/tmp/rastro_portao.lock; flock 8
+# o vigia do GitHub recusa o envio que a auditoria acusa: melhor saber aqui, antes da bateria
+[ "$nivel" = tudo ] && command -v node > /dev/null && { node tools/equipe/auditoria.mjs > /tmp/rastro_auditoria.txt || { grep -v "^certo" /tmp/rastro_auditoria.txt; echo "RECUSADO: corrija o que a auditoria achou e rode de novo"; exit 1; }; }
 novos=$(find assets -newer .godot/uid_cache.bin \( -name "*.png" -o -name "*.jpg" -o -name "*.glb" -o -name "*.wav" -o -name "*.ogg" -o -name "*.ttf" \) 2>/dev/null | head -1)
 [ -n "$novos" ] && { echo "Importando arquivos novos..."; timeout 900 godot --headless --path . --import >/tmp/rastro_import.txt 2>&1; }
 PORTAO=1 SAIDA=/tmp/rastro_testes tools/testes/rodar.sh "$nivel" | tee /tmp/rastro_portao.txt; r=${PIPESTATUS[0]}
