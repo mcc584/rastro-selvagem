@@ -6,14 +6,16 @@
 	"agente": "animais",
 	"depende": [],
 	"reserva": [
-		"scripts/fauna.gd"
+		"scripts/fauna.gd",
+		"scripts/bicho.gd",
+		"tools/testes/juntos.gd"
 	],
 	"origem": "bugs",
 	"chave": "bandos-diferentes-que-se-cruzam-ainda-podem-se-sobrepor",
 	"criada": "2026-12-24T02:39:49Z",
-	"atualizada": "2026-12-24T07:17:31Z",
-	"status": "PENDENTE",
-	"pulso": null,
+	"atualizada": "2026-12-24T09:18:23Z",
+	"status": "EM EXECUÇÃO",
+	"pulso": "2026-12-24T09:18:23Z",
 	"agente_id": null,
 	"arquivos": [],
 	"resultado": "",
@@ -30,6 +32,16 @@
 			"quando": "2026-12-24T07:17:31Z",
 			"por": "equipe",
 			"oque": "Da revisão da T-0006: perto do jogador, na serra, a sobreposição subiu de 3,0% para 4,8% (ainda na faixa de 3 a 8%); tentar baixar aqui. A variável encostado de scripts/bicho.gd não mostrou ganho (4,72% com e sem ela) e pode sair."
+		},
+		{
+			"quando": "2026-12-24T09:18:23Z",
+			"por": "animais",
+			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2026-12-24T09:18:23Z",
+			"por": "equipe",
+			"oque": "Aceitar se (gerente): medir antes, separando mesmo bando de outro bando, em horas diferentes. Outro bando até 0,3% nos três mapas e em três sorteios; em volta do jogador: serra abaixo de 4,8% (alvo 3,0%), savana até 6,65%, pantanal até 3,2%; passo de lado até 2,0 m/s; custo por quadro igual, folga de 5%; tirar encostado sem piorar."
 		}
 	]
 }

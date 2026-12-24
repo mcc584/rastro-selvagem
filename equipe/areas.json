@@ -265,10 +265,12 @@
 			"tools/testes/suave.gd",
 			"tools/testes/saida.gd",
 			"tools/testes/cheia.gd",
-			"tools/testes/cheia.sh"
+			"tools/testes/cheia.sh",
+			"tools/testes/chumbo.gd"
 		],
 		"testes": [
-			"redes"
+			"redes",
+			"chumbo"
 		]
 	},
 	"dados": {

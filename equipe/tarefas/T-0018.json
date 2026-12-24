@@ -1,0 +1,28 @@
+{
+	"id": "T-0018",
+	"titulo": "Dois que saem no mesmo quadro deixam linhas de erro no registro do anfitrião",
+	"descricao": "Rede._saiu manda a lista nova (_lista.rpc) também para quem já desconectou mas ainda não foi tratado neste quadro: 'Unable to send packet on channel 0, max channels: 0', três linhas por saída dupla. Já era assim na 1.1.1. Não atrapalha a caçada, só suja o registro. Como repetir: duas conexões aceitas fecham no mesmo quadro. Prova: zero erros no registro com cinco saindo juntos.",
+	"prioridade": "BAIXA",
+	"agente": "rede",
+	"depende": [],
+	"reserva": [],
+	"origem": "seguranca",
+	"chave": "dois-que-saem-no-mesmo-quadro-deixam-linhas-de-erro-no-registro-do-anfitriao",
+	"criada": "2026-12-24T09:08:27Z",
+	"atualizada": "2026-12-24T09:08:27Z",
+	"status": "PENDENTE",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [],
+	"resultado": "",
+	"testes": [],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2026-12-24T09:08:27Z",
+			"por": "seguranca",
+			"oque": "criada"
+		}
+	]
+}

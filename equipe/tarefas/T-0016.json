@@ -1,0 +1,33 @@
+{
+	"id": "T-0016",
+	"titulo": "Quem acaba de entrar e fere um bicho bravo causa erro no registro do anfitrião",
+	"descricao": "Fauna._reagir (scripts/fauna.gd:250 e 252) lê jogadores[j] sem conferir se ele já está lá. A tabela só recebe o amigo em Jogo._rede, a cada 0,11 s; ferida que chega antes disso, em animal com peri 1 ou 2 a menos de 75 m, dá 'Out of bounds get index' e o animal não reage. Já era assim na 1.1.1. Como repetir: conexão sem jogo manda _oi, _cheguei, eu_estou junto do animal e feriu no mesmo quadro; 17 erros em 6 entradas. Quem joga direito dificilmente chega a isso. Prova: teste com a mensagem nesse intervalo, zero erros no registro e o animal foge.",
+	"prioridade": "BAIXA",
+	"agente": "animais",
+	"depende": [],
+	"reserva": [],
+	"origem": "seguranca",
+	"chave": "quem-acaba-de-entrar-e-fere-um-bicho-bravo-causa-erro-no-registro-do-anfitriao",
+	"criada": "2026-12-24T08:31:11Z",
+	"atualizada": "2026-12-24T09:08:27Z",
+	"status": "PENDENTE",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [],
+	"resultado": "",
+	"testes": [],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2026-12-24T08:31:11Z",
+			"por": "seguranca",
+			"oque": "criada"
+		},
+		{
+			"quando": "2026-12-24T09:08:27Z",
+			"por": "equipe",
+			"oque": "seguranca: mesma causa na T-0010. Quem fere antes de constar em fauna.jogadores (até 0,11 s depois de entrar) é tratado como quem já saiu em Fauna._abre_lugar e pode perder o lugar: 6 de 150 entradas de cinco em cinco, nenhuma esperando 0,25 s. Se Jogo.entrou já preencher fauna.jogadores, os dois somem."
+		}
+	]
+}

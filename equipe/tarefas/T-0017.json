@@ -1,0 +1,28 @@
+{
+	"id": "T-0017",
+	"titulo": "Amigo aceito pode dizer que feriu mais do que a arma permite e ficar com o prêmio",
+	"descricao": "Rede.feriu (scripts/rede.gd) aceita hemo de até 1.0 em cada mensagem e qualquer morte, seja qual for a munição, e Fauna._morrer dá o animal a quem somou mais dano. Medido na 1.1.1 e na T-0010, igual nas duas: uma amiga mata com um tiro no coração (dano 1.3), outro manda cinco feridas de hemo 1.0 com .22 (dano 5.0) e fica como dono; ela recebe 40%. Precisa de um jogo alterado. Ideia: teto de hemo por munição, tirado de Fauna.ferimento, e de feridas por tiro. Prova: a mesma sequência termina com a amiga como dona, e chumbo e redes pagam igual.",
+	"prioridade": "BAIXA",
+	"agente": "rede",
+	"depende": [],
+	"reserva": [],
+	"origem": "seguranca",
+	"chave": "amigo-aceito-pode-dizer-que-feriu-mais-do-que-a-arma-permite-e-ficar-com-o-premio",
+	"criada": "2026-12-24T09:08:27Z",
+	"atualizada": "2026-12-24T09:08:27Z",
+	"status": "PENDENTE",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [],
+	"resultado": "",
+	"testes": [],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2026-12-24T09:08:27Z",
+			"por": "seguranca",
+			"oque": "criada"
+		}
+	]
+}

@@ -14,14 +14,34 @@
 	"origem": "seguranca",
 	"chave": "chumbo-fino-em-bicho-grande-entope-a-rede",
 	"criada": "2026-12-24T07:00:43Z",
-	"atualizada": "2026-12-24T07:48:09Z",
-	"status": "EM EXECUÇÃO",
-	"pulso": "2026-12-24T07:48:09Z",
+	"atualizada": "2026-12-24T09:18:20Z",
+	"status": "CONCLUÍDA",
+	"pulso": null,
 	"agente_id": null,
-	"arquivos": [],
-	"resultado": "",
-	"testes": [],
-	"recusas": 0,
+	"arquivos": [
+		"scripts/fauna.gd",
+		"scripts/rede.gd",
+		"tools/testes/chumbo.gd"
+	],
+	"resultado": "Tiro de chumbo fino em bicho grande não entope mais a sala, e quem entra e sai trocando de número também não: cada animal guarda no máximo nove números de jogador (os oito da sala e um que junta quem saiu) e até 300 feridas. O aviso leva uma ferida só, com todos os órgãos, e a soma dos avisos de ferida fica perto de 250 por segundo. A colheita paga o mesmo de sempre, inclusive quando outro que feriu já saiu. Joga com a 1.1.1.",
+	"testes": [
+		{
+			"quando": "2026-12-24T08:01:52Z",
+			"oque": "rodar.sh chumbo fauna t4 intruso: chumbo 57 certos, 0 errados em cada mapa (27 s); fauna 2197, 2440 e 2313 certos, 0 errados; t4 105 certos, 0 errados em cada mapa; intruso 39 certos, 0 errados em cada mapa",
+			"ok": true
+		},
+		{
+			"quando": "2026-12-24T08:54:21Z",
+			"oque": "rodar.sh chumbo fauna t4 intruso: chumbo 77 certos, 0 errados em cada mapa; fauna 2303, 2231 e 2451 certos, 0 errados; t4 105 e intruso 39 certos, 0 errados em cada mapa",
+			"ok": true
+		},
+		{
+			"quando": "2026-12-24T09:18:20Z",
+			"oque": "portão tudo: 63 passaram, 0 falharam",
+			"ok": true
+		}
+	],
+	"recusas": 1,
 	"vezes": 1,
 	"historico": [
 		{
@@ -38,6 +58,46 @@
 			"quando": "2026-12-24T07:48:09Z",
 			"por": "equipe",
 			"oque": "Aceitar se (gerente): 12 tiros em 6 s, búfalo a 7 m, anfitrião atirando e amigo atirando: até 6 avisos/s, cada um até 16 KB, até 100 KB/s por amigo; veículo pedido logo depois aparece em até 0,3 s; mesma colheita e experiência com 1, 2, 6, 120 e 650 feridas; compatível com quem tem a 1.1.1."
+		},
+		{
+			"quando": "2026-12-24T08:01:52Z",
+			"por": "rede",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: Tiro de chumbo fino em bicho grande não entope mais a sala: o anfitrião avisa os amigos no máximo 5 vezes por segundo por animal, com avisos de até 244 bytes no teste (antes 120 por segundo, de até 72"
+		},
+		{
+			"quando": "2026-12-24T08:01:56Z",
+			"por": "rede",
+			"oque": "rodar.sh redes: rede serra, pantanal e savana e internet pantanal passaram, 3 jogadores cada. chumbo.gd na 1.1.1: 49 certos, 8 errados. Partida misturada, savana: anfitrião novo com amigo 1.1.1, 57 certos, 0 errados; anfitrião 1.1.1 com amigo novo joga até o fim, mas o entupimento continua, porque quem manda os avisos é o anfitrião. rodar.sh não foi editado: falta pôr chumbo savana na lista."
+		},
+		{
+			"quando": "2026-12-24T08:02:19Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2026-12-24T08:32:08Z",
+			"por": "equipe",
+			"oque": "EM TESTES → EM EXECUÇÃO: recusada (1ª vez): seguranca: a lista de feridas cresce sem teto quando alguém entra e sai trocando de número de jogador (110 entradas: 2201 feridas, aviso de 216 KB, travada de 516 ms; a 1.1.1 parava em 400). Acima de 2000 o amigo não vê a morte. Falta teste disso."
+		},
+		{
+			"quando": "2026-12-24T08:54:21Z",
+			"por": "rede",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: Tiro de chumbo fino em bicho grande não entope mais a sala, e quem entra e sai trocando de número também não: cada animal guarda no máximo nove números de jogador (os oito da sala e um que junta quem "
+		},
+		{
+			"quando": "2026-12-24T08:54:21Z",
+			"por": "rede",
+			"oque": "rodar.sh redes: rede nos três mapas e internet pantanal passaram. Ataques da segurança, 1.1.1 e agora: vaivem 110 voltas, 425 e 161 feridas, aviso 40860 e 372 bytes; derruba 70 s, pior quadro 723 e 200 ms; sustenta agora 123 a 134 KB/s para dois amigos (antes 2000 a 2200). chumbo.gd falha na entrega recusada (73 certos, 5 errados) e na 1.1.1 (61 certos, 17 errados). Anfitrião novo com amigo 1.1.1: 77 certos, 0 errados. beiras.gd da segurança acusa 1 falha porque espera 2 feridas no aviso, que agora leva 1. Falta pôr chumbo savana no rodar.sh."
+		},
+		{
+			"quando": "2026-12-24T08:54:47Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2026-12-24T09:18:20Z",
+			"por": "equipe",
+			"oque": "EM TESTES → CONCLUÍDA"
 		}
 	]
 }

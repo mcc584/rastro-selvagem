@@ -5,13 +5,16 @@
 	"prioridade": "BAIXA",
 	"agente": "rede",
 	"depende": [],
-	"reserva": [],
+	"reserva": [
+		"scripts/rede.gd",
+		"tools/testes/mp.gd"
+	],
 	"origem": "seguranca",
 	"chave": "quem-entra-depois-nao-ve-a-barraca-nem-a-torre-de-outro-amigo",
 	"criada": "2026-12-24T07:00:43Z",
-	"atualizada": "2026-12-24T07:00:43Z",
-	"status": "PENDENTE",
-	"pulso": null,
+	"atualizada": "2026-12-24T09:18:23Z",
+	"status": "EM EXECUÇÃO",
+	"pulso": "2026-12-24T09:18:23Z",
 	"agente_id": null,
 	"arquivos": [],
 	"resultado": "",
@@ -23,6 +26,16 @@
 			"quando": "2026-12-24T07:00:43Z",
 			"por": "seguranca",
 			"oque": "criada"
+		},
+		{
+			"quando": "2026-12-24T09:18:23Z",
+			"por": "rede",
+			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2026-12-24T09:18:23Z",
+			"por": "equipe",
+			"oque": "Aceitar se (gerente): o terceiro que entra vê 2 barracas e 1 torre (hoje 1 e 0), nos três mapas e na internet imitada; quem sai e volta vê as mesmas, sem repetida; o perfil do anfitrião continua com 1 obra."
 		}
 	]
 }
