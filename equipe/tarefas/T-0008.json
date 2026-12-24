@@ -1,0 +1,63 @@
+{
+	"id": "T-0008",
+	"titulo": "Jogo com amigos com atraso de internet de verdade",
+	"descricao": "O jogo em rede só foi testado na mesma máquina, sem atraso. Imitar a internet (ida e volta de 60 a 250 ms, variação, pacote perdido e fora de ordem) e conferir: os três jogadores terminam o teste; amigo, animal e veículo andam sem pulo na tela de quem olha; tiro, colheita e banco do veículo respondem; quanto cada jogador gasta de internet.\nProva: o teste de rede passando com atraso nos três mapas, e a medida do maior pulo e do gasto antes e depois.",
+	"prioridade": "ALTA",
+	"agente": "principal",
+	"depende": [],
+	"reserva": [
+		"tools/testes/atraso.py",
+		"tools/testes/mp.gd",
+		"tools/testes/rodar.sh",
+		"tools/testes/suave.gd",
+		"scripts/compasso.gd",
+		"scripts/boneco.gd",
+		"scripts/veiculo.gd",
+		"scripts/jogo.gd",
+		"tools/testes/saida.gd"
+	],
+	"origem": "principal",
+	"chave": "jogo-com-amigos-com-atraso-de-internet-de-verdade",
+	"criada": "2026-12-24T03:06:44Z",
+	"atualizada": "2026-12-24T06:47:54Z",
+	"status": "EM EXECUÇÃO",
+	"pulso": "2026-12-24T03:09:24Z",
+	"agente_id": null,
+	"arquivos": [],
+	"resultado": "",
+	"testes": [],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2026-12-24T03:06:44Z",
+			"por": "principal",
+			"oque": "criada"
+		},
+		{
+			"quando": "2026-12-24T03:09:24Z",
+			"por": "principal",
+			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2026-12-24T03:09:25Z",
+			"por": "equipe",
+			"oque": "Medido no código da 1.1, sem rede e sem relógio (suave.gd), maior balanço do que se vê: em casa 0 cm; internet boa (60 ms, variação 10) amigo 12 cm, carona a 72 km/h 42 cm, animal em fuga 16 cm; média (140 ms, 30) 17, 59 e 44 cm; ruim (250 ms, 60, perda 5%, soluço) 36, 125 e 179 cm. Causa: a posição é projetada a partir da hora em que a mensagem chega, e não da hora em que foi mandada."
+		},
+		{
+			"quando": "2026-12-24T06:42:20Z",
+			"por": "equipe",
+			"oque": "Medido ao vivo com três jogos de verdade e 140 ms de internet: amigo correndo tremia 12,6% da velocidade, agora 1,7%; quem vai de carona 17,5%, agora 9,6% (quem dirige vê 11,5%, é o terreno). Partida inteira completa com 140 ms, com 250 ms e 5% de perda, e com a 1.1 misturada nos dois sentidos."
+		},
+		{
+			"quando": "2026-12-24T06:46:39Z",
+			"por": "equipe",
+			"oque": "reservou scripts/jogo.gd, tools/testes/saida.gd"
+		},
+		{
+			"quando": "2026-12-24T06:47:54Z",
+			"por": "equipe",
+			"oque": "Achado medindo: em 12 entradas seguidas com internet ruim, 3 ficavam com um veículo fantasma para sempre (quem já tinha ido, sem boneco na tela de quem chegou). E a despedida do Godot vai uma vez só: perdida, a pessoa ficava parada na tela dos outros de 5 a 30 s. Consertado: 12 de 12 completas em até 1,5 s, e a saída com pacote perdido caiu de 5,5 s para 0,4 s. Teste novo: saida.gd (falha no código antigo)."
+		}
+	]
+}

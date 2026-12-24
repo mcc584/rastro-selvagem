@@ -1,0 +1,46 @@
+{
+	"id": "T-0009",
+	"titulo": "O teste do disco cheio não roda na máquina do GitHub",
+	"descricao": "Primeira passada da vigia na nuvem: 55 de 58 passaram. Falhou só a conferência 'o disco cheio foi simulado' do teste perfil, nos três mapas: o Ubuntu 24 e o GitHub não deixam usar unshare -r. O jogo não tem culpa.\nProva: o teste perfil inteiro no GitHub, com a parte do disco cheio rodando de verdade.",
+	"prioridade": "ALTA",
+	"agente": "principal",
+	"depende": [],
+	"reserva": [
+		"tools/testes/perfil.gd",
+		".github/workflows/vigia.yml"
+	],
+	"origem": "vigia",
+	"chave": "o-teste-do-disco-cheio-nao-roda-na-maquina-do-github",
+	"criada": "2026-12-24T03:14:58Z",
+	"atualizada": "2026-12-24T07:10:40Z",
+	"status": "EM EXECUÇÃO",
+	"pulso": "2026-12-24T03:14:58Z",
+	"agente_id": null,
+	"arquivos": [],
+	"resultado": "",
+	"testes": [],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2026-12-24T03:14:58Z",
+			"por": "vigia",
+			"oque": "criada"
+		},
+		{
+			"quando": "2026-12-24T03:14:58Z",
+			"por": "principal",
+			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2026-12-24T06:48:32Z",
+			"por": "equipe",
+			"oque": "Conferido dos três jeitos: normal 301 certos; só com o caminho do sudo, como no GitHub, 301 certos; sem nenhum dos dois, 278 certos e o aviso NÃO CONFERIDO, sem acusar o jogo."
+		},
+		{
+			"quando": "2026-12-24T07:10:40Z",
+			"por": "equipe",
+			"oque": "Pronta, esperando o portão."
+		}
+	]
+}

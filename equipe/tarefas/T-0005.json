@@ -6,18 +6,28 @@
 	"agente": "seguranca",
 	"depende": [],
 	"reserva": [
-		"scripts/rede.gd"
+		"scripts/rede.gd",
+		"tools/testes/intruso.gd"
 	],
 	"origem": "gerente",
 	"chave": "mensagem-ruim-que-chega-pela-rede",
 	"criada": "2026-12-24T02:39:49Z",
-	"atualizada": "2026-12-24T02:39:49Z",
-	"status": "PENDENTE",
-	"pulso": null,
+	"atualizada": "2026-12-24T07:08:05Z",
+	"status": "AGUARDANDO REVISÃO",
+	"pulso": "2026-12-24T07:08:05Z",
 	"agente_id": null,
-	"arquivos": [],
-	"resultado": "",
-	"testes": [],
+	"arquivos": [
+		"scripts/rede.gd",
+		"tools/testes/intruso.gd"
+	],
+	"resultado": "Quem conecta e não foi aceito não mexe mais em nada da caçada. Mensagem com valor errado, fora da faixa, enorme ou em excesso é ignorada sem erro no registro, no anfitrião e no amigo. Quem abusa por 5 segundos seguidos é desligado, e quem conecta e não se apresenta sai em 20 s. Sala de mapa que não existe agora dá aviso em vez de travar no carregamento. Quem joga direito não teve mensagem recusada em nenhum teste, e a versão 1.1.0 continua jogando junto com a nova.",
+	"testes": [
+		{
+			"quando": "2026-12-24T07:08:05Z",
+			"oque": "SAIDA=/tmp/seguranca N=1 tools/testes/rodar.sh intruso: PASSOU intruso serra, pantanal e savana (39 certos, 0 errados em cada; o amigo, 36 certos, 0 errados). No rede.gd da 1.1.0 o mesmo teste dá 23 certos, 15 errados, e o amigo 10 certos, 5 errados",
+			"ok": true
+		}
+	],
 	"recusas": 0,
 	"vezes": 1,
 	"historico": [
@@ -25,6 +35,31 @@
 			"quando": "2026-12-24T02:39:49Z",
 			"por": "gerente",
 			"oque": "criada"
+		},
+		{
+			"quando": "2026-12-24T03:02:17Z",
+			"por": "seguranca",
+			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2026-12-24T07:08:05Z",
+			"por": "seguranca",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: Quem conecta e não foi aceito não mexe mais em nada da caçada. Mensagem com valor errado, fora da faixa, enorme ou em excesso é ignorada sem erro no registro, no anfitrião e no amigo. Quem abusa por 5"
+		},
+		{
+			"quando": "2026-12-24T07:08:05Z",
+			"por": "equipe",
+			"oque": "SAIDA=/tmp/seguranca tools/testes/rodar.sh redes: PASSOU rede serra (3 jogadores, 47 s), rede pantanal (46 s), rede savana (46 s) e internet pantanal (47 s); 19, 24 e 9 certos, 0 errados em cada partida"
+		},
+		{
+			"quando": "2026-12-24T07:08:05Z",
+			"por": "equipe",
+			"oque": "mp.gd com versões misturadas: anfitrião novo e dois amigos na 1.1.0 (serra), e anfitrião na 1.1.0 com um amigo novo e um na 1.1.0 (savana): 19, 24 e 9 certos, 0 errados nas duas"
+		},
+		{
+			"quando": "2026-12-24T07:08:05Z",
+			"por": "equipe",
+			"oque": "Medido por jogador, por segundo, no pior caso: 16 posições, 15 de veículo, 3 tiros, 120 ferimentos (chumbo fino), 31 pedidos de banco; 103 posições juntas depois de 8 s parado. Limites: 60, 400, 15, 600 e 60 por segundo; 1200 posições de uma vez. Sete amigos no pior caso juntos e 10332 mensagens de uma vez: nenhuma recusada"
 		}
 	]
 }

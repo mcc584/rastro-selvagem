@@ -1,0 +1,28 @@
+{
+	"id": "T-0011",
+	"titulo": "Quem entra depois não vê a barraca nem a torre de outro amigo",
+	"descricao": "Por leitura, sem rodar: Rede.mandar_mundo manda para quem chega só as obras guardadas no perfil do anfitrião. A barraca ou torre que um amigo montou nesta caçada aparece para quem já estava e não aparece para quem entra depois. Repetir: três jogadores, o amigo arma a barraca antes de o terceiro entrar, e contar lugares.barracas no terceiro.",
+	"prioridade": "BAIXA",
+	"agente": "rede",
+	"depende": [],
+	"reserva": [],
+	"origem": "seguranca",
+	"chave": "quem-entra-depois-nao-ve-a-barraca-nem-a-torre-de-outro-amigo",
+	"criada": "2026-12-24T07:00:43Z",
+	"atualizada": "2026-12-24T07:00:43Z",
+	"status": "PENDENTE",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [],
+	"resultado": "",
+	"testes": [],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2026-12-24T07:00:43Z",
+			"por": "seguranca",
+			"oque": "criada"
+		}
+	]
+}

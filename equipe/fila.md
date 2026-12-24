@@ -1,11 +1,20 @@
 # Fila da equipe
 
-Gerada por `node tools/equipe/fila.mjs`; não edite aqui. Cada tarefa inteira está em `equipe/tarefas/`.
+Gerada por `node tools/equipe/fila.mjs`; não edite aqui. Cada tarefa inteira está em `equipe/tarefas/`. O passo a passo da rodada está em `.claude/skills/rodada/SKILL.md`.
 
-## PENDENTE
+## EM EXECUÇÃO
+- **T-0008** Jogo com amigos com atraso de internet de verdade (alta, `principal`)
+- **T-0009** O teste do disco cheio não roda na máquina do GitHub (alta, `principal`)
+
+## AGUARDANDO REVISÃO
 - **T-0005** Mensagem ruim que chega pela rede (alta, `seguranca`)
 - **T-0006** Animal que sai do ataque dá um passo de lado rápido demais (média, `animais`)
+
+## PENDENTE
+- **T-0010** Chumbo fino em bicho grande entope a rede (média, `rede`)
 - **T-0007** Bandos diferentes que se cruzam ainda podem se sobrepor (baixa, `animais`)
+- **T-0011** Quem entra depois não vê a barraca nem a torre de outro amigo (baixa, `rede`)
+- **T-0012** Pacote que nem o Godot entende enche o registro do anfitrião (baixa, `seguranca`)
 
 ## CONCLUÍDA (4)
 - **T-0001** O progresso não se perde nem impede o jogo de abrir (crítica, `seguranca`): Três cópias do progresso (a principal, a anterior e a de quando o jogo abriu), arquivo danificado guardado à parte com aviso no menu, nova tentativa sozinha com o disco cheio, e a saída só diz que guardou quando guardou.

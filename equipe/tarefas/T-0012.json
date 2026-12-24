@@ -1,0 +1,28 @@
+{
+	"id": "T-0012",
+	"titulo": "Pacote que nem o Godot entende enche o registro do anfitrião",
+	"descricao": "Medido na T-0005: 1000 pacotes sem sentido mandados direto pela conexão deram 1032 linhas de erro no registro. O jogo continua andando. O erro sai do motor antes de chegar em scripts/rede.gd, que não fica sabendo quem mandou. Quem não se apresenta é desligado em 20 s; quem já foi aceito pode insistir. Estudar um MultiplayerPeerExtension no meio, ou um jeito de saber quem mandou. Prova: um aceito manda mil pacotes desses por segundo e é desligado, sem crescer o registro.",
+	"prioridade": "BAIXA",
+	"agente": "seguranca",
+	"depende": [],
+	"reserva": [],
+	"origem": "seguranca",
+	"chave": "pacote-que-nem-o-godot-entende-enche-o-registro-do-anfitriao",
+	"criada": "2026-12-24T07:07:57Z",
+	"atualizada": "2026-12-24T07:07:57Z",
+	"status": "PENDENTE",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [],
+	"resultado": "",
+	"testes": [],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2026-12-24T07:07:57Z",
+			"por": "seguranca",
+			"oque": "criada"
+		}
+	]
+}

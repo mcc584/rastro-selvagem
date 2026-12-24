@@ -6,18 +6,30 @@
 	"agente": "animais",
 	"depende": [],
 	"reserva": [
-		"scripts/fauna.gd"
+		"scripts/fauna.gd",
+		"scripts/bicho.gd",
+		"tools/testes/juntos.gd"
 	],
 	"origem": "bugs",
 	"chave": "animal-que-sai-do-ataque-da-um-passo-de-lado-rapido-demais",
 	"criada": "2026-12-24T02:39:49Z",
-	"atualizada": "2026-12-24T02:39:49Z",
-	"status": "PENDENTE",
-	"pulso": null,
+	"atualizada": "2026-12-24T07:10:40Z",
+	"status": "AGUARDANDO REVISÃO",
+	"pulso": "2026-12-24T07:10:10Z",
 	"agente_id": null,
-	"arquivos": [],
-	"resultado": "",
-	"testes": [],
+	"arquivos": [
+		"scripts/fauna.gd",
+		"scripts/bicho.gd",
+		"tools/testes/juntos.gd"
+	],
+	"resultado": "O animal que larga o ataque não escorrega mais de lado. Antes ele saía a 2,4 m/s de lado em quase toda saída e chegava a 7,6 m/s, porque acelerava para a fuga com o passo ainda aberto. Agora ninguém anda de lado nem de ré a mais de 1,6 a 2,0 m/s, conforme a espécie (1,3 vez a velocidade de andar do modelo, com piso e teto escolhidos por mim): ele recua virando e só corre quando o passo volta para a frente do corpo. Vale também na chegada à roda. Na colocação do bando, o lugar guardado de cada um passou a contar, e o bando que cruza um lago longe do jogador não cai mais inteiro no mesmo ponto. Mordidas, tempo de saída e custo por quadro ficaram iguais. Sobreposição na calma: 0,07% antes, 0,03% depois. Em volta do jogador: 3,8% antes, 4,7% depois, na média de dois sorteios nos três mapas; continua dentro da faixa de 3 a 8%, mas subiu, e não deu para separar efeito de acaso. Medido em números, não visto na tela.",
+	"testes": [
+		{
+			"quando": "2026-12-24T07:10:10Z",
+			"oque": "juntos novo no código antigo: FALHOU nos 3 mapas (serra 3.0 m/s em 563 quadros; pantanal 6.2 em 713; savana 4.6 em 1285),rodar.sh juntos fauna t4 t10: 15 linhas e todas PASSOU (juntos 14 certos e 0 errados nos 3 mapas),jacarés do Pantanal em 6 sorteios de 14 s: antes 40 de 40 ataques com mordida e 281 golpes e primeiro em 6.27 s; depois 40 de 40 e 281 e 6.26 s,t10 antes e depois lado a lado: média de 15 cenas 2.372 ms antes e 2.371 ms depois",
+			"ok": true
+		}
+	],
 	"recusas": 0,
 	"vezes": 1,
 	"historico": [
@@ -25,6 +37,21 @@
 			"quando": "2026-12-24T02:39:49Z",
 			"por": "bugs",
 			"oque": "criada"
+		},
+		{
+			"quando": "2026-12-24T03:02:31Z",
+			"por": "animais",
+			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2026-12-24T07:10:10Z",
+			"por": "animais",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: O animal que larga o ataque não escorrega mais de lado. Antes ele saía a 2,4 m/s de lado em quase toda saída e chegava a 7,6 m/s, porque acelerava para a fuga com o passo ainda aberto. Agora ninguém a"
+		},
+		{
+			"quando": "2026-12-24T07:10:40Z",
+			"por": "equipe",
+			"oque": "Em andamento na conversa principal; entrega perto das 07:15 UTC."
 		}
 	]
 }

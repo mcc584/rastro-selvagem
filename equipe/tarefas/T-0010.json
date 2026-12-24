@@ -1,0 +1,28 @@
+{
+	"id": "T-0010",
+	"titulo": "Chumbo fino em bicho grande entope a rede",
+	"descricao": "Medido no código da 1.1.0 (savana, dois jogos na mesma máquina, amigo atirando chumbo fino a 7 m de um búfalo, 12 tiros em 6 s): cada bago que acerta manda uma mensagem ao anfitrião, e cada ferida faz o anfitrião mandar a todos a lista inteira de feridas do animal. Deu 120 avisos por segundo, de até 65 KB cada um, e o veículo que o amigo pediu logo depois demorou mais de um segundo para aparecer. A T-0005 já soma os bagos do amigo a partir de 120 feridas no mesmo animal; falta o tiro do próprio anfitrião (Jogo._acertou, Fauna.ferir, Jogo._mudou) e mandar só a ferida nova ou uma vez por quadro. Prova: medir os bytes por segundo de bicho_evento antes e depois, e a colheita com a mesma conta.",
+	"prioridade": "MÉDIA",
+	"agente": "rede",
+	"depende": [],
+	"reserva": [],
+	"origem": "seguranca",
+	"chave": "chumbo-fino-em-bicho-grande-entope-a-rede",
+	"criada": "2026-12-24T07:00:43Z",
+	"atualizada": "2026-12-24T07:00:43Z",
+	"status": "PENDENTE",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [],
+	"resultado": "",
+	"testes": [],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2026-12-24T07:00:43Z",
+			"por": "seguranca",
+			"oque": "criada"
+		}
+	]
+}
