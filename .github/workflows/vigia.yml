@@ -1,0 +1,55 @@
+# O vigia que não depende de conversa aberta nem de computador ligado: testa o jogo no GitHub a cada envio e uma vez por dia.
+name: Vigia
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'equipe/tarefas/**', 'equipe/relatorios/**', 'equipe/testes.jsonl']
+  schedule:
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: vigia
+  cancel-in-progress: true
+jobs:
+  vigia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar a máquina
+        run: tools/prepara_maquina.sh
+      - name: Ferramentas da equipe
+        run: node --test tools/equipe/testes/*.test.mjs
+      - name: Auditoria
+        run: node tools/equipe/auditoria.mjs
+      - name: Bateria inteira do jogo
+        run: tools/testes/rodar.sh tudo
+        env:
+          SAIDA: ${{ runner.temp }}/testes
+          N: 2
+      - name: Memória, carregamento e desempenho
+        if: always()
+        run: node tools/equipe/monitor.mjs mede
+      - name: Guardar os registros
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: registros
+          path: |
+            ${{ runner.temp }}/testes
+            equipe/relatorios
+          retention-days: 14
+          if-no-files-found: ignore
+      - name: Avisar que falhou
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          titulo="Vigia: a verificação automática falhou"
+          { echo "Execução: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"; echo; echo "Versão testada: $GITHUB_SHA"; echo; echo '```'; grep -h "FALHOU" "$RUNNER_TEMP/testes/resumo.txt" 2>/dev/null | head -40 || true; echo '```'; } > aviso.md
+          n=$(gh issue list --state open --search "$titulo in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$n" ]; then gh issue comment "$n" --body-file aviso.md; else gh issue create --title "$titulo" --body-file aviso.md; fi
