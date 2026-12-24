@@ -53,6 +53,9 @@ tools/testes/rodar.sh tudo
 - Medido com internet imitada (`tools/testes/atraso.py`, 140 ms, 2% de perda), três jogos de verdade: amigo correndo tremia 12,6% da velocidade, agora 1,7%. Com 250 ms e 5% de perda, 12 entradas seguidas completas; antes, 3 de 12 ficavam com um veículo fantasma.
 - Fechar a sala logo depois de abrir congelava o jogo por até 10 s quando nenhum roteador respondia; a procura agora termina em segundo plano.
 - Testes novos: `suave`, `saida`, `intruso` e uma partida de três jogadores com internet imitada no fim da bateria `tudo`.
+- Publicada em 24/12, 07:28 UTC. Portão `tudo`: 62 testes certos, 0 errados, 10.047 conferências. `RastroSelvagem.exe`: 130.477.032 bytes, sha256 `313102fe75dff7b055eadcb40a0aceba19b1879f67c040f8f188409625c1a7f7`. Em relação à 1.0 só mudaram scripts: os `dados-N.pck` continuam os mesmos.
+- No Wine (`tools/testes/windows.sh`): os três mapas em 2,2 a 2,5 s, progresso guardado, e uma sala em que um programa abre, outro igual entra e um terceiro jogador, fora do Wine, vê os dois e espanta um animal. O menu foi visto na tela com "Versão 1.1.1".
+- A saída do ataque foi vista na tela, quadro a quadro, com um javali: ele vira primeiro e depois corre.
 - Não medido: dois computadores em casas diferentes, oito jogos de verdade ao mesmo tempo, Windows de verdade.
 
 ## Equipe e automação
