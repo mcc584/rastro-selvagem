@@ -11,6 +11,8 @@ export class Recusa extends Error {}
 const nega = (m) => { throw new Recusa(m); };
 const HOST = process.env.MESHY_API_HOST || 'https://api.meshy.ai';
 const PEDIDOS = path.join(EQUIPE, 'modelos');
+/** Quando a conexão do claude.ai respondeu pela última vez. Um script não a enxerga: quem conduz a conversa chama get_balance e anota. Só a data, sem plano nem saldo, porque o repositório é público. */
+const CONEXAO = path.join(PEDIDOS, 'conexao.json');
 /** Preço em créditos do Meshy por modelo de geração: malha e textura (2K ou 4K). */
 export const PRECOS = { 'meshy-t2.5': [5, 10], 'meshy-7.1': [20, 10], 'meshy-6': [20, 10], 'meshy-6-lite': [5, 10] };
 /** Limites do jogo por tipo de coisa: triângulos do modelo inteiro e lado da textura. */
@@ -37,9 +39,10 @@ async function chama(metodo, rota, corpo, espera = metodo === 'POST' ? 60000 : 3
 }
 /** O que existe de verdade agora. Nada aqui é suposto: ou respondeu, ou não. */
 export async function estado() {
-  const mcp = leJson(path.join(RAIZ, '.mcp.json'), {})?.mcpServers?.meshy; const s = { host: new URL(HOST).host, chave: process.env.MESHY_API_KEY ? 'na variável MESHY_API_KEY' : 'não há nesta máquina', mcp: mcp ? `configurado (${mcp.url}); quem mostra se está conectado é o comando /mcp` : 'não configurado', acesso: false, creditos: null, porque: '' };
+  const s = { host: new URL(HOST).host, chave: process.env.MESHY_API_KEY ? 'na variável MESHY_API_KEY' : 'não há nesta máquina', conexao: leJson(CONEXAO)?.confirmada ?? null, acesso: false, creditos: null, porque: '' };
   try { const b = await chama('GET', '/openapi/v1/balance'); s.acesso = true; s.creditos = b.balance; if (!process.env.MESHY_API_KEY) s.chave = 'guardada nas configurações do ambiente'; } catch (e) { if (!(e instanceof Recusa)) throw e; s.porque = e.message; } return s;
 }
+export function confirma() { const c = { confirmada: agora() }; fs.mkdirSync(PEDIDOS, { recursive: true }); gravaJson(CONEXAO, c); return c; }
 
 // ------------------------------------------------------------------ pedidos
 const arq = (id) => path.join(PEDIDOS, `${id}.json`);
@@ -75,7 +78,7 @@ export async function acompanha(id, segundos = 0) {
     guarda(p); if (Date.now() + pausa > fim) return p; await new Promise((r) => setTimeout(r, pausa));
   }
 }
-/** Recebe o .glb de um endereço do Meshy ou de um arquivo (quando a geração foi feita pelo servidor MCP) e confere. */
+/** Recebe o .glb de um endereço do Meshy ou de um arquivo (quando a geração foi feita pela conexão do claude.ai) e confere. */
 export async function recebe(id, origem) {
   const p = le(id); if (p.status === 'NO JOGO') nega(`${id} já está no jogo`); let b;
   if (/^https:\/\//.test(origem) || (process.env.MESHY_API_HOST && origem.startsWith(HOST))) { const r = await fetch(origem, { signal: AbortSignal.timeout(180000) }); if (!r.ok) nega(`o arquivo não baixou: resposta ${r.status}`); b = Buffer.from(await r.arrayBuffer()); } else { if (!fs.existsSync(origem)) nega(`não achei ${origem}`); b = fs.readFileSync(origem); }
@@ -94,16 +97,18 @@ export function integra(id) {
 const linha = (p) => `${p.id} ${p.status}${p.andamento && p.status.startsWith('FAZENDO') ? ` ${p.andamento}%` : ''}: ${p.nome} (${p.tipo}, até ${p.triangulos} triângulos)`;
 const AJUDA = `Modelos 3D pelo Meshy
   estado                          diz se há acesso e quantos créditos restam
+  confirmar                       anota que a conexão do claude.ai respondeu agora (depois de um get_balance que deu certo)
   preparar "o que o dono pediu" --descricao "texto em inglês" --nome arquivo --tipo ${Object.keys(TIPOS).join('|')} [--triangulos n] [--altura m]
   enviar M-0001 --confirma        gasta créditos: primeiro a malha, depois a textura
   acompanhar M-0001 [--espera 600]
-  receber M-0001 arquivo.glb      quando a geração foi feita pelo servidor MCP
+  receber M-0001 arquivo.glb      quando a geração foi feita pela conexão do claude.ai
   integrar M-0001                 põe na pasta do jogo e abre a tarefa
   lista      ver M-0001`;
 export async function comando(v) {
   const o = argumentos(v); const [c, a, b] = o._;
   switch (c) {
-    case 'estado': { const s = await estado(); return o.json ? JSON.stringify(s) : [s.acesso ? `Meshy conectado: ${s.creditos} créditos.` : `Meshy sem acesso: ${s.porque}.`, `chave: ${s.chave}`, `servidor MCP: ${s.mcp}`].join('\n'); }
+    case 'estado': { const s = await estado(); return o.json ? JSON.stringify(s) : [`Pela conexão do claude.ai: ${s.conexao ? `respondeu em ${legivel(s.conexao)}` : 'nunca confirmada'}. Este programa não a enxerga: ela está ligada se houver ferramentas do Meshy, como get_balance, na lista de quem conduz a conversa.`, `Pela chave da API: ${s.acesso ? `${s.creditos} créditos` : `sem acesso, ${s.porque}`}. Chave ${s.chave}.`].join('\n'); }
+    case 'confirmar': return `anotado: a conexão do claude.ai respondeu em ${legivel(confirma().confirmada)}`;
     case 'preparar': { const p = prepara({ pedido: a, descricao: o.descricao === true ? '' : o.descricao, tipo: o.tipo, nome: o.nome === true ? '' : o.nome, triangulos: o.triangulos, altura: o.altura, modelo: o.modelo }); return `${linha(p)}\ntexto: ${p.prompt}\ncusto: ${p.creditos.malha} créditos da malha e ${p.creditos.textura} da textura. Nada foi enviado.`; }
     case 'enviar': return linha(await envia(a, { confirma: Boolean(o.confirma) }));
     case 'acompanhar': { const p = await acompanha(a, Number(o.espera) || 0); return `${linha(p)}\n${p.historico.at(-1).oque}`; }

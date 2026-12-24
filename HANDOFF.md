@@ -67,7 +67,7 @@ tools/testes/rodar.sh tudo
 - Provado em uma sessão separada do Claude Code, em cópia descartável do projeto: o resumo aparece ao abrir; envio forçado, `git clean -fdx`, edição da fila à mão e JSON quebrado são recusados ou avisados; o agente já começa com as regras da equipe; `claude --agent coordenador` chama outro agente.
 - Limite medido: nas sessões da nuvem um agente não chama outro (`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1`). Quem chama é a conversa principal, por `/rodada` ou `/desenvolver`; o `coordenador` divide e confere.
 - Medido na publicação da 1.1.0: a sessão da nuvem envia ramos, mas não envia marcas (403). A versão publicada fica em `equipe/versoes.jsonl` e no ramo `estavel`; ponto de restauração enviado vira o ramo `pontos/…`.
-- Meshy: sem acesso configurado. O site está fora da rede liberada das sessões daqui, então nenhuma geração foi feita nem testada; o caminho inteiro foi testado contra um servidor de mentira.
+- Meshy: o dono decidiu ligar em 24/12, pela conexão do claude.ai (`https://mcp.meshy.ai/mcp`). O projeto declarava o mesmo endereço no `.mcp.json`, e pela documentação do Claude Code isso esconde a conexão da conta: a entrada saiu e a auditoria acusa se ela voltar. Nenhuma geração foi feita ainda; o caminho inteiro foi testado contra um servidor de mentira. O endereço de onde o arquivo baixa está fora da rede liberada das sessões daqui.
 
 ## Falta decidir com o dono
-- Ligar o Meshy: conector em claude.ai com o endereço `https://mcp.meshy.ai/mcp` (qualquer plano) ou chave da API (plano Pro para cima).
+- Nada em aberto sobre o Meshy além de ele entrar na conta dele em claude.ai/customize/connectors e dizer qual modelo quer primeiro.
