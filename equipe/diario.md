@@ -31,3 +31,11 @@
   - `t4` serra, uma vez em doze: o cervo caiu em água funda e não dava para recolher nadando. Defeito do jogo, corrigido em `scripts/jogo.gd`. O teste agora mata um animal na água de propósito: o código antigo errava 4 conferências em cada mapa, o novo acerta as 105.
 - 2026-12-24 02:39 UTC, APROVADO (tudo): versão 1.1 final: a mesma do portão anterior, com um arquivo que não é do jogo fora do .exe. 58 passaram, 0 falharam.
 - 2026-12-24 02:50 UTC, APROVADO (tudo): arquitetura da equipe: verificador de código solto quinze vezes mais rápido, mesmo resultado; o jogo não muda. 58 passaram, 0 falharam.
+- 2026-12-24 07:16 UTC, APROVADO (tudo): 1.1.1: internet sem tremida, sem veículo fantasma e sem congelar ao fechar a sala (T-0008); mensagem ruim na rede (T-0005); saída do ataque sem escorregar (T-0006); teste do disco cheio no GitHub (T-0009). 62 passaram, 0 falharam.
+- 2026-12-24, rodada da equipe nova conduzida pela conversa principal (a sessão da equipe e ela juntaram os trabalhos em uma só arquitetura: 27 agentes):
+  - T-0005, `seguranca`: toda mensagem da rede passa por uma conferência única (quem mandou, quantas por segundo, tipo e faixa de cada valor). Na 1.1.0 um estranho não aceito criava veículo, armava barraca e feria animal. Teste novo `intruso`. Aceita na primeira revisão, sem recusa.
+  - T-0006, `animais`: quem larga o ataque não escorrega mais de lado (de até 7,6 m/s para no máximo 2,0). Na serra, a sobreposição perto do jogador subiu de 3,0% para 4,8%, ainda na faixa; foi anotado na T-0007. Aceita na primeira revisão, sem recusa.
+  - T-0008, conversa principal: internet sem tremida, saída que chega mesmo com pacote perdido, sem veículo fantasma e sem congelar 10 s ao fechar a sala. Testes novos `suave`, `saida` e a partida com internet imitada.
+  - T-0009, conversa principal: o teste do disco cheio acusava o jogo na máquina do GitHub, que não deixa simular o disco. O jogo estava certo.
+  - No meio da rodada o limite de uso do plano acabou; os dois agentes continuaram depois, do ponto em que estavam.
+  - Ficaram na fila: T-0007, T-0010, T-0011 e T-0012.

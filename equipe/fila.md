@@ -2,21 +2,17 @@
 
 Gerada por `node tools/equipe/fila.mjs`; não edite aqui. Cada tarefa inteira está em `equipe/tarefas/`. O passo a passo da rodada está em `.claude/skills/rodada/SKILL.md`.
 
-## EM EXECUÇÃO
-- **T-0008** Jogo com amigos com atraso de internet de verdade (alta, `principal`)
-- **T-0009** O teste do disco cheio não roda na máquina do GitHub (alta, `principal`)
-
-## AGUARDANDO REVISÃO
-- **T-0005** Mensagem ruim que chega pela rede (alta, `seguranca`)
-- **T-0006** Animal que sai do ataque dá um passo de lado rápido demais (média, `animais`)
-
 ## PENDENTE
 - **T-0010** Chumbo fino em bicho grande entope a rede (média, `rede`)
 - **T-0007** Bandos diferentes que se cruzam ainda podem se sobrepor (baixa, `animais`)
 - **T-0011** Quem entra depois não vê a barraca nem a torre de outro amigo (baixa, `rede`)
 - **T-0012** Pacote que nem o Godot entende enche o registro do anfitrião (baixa, `seguranca`)
 
-## CONCLUÍDA (4)
+## CONCLUÍDA (8)
+- **T-0005** Mensagem ruim que chega pela rede (alta, `seguranca`): Quem conecta e não foi aceito não mexe mais em nada da caçada. Mensagem com valor errado, fora da faixa, enorme ou em excesso é ignorada sem erro no registro, no anfitrião e no amigo. Quem abusa por 5 segundos seguidos é
+- **T-0006** Animal que sai do ataque dá um passo de lado rápido demais (média, `animais`): O animal que larga o ataque não escorrega mais de lado. Antes ele saía a 2,4 m/s de lado em quase toda saída e chegava a 7,6 m/s, porque acelerava para a fuga com o passo ainda aberto. Agora ninguém anda de lado nem de r
+- **T-0008** Jogo com amigos com atraso de internet de verdade (alta, `principal`): Pela internet, amigos, veículos e animais andam lisos: a hora de quem manda vai no fim de três mensagens que já existiam e scripts/compasso.gd desconta o balanço. Quem sai some logo, mesmo com pacote perdido; quem entra 
+- **T-0009** O teste do disco cheio não roda na máquina do GitHub (alta, `principal`): O teste tenta dois jeitos de simular o disco cheio e, se o sistema não deixar nenhum, diz que não conferiu em vez de acusar o jogo. O aviso do vigia se encerra sozinho quando volta a passar.
 - **T-0001** O progresso não se perde nem impede o jogo de abrir (crítica, `seguranca`): Três cópias do progresso (a principal, a anterior e a de quando o jogo abriu), arquivo danificado guardado à parte com aviso no menu, nova tentativa sozinha com o disco cheio, e a saída só diz que guardou quando guardou.
 - **T-0002** Desmaiar, dormir, viajar, escada e veículo, um no meio do outro (alta, `testes`): Ninguém mais fica preso na tela escura, sentado em nada ou puxado de volta para a torre; não dá para levar embora o veículo com um amigo dentro nem dormir com uma fera atacando.
 - **T-0003** Animais do mesmo bando ficam um dentro do outro (alta, `bugs`): Sobreposição dentro do bando caiu de 1 a 5% para 0,02 a 0,7% das medidas, e perto do caçador de 30 a 38% para 3 a 8%, sem custar mais por quadro. O jacaré tinha ficado lento para morder e foi corrigido na conferência.

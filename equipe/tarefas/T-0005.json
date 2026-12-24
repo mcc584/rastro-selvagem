@@ -12,9 +12,9 @@
 	"origem": "gerente",
 	"chave": "mensagem-ruim-que-chega-pela-rede",
 	"criada": "2026-12-24T02:39:49Z",
-	"atualizada": "2026-12-24T07:08:05Z",
-	"status": "AGUARDANDO REVISÃO",
-	"pulso": "2026-12-24T07:08:05Z",
+	"atualizada": "2026-12-24T07:25:26Z",
+	"status": "CONCLUÍDA",
+	"pulso": null,
 	"agente_id": null,
 	"arquivos": [
 		"scripts/rede.gd",
@@ -25,6 +25,11 @@
 		{
 			"quando": "2026-12-24T07:08:05Z",
 			"oque": "SAIDA=/tmp/seguranca N=1 tools/testes/rodar.sh intruso: PASSOU intruso serra, pantanal e savana (39 certos, 0 errados em cada; o amigo, 36 certos, 0 errados). No rede.gd da 1.1.0 o mesmo teste dá 23 certos, 15 errados, e o amigo 10 certos, 5 errados",
+			"ok": true
+		},
+		{
+			"quando": "2026-12-24T07:25:26Z",
+			"oque": "portão tudo de 24/12 07:25 UTC: 62 passaram, 0 falharam",
 			"ok": true
 		}
 	],
@@ -60,6 +65,16 @@
 			"quando": "2026-12-24T07:08:05Z",
 			"por": "equipe",
 			"oque": "Medido por jogador, por segundo, no pior caso: 16 posições, 15 de veículo, 3 tiros, 120 ferimentos (chumbo fino), 31 pedidos de banco; 103 posições juntas depois de 8 s parado. Limites: 60, 400, 15, 600 e 60 por segundo; 1200 posições de uma vez. Sete amigos no pior caso juntos e 10332 mensagens de uma vez: nenhuma recusada"
+		},
+		{
+			"quando": "2026-12-24T07:20:59Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2026-12-24T07:25:26Z",
+			"por": "equipe",
+			"oque": "EM TESTES → CONCLUÍDA"
 		}
 	]
 }

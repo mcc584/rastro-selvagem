@@ -12,13 +12,27 @@
 	"origem": "vigia",
 	"chave": "o-teste-do-disco-cheio-nao-roda-na-maquina-do-github",
 	"criada": "2026-12-24T03:14:58Z",
-	"atualizada": "2026-12-24T07:10:40Z",
-	"status": "EM EXECUÇÃO",
-	"pulso": "2026-12-24T03:14:58Z",
+	"atualizada": "2026-12-24T07:25:26Z",
+	"status": "CONCLUÍDA",
+	"pulso": null,
 	"agente_id": null,
-	"arquivos": [],
-	"resultado": "",
-	"testes": [],
+	"arquivos": [
+		"tools/testes/perfil.gd",
+		".github/workflows/vigia.yml"
+	],
+	"resultado": "O teste tenta dois jeitos de simular o disco cheio e, se o sistema não deixar nenhum, diz que não conferiu em vez de acusar o jogo. O aviso do vigia se encerra sozinho quando volta a passar.",
+	"testes": [
+		{
+			"quando": "2026-12-24T07:20:59Z",
+			"oque": "perfil.gd: 301 certos pelos dois caminhos; sem nenhum, 278 certos e o aviso NÃO CONFERIDO",
+			"ok": true
+		},
+		{
+			"quando": "2026-12-24T07:25:26Z",
+			"oque": "portão tudo de 24/12 07:25 UTC: 62 passaram, 0 falharam",
+			"ok": true
+		}
+	],
 	"recusas": 0,
 	"vezes": 1,
 	"historico": [
@@ -41,6 +55,21 @@
 			"quando": "2026-12-24T07:10:40Z",
 			"por": "equipe",
 			"oque": "Pronta, esperando o portão."
+		},
+		{
+			"quando": "2026-12-24T07:20:59Z",
+			"por": "principal",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: O teste tenta dois jeitos de simular o disco cheio e, se o sistema não deixar nenhum, diz que não conferiu em vez de acusar o jogo. O aviso do vigia se encerra sozinho quando volta a passar."
+		},
+		{
+			"quando": "2026-12-24T07:21:00Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2026-12-24T07:25:26Z",
+			"por": "equipe",
+			"oque": "EM TESTES → CONCLUÍDA"
 		}
 	]
 }

@@ -13,9 +13,9 @@
 	"origem": "bugs",
 	"chave": "animal-que-sai-do-ataque-da-um-passo-de-lado-rapido-demais",
 	"criada": "2026-12-24T02:39:49Z",
-	"atualizada": "2026-12-24T07:10:40Z",
-	"status": "AGUARDANDO REVISÃO",
-	"pulso": "2026-12-24T07:10:10Z",
+	"atualizada": "2026-12-24T07:25:26Z",
+	"status": "CONCLUÍDA",
+	"pulso": null,
 	"agente_id": null,
 	"arquivos": [
 		"scripts/fauna.gd",
@@ -27,6 +27,11 @@
 		{
 			"quando": "2026-12-24T07:10:10Z",
 			"oque": "juntos novo no código antigo: FALHOU nos 3 mapas (serra 3.0 m/s em 563 quadros; pantanal 6.2 em 713; savana 4.6 em 1285),rodar.sh juntos fauna t4 t10: 15 linhas e todas PASSOU (juntos 14 certos e 0 errados nos 3 mapas),jacarés do Pantanal em 6 sorteios de 14 s: antes 40 de 40 ataques com mordida e 281 golpes e primeiro em 6.27 s; depois 40 de 40 e 281 e 6.26 s,t10 antes e depois lado a lado: média de 15 cenas 2.372 ms antes e 2.371 ms depois",
+			"ok": true
+		},
+		{
+			"quando": "2026-12-24T07:25:26Z",
+			"oque": "portão tudo de 24/12 07:25 UTC: 62 passaram, 0 falharam",
 			"ok": true
 		}
 	],
@@ -52,6 +57,26 @@
 			"quando": "2026-12-24T07:10:40Z",
 			"por": "equipe",
 			"oque": "Em andamento na conversa principal; entrega perto das 07:15 UTC."
+		},
+		{
+			"quando": "2026-12-24T07:12:53Z",
+			"por": "animais",
+			"oque": "Correção da entrega, com o terceiro sorteio: em volta do jogador a sobreposição subiu de verdade na serra, de 3,0% para 4,8%, nos três sorteios (2,8 para 5,4; 3,0 para 4,8; 3,2 para 4,2), por conta de javali e lobo, que agora saem mais devagar de perto do vizinho. No Pantanal ficou igual, 3,0% e 3,2%. Continua dentro da faixa de 3 a 8% e abaixo do limite do teste, mas quem revisar decide se aceita. Fora do sorteio padrão, juntos --sem=1 no Pantanal falha: um bando de 4 jacarés começa a 15,3 m do jogador e não chega nos 12 s da janela; no código antigo esse bando não chegava a atacar."
+		},
+		{
+			"quando": "2026-12-24T07:17:31Z",
+			"por": "equipe",
+			"oque": "Revisão da conversa principal: aceita. O escorregão de até 7,6 m/s era pior de ver do que a subida de 3,0% para 4,8% na serra, que segue na faixa combinada e foi para a T-0007."
+		},
+		{
+			"quando": "2026-12-24T07:20:59Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2026-12-24T07:25:26Z",
+			"por": "equipe",
+			"oque": "EM TESTES → CONCLUÍDA"
 		}
 	]
 }

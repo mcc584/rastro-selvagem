@@ -11,7 +11,7 @@
 	"origem": "bugs",
 	"chave": "bandos-diferentes-que-se-cruzam-ainda-podem-se-sobrepor",
 	"criada": "2026-12-24T02:39:49Z",
-	"atualizada": "2026-12-24T02:39:49Z",
+	"atualizada": "2026-12-24T07:17:31Z",
 	"status": "PENDENTE",
 	"pulso": null,
 	"agente_id": null,
@@ -25,6 +25,11 @@
 			"quando": "2026-12-24T02:39:49Z",
 			"por": "bugs",
 			"oque": "criada"
+		},
+		{
+			"quando": "2026-12-24T07:17:31Z",
+			"por": "equipe",
+			"oque": "Da revisão da T-0006: perto do jogador, na serra, a sobreposição subiu de 3,0% para 4,8% (ainda na faixa de 3 a 8%); tentar baixar aqui. A variável encostado de scripts/bicho.gd não mostrou ganho (4,72% com e sem ela) e pode sair."
 		}
 	]
 }
