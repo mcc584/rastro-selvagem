@@ -47,12 +47,21 @@ tools/testes/rodar.sh tudo
 - Sai como atualização: só o `RastroSelvagem.exe` (130.463.560 bytes, sha256 761d2b232f843da3609bce16b0898ca18801eea3c5590bd0d9678de13ca920c2), com os `dados-1` a `dados-3.pck` da 1.0. Comparado com o `.exe` da 1.0 arquivo por arquivo: mudaram sete scripts e o número da versão, nada mais.
 - Aberto no Wine com os `dados-N.pck` da 1.0 (`tools/testes/windows.sh`): os três mapas em 1,9 a 2,2 s, sem erro de script, e o dinheiro guardado continua depois de fechar e abrir. Sem janela: imagem, som e placa de vídeo não foram conferidos nesta versão no Wine.
 
+## Versão 1.1.1
+- Primeira rodada da equipe nova (24/12): T-0005 (`seguranca`), T-0006 (`animais`), T-0008 e T-0009 (conversa principal). O que mudou para quem joga está em `build/LEIA-ME.txt`.
+- Rede: `scripts/compasso.gd` desconta o balanço da internet; a hora de quem manda vai no fim de três mensagens que já existiam, então a 1.1 joga junto. Toda mensagem passa por uma conferência em `scripts/rede.gd` (`MSG`: quem pode, quantas por segundo, que valores).
+- Medido com internet imitada (`tools/testes/atraso.py`, 140 ms, 2% de perda), três jogos de verdade: amigo correndo tremia 12,6% da velocidade, agora 1,7%. Com 250 ms e 5% de perda, 12 entradas seguidas completas; antes, 3 de 12 ficavam com um veículo fantasma.
+- Fechar a sala logo depois de abrir congelava o jogo por até 10 s quando nenhum roteador respondia; a procura agora termina em segundo plano.
+- Testes novos: `suave`, `saida`, `intruso` e uma partida de três jogadores com internet imitada no fim da bateria `tudo`.
+- Não medido: dois computadores em casas diferentes, oito jogos de verdade ao mesmo tempo, Windows de verdade.
+
 ## Equipe e automação
 - Pedido do dono de 24/12: infraestrutura de agentes em 14 fases (auditoria, agentes, orquestrador, automação, fila, monitoramento, testes, versões, Meshy, painel, comandos). O pedido fala em jogo de JavaScript para navegador; o jogo é Godot para Windows e continua assim, e as automações são em Node, como pedido.
 - Peças, todas em `tools/equipe/`: `fila.mjs` (tarefas), `ganchos.mjs` (ganchos do Claude Code), `resultados.mjs` (testes), `versao.mjs` (pontos de restauração, ramo `estavel`, publicação), `monitor.mjs` (vigia), `painel.mjs` (painel em http://127.0.0.1:4180), `estado.mjs` (números reais), `auditoria.mjs`, `meshy.mjs` e `glb.mjs` (modelos 3D).
 - Duas sessões mexeram na arquitetura no mesmo dia. A sessão da equipe criou `animais`, `caca`, `interface`, `som` e `equipe/arquitetura.md`; a conversa principal juntou tudo: 27 agentes, um dono por arquivo, e o `arquitetura.md` passou a ser gerado.
 - Provado em uma sessão separada do Claude Code, em cópia descartável do projeto: o resumo aparece ao abrir; envio forçado, `git clean -fdx`, edição da fila à mão e JSON quebrado são recusados ou avisados; o agente já começa com as regras da equipe; `claude --agent coordenador` chama outro agente.
 - Limite medido: nas sessões da nuvem um agente não chama outro (`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1`). Quem chama é a conversa principal, por `/rodada` ou `/desenvolver`; o `coordenador` divide e confere.
+- Medido na publicação da 1.1.0: a sessão da nuvem envia ramos, mas não envia marcas (403). A versão publicada fica em `equipe/versoes.jsonl` e no ramo `estavel`; ponto de restauração enviado vira o ramo `pontos/…`.
 - Meshy: sem acesso configurado. O site está fora da rede liberada das sessões daqui, então nenhuma geração foi feita nem testada; o caminho inteiro foi testado contra um servidor de mentira.
 
 ## Falta decidir com o dono
