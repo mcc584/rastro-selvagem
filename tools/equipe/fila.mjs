@@ -115,15 +115,16 @@ export const pulso = (id, arqs = [], agenteId = null) => comTrava('fila', () => 
   const novos = arqs.filter((a) => !t.arquivos.includes(a)); t.arquivos.push(...novos); t.pulso = agora(); if (agenteId) t.agente_id = agenteId; gravaJson(arquivo(id), t); return t;
 });
 
-/** O que pode começar agora: dependências prontas, arquivos livres e sem briga entre as próprias escolhidas. */
+/** O que pode começar agora: dependências prontas, arquivos livres, uma tarefa por agente e sem briga entre as próprias escolhidas. */
 export function proximas(max = 2, T = todas()) {
   const rodando = T.filter((t) => ATIVOS.includes(t.status)); const escolhidas = []; const esperando = [];
   const ordem = T.filter((t) => t.status === 'PENDENTE').sort((a, b) => PRIORIDADES.indexOf(a.prioridade) - PRIORIDADES.indexOf(b.prioridade) || a.id.localeCompare(b.id));
   for (const t of ordem) {
-    const f = falta(t, T); const c = presas(t, T); const e = escolhidas.find((o) => o.reserva.some((a) => t.reserva.some((b) => chocam(a, b))));
+    const f = falta(t, T); const c = presas(t, T); const e = escolhidas.find((o) => o.reserva.some((a) => t.reserva.some((b) => chocam(a, b)))); const mesmo = t.agente && [...rodando, ...escolhidas].find((o) => o.agente === t.agente);
     if (f.length) esperando.push({ t, porque: `espera ${f.join(', ')}` });
     else if (c.length) esperando.push({ t, porque: `arquivo com ${c.map((o) => o.id).join(', ')}` });
     else if (e) esperando.push({ t, porque: `mexe no mesmo arquivo que ${e.id}` });
+    else if (mesmo) esperando.push({ t, porque: `espera ${mesmo.id}, do mesmo agente` });
     else if (rodando.length + escolhidas.length >= max) esperando.push({ t, porque: `rodam ${max} por vez; antes ${rodando.length + escolhidas.length > 1 ? 'vêm' : 'vem'} ${[...rodando, ...escolhidas].map((o) => o.id).join(' e ')}` });
     else escolhidas.push(t);
   }

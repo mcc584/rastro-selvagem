@@ -22,7 +22,7 @@ test('não publica sem portão, com mudança solta, com número trocado ou com d
 });
 test('publica marca a versão, avança o ramo estável e envia', () => {
   const s = V.publica('1.2.0', 'primeira'); assert.deepEqual(s.marcas, ['v1.2.0']); assert.equal(s.commitsDepoisDaEstavel, 0); const la = P.git('ls-remote', 'origin'); const h = P.git('rev-parse', 'HEAD'); for (const r of ['refs/heads/main', 'refs/heads/estavel']) assert.ok(la.includes(`${h}\t${r}`), r); assert.match(la, /refs\/tags\/v1\.2\.0/);
-  recusa(() => V.publica('1.2.0'), 'já foi publicada'); P.poe('scripts/hud.gd', 'extends Node\nvar b := 2\n'); assert.match(V.impedimentos('1.2.0').join('\n'), /o jogo mudou depois do portão/);
+  recusa(() => V.publica('1.2.0'), 'já foi publicada'); P.poe('scripts/hud.gd', 'extends Node\nvar b := 2\n'); assert.match(V.impedimentos('1.2.0').join('\n'), /o jogo ou os testes mudaram depois do portão/);
 });
 test('acesso que não aceita marca: a versão e o ponto chegam do mesmo jeito', () => {
   const gancho = path.join(P.base, 'github.git/hooks/update'); fs.writeFileSync(gancho, '#!/bin/sh\ncase "$1" in refs/tags/*) echo "marca recusada" >&2; exit 1;; esac\n', { mode: 0o755 }); P.poe('project.godot', 'config/version="1.10.0"\n'); P.poe('export_presets.cfg', 'application/file_version="1.10.0.0"\napplication/product_version="1.10.0.0"\n'); P.poe('equipe/estado/r.txt', 'PASSOU t1 serra (3 certos, 0 errados, 1.0 s, 2 s)\n'); R.registra(path.join(P.raiz, 'equipe/estado/r.txt'), 'tudo', { portao: 'teste' }); P.git('add', '-A'); P.git('commit', '-qm', 'versão nova\n\nCo-Authored-By: Equipe <equipe@localhost>');

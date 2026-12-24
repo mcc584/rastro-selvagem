@@ -56,7 +56,7 @@ export const historico = () => [...leLinhas(PORTOES), ...leLinhas(SOLTOS)].sort(
 /** O último resultado de um teste, esteja ele em um portão ou em uma rodada avulsa. Nulo se nunca rodou nesta máquina nem em um portão. */
 export function ultimoDe(nome, H = historico()) { const l = H.filter((h) => h.nomes?.includes(nome)).at(-1); return l ? { ok: !l.falhas.some((f) => f.teste === nome), quando: l.quando } : null; }
 /** O portão aprovado ainda vale para os arquivos que estão aqui agora? */
-export function portaoValido() { const p = leJson(APROVADO); if (!p) return { ok: false, porque: 'nenhum portão "tudo" aprovado nesta máquina' }; return p.digital === digital() ? { ok: true, ...p } : { ok: false, porque: `o jogo mudou depois do portão aprovado em ${legivel(p.quando)}` }; }
+export function portaoValido() { const p = leJson(APROVADO); if (!p) return { ok: false, porque: 'nenhum portão "tudo" aprovado nesta máquina' }; return p.digital === digital() ? { ok: true, ...p } : { ok: false, porque: `o jogo ou os testes mudaram depois do portão aprovado em ${legivel(p.quando)}` }; }
 
 if (principal(import.meta.url)) {
   const o = argumentos(process.argv.slice(2)); const [c, a, b] = o._;
