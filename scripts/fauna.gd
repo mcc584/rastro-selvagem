@@ -8,6 +8,10 @@ signal ataque(jogador: int, dano: float, b: Bicho)
 signal mudou(b: Bicho)                        # morte, ferimento ou renascimento (para a rede)
 const VER := 640.0
 const LONGE := 780.0
+const BAGOS := 120                            # feridas em um animal a partir das quais o bago só soma na última igual: cada tiro de chumbo fino são 60
+const FERIRAM := 9                            # números de jogador guardados por animal: os oito da sala e o 0, que junta quem já saiu. Com 20 munições, no máximo 120 + 9 x 20 feridas
+const AVISO := 0.2                            # segundos entre dois avisos de ferida do mesmo animal
+const AVISOS := 250.0                         # avisos de ferida por segundo, somando todos os animais
 const NADA := ["jacare", "capivara", "agua", "pantaneiro", "onca", "alce", "urso", "cervo"]
 var land: Land
 var flora: Flora
@@ -24,6 +28,7 @@ var sorte := 0.0
 var _na_tela: Array[Bicho] = []
 var _k := 0
 var _bt := 0.0
+var _avisos := {}                             # animal -> [segundos até poder avisar de novo, há ferida que os amigos ainda não sabem]
 var _r := RandomNumberGenerator.new()
 
 func setup(l: Land, fl: Flora, c: Ceu, s: int) -> void:
@@ -97,6 +102,11 @@ func tick(dt: float, cam: Vector3) -> void:
 			continue
 		if chefe: _pensar(a, dt)
 		else: _seguir(a, dt)
+	for i: int in _avisos.keys():      # depois de pensar: quem morreu neste quadro já avisou
+		var q: Array = _avisos[i]; q[0] = float(q[0]) - dt
+		if q[0] > 0.0: continue
+		if q[1]: _avisa(todos[i])
+		else: _avisos.erase(i)
 	# modelos na tela: cria no máximo um por quadro
 	var feito := false; _na_tela.clear()
 	for a in todos:
@@ -431,14 +441,34 @@ static func ferimento(a: Bicho, h: Dictionary, mun: String, v: float) -> Diction
 			"pescoco": hem += 0.036 * k; morte = morte or f > 0.95 and float(q.exp) > 0.4
 	return {"prof": minf(prof, float(h.sai) - ini), "orgaos": og, "hemo": hem, "morte": morte, "forca": f, "osso": h.osso}
 
+## Conta aos amigos agora. Morte, colheita e renascimento vêm direto aqui; ferida espera a vez em _avisos, junto com as outras do mesmo animal.
+func _avisa(a: Bicho) -> void: _avisos[a.id] = [maxf(AVISO, _avisos.size() / AVISOS), false]; mudou.emit(a)
+
+## Guarda uma ferida. Com `ate` ou mais na lista, soma na última do mesmo jogador com a mesma munição: ficam os órgãos e a maior distância, que é o que a colheita e o sangue no chão usam.
+static func _junta(l: Array, w: Dictionary, ate: int) -> void:
+	var i := l.size() - 1 if l.size() >= ate else -1
+	while i >= 0 and (l[i].quem != w.quem or l[i].mun != w.mun): i -= 1
+	if i < 0: l.append(w); return
+	var v: Dictionary = l.pop_at(i); var o: Dictionary = v.o.duplicate(); o.merge(w.o); l.append({"o": o, "mun": w.mun, "dist": maxf(v.dist, w.dist), "quem": w.quem})
+
+## Abre lugar para mais um número de jogador. Quem sai e volta ganha outro: sem isto as listas crescem a cada entrada. O que era de quem já saiu passa ao 0,
+## com o maior dano entre eles e não a soma, senão dois que saíram tirariam o animal de quem ficou e fez mais que cada um.
+func _abre_lugar(a: Bicho) -> void:
+	var sai := 0; var m := INF
+	for j: int in a.danos: var v := float(a.danos[j]) + (1e6 if jogadores.has(j) else 0.0); if j != 0 and v < m: m = v; sai = j
+	a.danos[0] = maxf(a.danos.get(0, 0.0), a.danos[sai]); a.danos.erase(sai); var dele := a.feridas.filter(func(w: Dictionary) -> bool: return w.quem == sai); a.feridas = a.feridas.filter(func(w: Dictionary) -> bool: return w.quem != sai)
+	for w: Dictionary in dele: _junta(a.feridas, {"o": w.o, "mun": w.mun, "dist": w.dist, "quem": 0}, BAGOS)
+
 ## Aplica o ferimento (só no anfitrião).
 func ferir(a: Bicho, r: Dictionary, mun: String, quem: int, de: Vector3, dist: float) -> void:
 	if a.morto() or a.sumido: return
-	a.feridas.append({"o": r.orgaos, "mun": mun, "dist": dist, "quem": quem}); a.hemo += r.hemo; a.danos[quem] = float(a.danos.get(quem, 0.0)) + float(r.hemo) + (1.0 if r.morte else 0.0); a.dono = quem; a.ameaca = de; a.alerta = 1.6
+	while not a.danos.has(quem) and a.danos.size() >= (FERIRAM if a.danos.has(0) else FERIRAM - 1): _abre_lugar(a)
+	_junta(a.feridas, {"o": r.orgaos, "mun": mun, "dist": dist, "quem": quem}, BAGOS); a.hemo += r.hemo; a.danos[quem] = float(a.danos.get(quem, 0.0)) + float(r.hemo) + (1.0 if r.morte else 0.0); a.dono = quem; a.ameaca = de; a.alerta = 1.6
 	if a.t_ferido < 0.0: a.t_ferido = 0.0
 	if r.morte: _morrer(a)
 	else:
-		mudou.emit(a)
+		if _avisos.has(a.id): _avisos[a.id][1] = true
+		else: _avisos[a.id] = [0.0, true]
 		if int(a.e.peri) >= 1 and a.pos.distance_to(de) < 75.0 and a.hemo < 0.09: _reagir(a, quem)
 		else: fugir(a, de)
 		for m: Bicho in bandos[a.bando].m: if m != a: m.ameaca = de
@@ -446,16 +476,16 @@ func ferir(a: Bicho, r: Dictionary, mun: String, quem: int, de: Vector3, dist: f
 func _morrer(a: Bicho) -> void:
 	var mx := 0.0
 	for j: int in a.danos: if a.danos[j] > mx: mx = a.danos[j]; a.dono = j
-	a.est = Bicho.MORTO; a.t_morte = 0.0; a.quer_vel = 0.0; a.vel = minf(a.vel, 4.5) * 0.55; a.clip = "dieL" if _r.randf() < 0.5 else "dieR"; caiu.emit(a); mudou.emit(a)
+	a.est = Bicho.MORTO; a.t_morte = 0.0; a.quer_vel = 0.0; a.vel = minf(a.vel, 4.5) * 0.55; a.clip = "dieL" if _r.randf() < 0.5 else "dieR"; caiu.emit(a); _avisa(a)
 
 ## Tira a carcaça do mapa e agenda um substituto.
 func colher(i: int) -> void:
-	var a := todos[i]; a.sumido = true; a.some(); a.renasce = 900.0 + _r.randf() * 700.0; mudou.emit(a)
+	var a := todos[i]; a.sumido = true; a.some(); a.renasce = 900.0 + _r.randf() * 700.0; _avisa(a)
 
 func _renascer(a: Bicho) -> void:
 	var b: Dictionary = bandos[a.bando]
 	if perto(Vector3(b.pos.x, 0, b.pos.y)) < 480.0: a.renasce = 60.0; return
-	a.ger += 1; a.ficha(_ficha(a)); _ancorar(a, b); a.pos = a.ancora; a.renasce = 0.0; mudou.emit(a)
+	a.ger += 1; a.ficha(_ficha(a)); _ancorar(a, b); a.pos = a.ancora; a.renasce = 0.0; _avisa(a)
 
 # ------------------------------------------------------------------ rede
 func _seguir(a: Bicho, dt: float) -> void:
@@ -492,8 +522,13 @@ func aplicar_retrato(o: PackedByteArray) -> void:
 			if c == "call" and a.clip != "call": ouviu.emit(a)
 			a.clip = c
 
-## Estado completo de um animal (morte, ferida, geração), para eventos confiáveis.
-func evento(a: Bicho) -> Array: return [a.id, a.ger, a.est, a.sumido, a.pos, a.yaw, a.hemo, a.t_ferido, a.dono, a.clip, a.feridas, a.danos]
+## Estado completo de um animal (morte, ferida, geração), para eventos confiáveis. As feridas vão em uma só, com todos os órgãos: fora do anfitrião
+## elas só dizem a cor do sangue, e quem recebe (a 1.1.1 também) troca a lista inteira por esta. A lista completa vai uma vez, na colheita.
+func evento(a: Bicho) -> Array:
+	var fe := []; var o := {}
+	for w: Dictionary in a.feridas: o.merge(w.o)
+	if not a.feridas.is_empty(): var u: Dictionary = a.feridas[-1]; fe = [{"o": o, "mun": u.mun, "dist": u.dist, "quem": u.quem}]
+	return [a.id, a.ger, a.est, a.sumido, a.pos, a.yaw, a.hemo, a.t_ferido, a.dono, a.clip, fe, a.danos]
 
 func aplicar_evento(v: Array) -> void:
 	var a := todos[int(v[0])]; var antes := a.est

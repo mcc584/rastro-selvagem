@@ -208,8 +208,7 @@ const MSG := {
 const ABUSO := 100                     # peso ignorado em um segundo que já é abuso claro
 const INSISTE := 5                     # segundos seguidos de abuso até ser desligado
 const ESPERA := 20000                  # ms para quem conectou se apresentar
-const FERIDAS := 400                   # por animal
-const BAGOS := 120                     # feridas em um animal a partir das quais o chumbo só soma o sangramento
+const FERIDAS := 400                   # por animal, no que chega da rede; Fauna.ferir não passa de 300
 
 func _q() -> int: return multiplayer.get_remote_sender_id()
 func _ok() -> bool: return is_instance_valid(jogo) and jogo.fauna != null and jogo.eu != null
@@ -414,9 +413,6 @@ func feriu(...x: Array) -> void:
 	var a := jogo.fauna.todos[n]; if a.ger != x[1] or a.morto() or a.sumido: return      # chegou tarde, sem culpa de ninguém
 	if not _perto(i, de, 200.0): de = _onde[i]
 	var o := _orgaos(r.get("orgaos")); var hemo := _num(r.get("hemo"), 0.0, 0.0, 1.0); var morte := _sim(r.get("morte"), false)
-	if a.feridas.size() >= BAGOS and not morte:      # cada ferida manda a lista inteira para todos: com centenas de bagos de chumbo no mesmo animal, a rede entope
-		var igual := a.feridas.any(func(w: Dictionary) -> bool: return w.quem == i and w.mun == x[3] and (w.o as Dictionary).has_all(o.keys()))
-		if igual or a.feridas.size() >= FERIDAS: a.hemo += hemo; a.danos[i] = float(a.danos.get(i, 0.0)) + hemo; a.dono = i; a.alerta = 1.6; return
 	jogo.fauna.ferir(a, {"orgaos": o, "hemo": hemo, "morte": morte}, x[3], i, de, clampf(x[4], 0.0, 1500.0))
 
 @rpc("any_peer", "call_remote", "reliable")
