@@ -9,6 +9,19 @@ COMO ABRIR
 3. Na primeira vez que alguém abrir uma sala, o Windows pergunta sobre o firewall. Marque redes privadas e públicas e permita.
 Precisa de placa de vídeo com Vulkan (a maioria das lançadas de 2015 para cá). Se não abrir, atualize o driver da placa.
 
+ATUALIZAR
+Quando vier um RastroSelvagem-atualizacao.zip, extraia e copie o RastroSelvagem.exe dele por cima do antigo. Os arquivos dados-1.pck a dados-3.pck continuam os mesmos, e o seu progresso não se perde. O número da versão aparece no menu inicial, no canto de baixo, à direita.
+
+O QUE MUDOU NA VERSÃO 1.1
+- O progresso aguenta arquivo danificado, disco cheio e queda de luz. Se não der para guardar, o jogo avisa em vez de fechar calado.
+- Desmaiar e logo depois dormir ou viajar não deixa mais a tela presa.
+- Trocar, guardar ou trazer um veículo com alguém dentro não deixa mais ninguém sentado em nada.
+- Viajar ou desmaiar no meio da escada da torre não puxa mais você de volta para ela.
+- Não dá mais para dormir com uma fera atacando.
+- Os animais do mesmo bando não ficam mais um dentro do outro.
+- Animal que morre em água funda não se perde mais: nade até ele e recolha.
+- Quem abre o jogo em uma placa sem Vulkan vê um aviso que explica o problema.
+
 O JOGO
 Três mapas de 4 x 4 km: Serra Alta (montanha, mata e lagos), Pantanal (rios e alagados) e Costa da Savana (campo aberto e mar).
 Vinte espécies, cada mapa com as suas. Cada bicho tem hora de comer, beber e dormir, ouve os seus passos, sente o seu cheiro no vento e deixa rastro. Alguns atacam.
@@ -42,6 +55,7 @@ Para escolher você mesmo, vá em Opções > Imagem. A qualidade "Ultra" é para
 ONDE FICA O SEU PROGRESSO
 %APPDATA%\Godot\app_userdata\Rastro Selvagem\perfil.json
 Guarde uma cópia desse arquivo se for trocar de computador.
+Na mesma pasta o jogo mantém duas cópias de segurança, perfil.json.bak e perfil_abertura.json. Se o arquivo principal se estragar, ele usa uma delas sozinho e avisa se o progresso voltou um pouco.
 
 SE ALGO DER ERRADO
 O jogo anota os erros em %APPDATA%\Godot\app_userdata\Rastro Selvagem\logs\godot.log

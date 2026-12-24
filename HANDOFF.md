@@ -1,6 +1,6 @@
 # Rastro Selvagem: estado do trabalho
 
-Atualizado em 2026-12-23, 22:13 UTC. Versão 1.0 entregue ao dono às 22:11 UTC, em três .zip.
+Atualizado em 2026-12-24, 02:50 UTC. Versão 1.0 entregue ao dono em 23/12, às 22:11 UTC, em três .zip. A 1.1 é uma atualização pequena, só com o `.exe`.
 
 ## Pedido
 Jogo de caça para Windows parecido com theHunter: Call of the Wild, em .exe independente, só em primeira pessoa, sem pesca, com dinheiro, armas, veículos, biomas, chuva, rios, lagos e mar, animais próprios de cada mapa e multijogador com amigos. Testar tudo, gráficos caprichados. Depois do jogo pronto, criar a equipe de agentes que cuida dele. O vídeo da caçada foi deixado de lado pelo dono em 23/12, às 21:36 UTC; `tools/testes/filme.sh` grava quando ele quiser.
@@ -36,7 +36,16 @@ tools/testes/rodar.sh tudo
 - `scripts/` jogo, `shaders/`, `assets/` prontos para usar, `tools/` geradores em Python (animais, armas, veículos, casas, mapas, sons, ícones).
 - Entrada: `scenes/main.tscn` e `scripts/main.gd`. Argumentos depois de `--`: `--teste --perfil=nome --mapa=serra|pantanal|savana --hora=8.5 --clima=limpo --qualidade=0..3`.
 
+## Repositório e rodadas automáticas
+- `github.com/mcc584/rastro-selvagem`, público, ramo `main`, criado pelo dono. Ele autorizou enviar direto para `main`, sem pull request.
+- Tarefa agendada "Equipe do Rastro Selvagem, rodada a cada 6 horas": 01:37, 07:37, 13:37 e 19:37 UTC. Ela escreve na sessão "Equipe do Rastro Selvagem", que tem o repositório ligado. Uma tarefa que abre sessão nova a cada disparo não serve: a sessão nasce sem o repositório (testado em 23/12, 22:55 UTC). O botão de disparar na mão também abre sessão nova.
+- Computador novo: `tools/prepara_maquina.sh` levou 52 s na sessão da equipe, e a bateria rápida passou inteira lá (19 testes).
+
+## Versão 1.1
+- O que mudou para quem joga está em `build/LEIA-ME.txt`. No código: `scripts/jogo.gd` e `scripts/tela_posto.gd` (desmaio, viagem, escada, veículo e animal que morre na água), `scripts/perfil.gd`, `scripts/main.gd` e `scripts/telas.gd` (progresso salvo e avisos), `scripts/fauna.gd` e `scripts/bicho.gd` (bandos).
+- Testes novos: `quedas`, `perfil`, `juntos` e, dentro do `t4`, o animal que morre em água funda. Portão `tudo`: resultado em `equipe/testes.jsonl` e no diário.
+- Sai como atualização: só o `RastroSelvagem.exe` (130.463.560 bytes, sha256 761d2b232f843da3609bce16b0898ca18801eea3c5590bd0d9678de13ca920c2), com os `dados-1` a `dados-3.pck` da 1.0. Comparado com o `.exe` da 1.0 arquivo por arquivo: mudaram sete scripts e o número da versão, nada mais.
+- Aberto no Wine com os `dados-N.pck` da 1.0 (`tools/testes/windows.sh`): os três mapas em 1,9 a 2,2 s, sem erro de script, e o dinheiro guardado continua depois de fechar e abrir. Sem janela: imagem, som e placa de vídeo não foram conferidos nesta versão no Wine.
+
 ## Falta decidir com o dono
-- Repositório no GitHub, para o projeto e a equipe sobreviverem ao fim deste ambiente.
 - Chave do Meshy AI, para o agente de modelos 3D.
-- De quanto em quanto tempo a equipe roda sozinha.

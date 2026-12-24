@@ -16,3 +16,17 @@
 - 2026-12-23 22:26 UTC, conversa principal: causa das 3 falhas das 22:12. As três eram dos testes, não do jogo. `t4` serra: havia um tronco na linha do tiro. `t4` pantanal: mirava em altura fixa e o cervo estava deitado; agora mira no pulmão, na pose em que o animal estiver. `fauna` savana: outro jacaré do bando ficou na frente e levou o tiro. Agora cada espécie é medida sozinha, em 5 poses. `t4` 99 certos nos três mapas; `fauna` 2196 (serra), 2311 (pantanal) e 2443 (savana), 0 errados. A medição do jacaré mostrou um defeito de verdade, os animais sobrepostos, que foi para `bugs`. Falta o portão `tudo` depois das entregas de `bugs` e `seguranca`.
 - 2026-12-23 22:26 UTC, conversa principal: aviso novo no menu quando a placa não tem Vulkan (antes o jogo abria sem dizer nada). Conferido escondendo o Vulkan deste computador.
 - 2026-12-24 02:39 UTC, APROVADO (tudo): equipe organizada pela arquitetura do dono; agentes novos animais, caca, interface e som. 49 passaram, 0 falharam.
+- 2026-12-24 01:45 UTC, conversa principal: tarefa agendada trocada. A primeira abria uma sessão sem o repositório e não fazia nada; a nova escreve na sessão da equipe, a cada 6 horas (01:37, 07:37, 13:37 e 19:37 UTC). Conferida com um disparo automático de verdade: chegou e foi respondida.
+- 2026-12-24 02:02 UTC, RECUSADO (tudo): versão 1.1: desmaio, veículo e escada; progresso salvo com três cópias e aviso quando não grava; animais do bando separados. 55 passaram, 3 falharam.
+  - FALHOU juntos serra (sem resultado, 0 erros de script, 0 s): /tmp/rastro_testes/juntos_serra.txt
+  - FALHOU juntos pantanal (sem resultado, 0 erros de script, 0 s): /tmp/rastro_testes/juntos_pantanal.txt
+  - FALHOU juntos savana (sem resultado, 0 erros de script, 1 s): /tmp/rastro_testes/juntos_savana.txt
+- 2026-12-24 02:17 UTC, RECUSADO (tudo): versão 1.1: desmaio, veículo e escada; progresso salvo com três cópias e aviso quando não grava; animais do bando separados e jacaré mordendo no tempo certo. 57 passaram, 1 falharam.
+  - FALHOU t4 savana (90 certos, 1 errados, 16.9 s, 0 erros de script, 18 s): /tmp/rastro_testes/t4_savana.txt
+  - FALHOU: acertou o bicho
+- 2026-12-24 02:28 UTC, APROVADO (tudo): versão 1.1: desmaio, veículo e escada; progresso salvo com três cópias e aviso quando não grava; animais do bando separados; animal que morre em água funda pode ser recolhido. 58 passaram, 0 falharam.
+- 2026-12-24 02:35 UTC, conversa principal: o que mudou entre as recusas e o portão aprovado da 1.1.
+  - Animais do mesmo bando (`bugs`): o agente entregou o conserto e o teste `juntos`. Na conferência, o jacaré tinha ficado mais lento para morder; corrigido em `scripts/fauna.gd` e medido no Pantanal, em 14 s de janela: jogo antigo 40 ataques de 40 com mordida, a primeira aos 5,8 s; com o conserto do agente 41 de 42, aos 7,6 s; versão final 40 de 40, aos 6,3 s.
+  - `t4` savana "acertou o bicho": outro animal na linha do tiro. O teste agora escolhe um lugar com a linha livre. Culpa do teste, não do jogo.
+  - `t4` serra, uma vez em doze: o cervo caiu em água funda e não dava para recolher nadando. Defeito do jogo, corrigido em `scripts/jogo.gd`. O teste agora mata um animal na água de propósito: o código antigo errava 4 conferências em cada mapa, o novo acerta as 105.
+- 2026-12-24 02:39 UTC, APROVADO (tudo): versão 1.1 final: a mesma do portão anterior, com um arquivo que não é do jogo fora do .exe. 58 passaram, 0 falharam.
