@@ -7,15 +7,21 @@ var telas: Telas
 var jogo: Jogo
 var _ocupado := false
 var _saindo := false
+var _avisou := -60000              # quando a saída avisou que não guardou; mandar sair de novo em até um minuto fecha assim mesmo
+const NAO_GUARDOU := "O progresso não foi guardado"
 
 func _ready() -> void:
 	if not Partes.faltam.is_empty(): add_child(Partes.tela()); return
 	get_tree().auto_accept_quit = false; hud = Hud.new(); hud.name = "hud"; add_child(hud); telas = Telas.new(); telas.name = "telas"; add_child(telas); telas.comecar.connect(_comecar); telas.terminar.connect(terminar); telas.sair.connect(sair_de_vez)
 	Rede.sala_achada.connect(func(s: Dictionary) -> void: _comecar({"bioma": s.bioma, "semente": int(s.semente), "hora": float(s.hora), "clima": str(s.clima), "vento": float(s.get("vento", 0.0)), "sala": false, "visita": true}))
 	Rede.falhou.connect(func(m: String) -> void: telas.nota(m)); Rede.caiu.connect(func(m: String) -> void: terminar("A caçada acabou", m))
-	telas.abrir("inicio"); Som.musica("menu")
+	Perfil.nao_gravou.connect(func() -> void: if jogo: jogo.aviso(NAO_GUARDOU, "Veja se há espaço livre no disco. O jogo continua tentando.", UiKit.SANGUE))
+	telas.abrir("inicio"); Som.musica("menu"); var av := []      # [título, texto]; dois avisos saem na mesma tela
+	if Perfil.preso: av.append(["Seu progresso não abriu", "O jogo não conseguiu ler o arquivo do seu progresso. Outro programa pode estar usando esse arquivo:\n%s\n\nNada foi apagado. Feche o jogo, espere um minuto e abra de novo. O que você fizer agora não vai ficar guardado." % Perfil.guardado])
+	elif Perfil.guardado != "": av.append(["Voltamos um pouco o seu progresso" if Perfil.voltou else "Começamos um progresso novo", ("O arquivo do seu progresso está danificado, talvez por uma queda de luz. O jogo voltou ao que estava guardado quando você o abriu da última vez." if Perfil.voltou else "O arquivo do seu progresso está danificado e não abriu. Por isso o jogo começou um progresso novo.") + "\n\nO antigo não foi apagado. Ele foi guardado com outro nome:\n%s\n\nEle está nesta pasta:\n%s" % [Perfil.guardado, "%APPDATA%\\Godot\\app_userdata\\Rastro Selvagem" if OS.has_feature("windows") else OS.get_user_data_dir()]])
 	if RenderingServer.get_current_rendering_method() == "gl_compatibility":      # sem Vulkan, o Godot troca sozinho para o OpenGL
-		telas.abrir("mensagem", {"t": "Placa de vídeo sem Vulkan", "x": "Este jogo precisa de Vulkan, e a sua placa de vídeo, ou o driver dela, não oferece. O mapa não vai aparecer direito. Atualize o driver no site do fabricante da placa (NVIDIA, AMD ou Intel) e abra o jogo de novo."})
+		av.append(["Placa de vídeo sem Vulkan", "Este jogo precisa de Vulkan, e a sua placa de vídeo, ou o driver dela, não oferece. O mapa não vai aparecer direito. Atualize o driver no site do fabricante da placa (NVIDIA, AMD ou Intel) e abra o jogo de novo."])
+	if not av.is_empty(): telas.abrir("mensagem", {"t": av[0][0], "x": "\n\n".join(av.map(func(a: Array) -> String: return a[1]))})
 	if get_tree().current_scene == self: _argumentos.call_deferred()      # um teste que monta esta cena dá as ordens por conta própria
 
 func _argumentos() -> void:
@@ -49,6 +55,9 @@ func terminar(titulo := "", texto := "") -> void:
 	if _ocupado or _saindo: return
 	_ocupado = true; telas.carregar(jogo.bioma if jogo else Cfg.last_map); telas.progresso(1.0, "Guardando o progresso")
 	if jogo: await _tira_jogo()
+	if not Perfil.salvar():
+		texto = _por_que_nao() if titulo == "" else "%s\n\n%s. %s" % [texto, NAO_GUARDOU, _por_que_nao()]
+		if titulo == "": titulo = NAO_GUARDOU
 	Rede.sair(); Rede.jogo = null; Som.musica("menu"); _ocupado = false; telas.fechar()
 	if titulo != "": telas.abrir("mensagem", {"t": titulo, "x": texto})
 	else: telas.abrir("inicio")
@@ -56,11 +65,17 @@ func terminar(titulo := "", texto := "") -> void:
 func _notification(q: int) -> void:
 	if q == NOTIFICATION_WM_CLOSE_REQUEST and telas: sair_de_vez()
 
+func _por_que_nao() -> String:
+	if Perfil.preso: return "O arquivo do seu progresso não abriu quando o jogo começou, e o jogo não grava por cima dele. Feche o jogo, espere um minuto e abra de novo."
+	return "O jogo não conseguiu gravar no disco. Veja se há espaço livre e se outro programa não está usando a pasta do jogo. Enquanto estiver aberto, o jogo continua tentando."
+
 ## Fecha o programa. O progresso é salvo primeiro, então o que vier depois não perde nada.
 func sair_de_vez() -> void:
 	if _saindo: return
+	if not Perfil.salvar() and not _ocupado and Time.get_ticks_msec() - _avisou > 60000:
+		_avisou = Time.get_ticks_msec(); telas.abrir("mensagem", {"t": NAO_GUARDOU, "x": _por_que_nao() + "\n\nPara fechar assim mesmo e perder o que mudou, mande sair de novo."}); return
 	_saindo = true; if jogo: jogo.encerrar()
-	Perfil.salvar(); Rede.sair(); telas.carregar(jogo.bioma if jogo else Cfg.last_map); telas.progresso(1.0, "Progresso guardado. Fechando")
+	var foi := Perfil.salvar(); Rede.sair(); telas.carregar(jogo.bioma if jogo else Cfg.last_map); telas.progresso(1.0, "Progresso guardado. Fechando" if foi else "Fechando sem guardar o progresso")
 	if jogo and not _ocupado: await _tira_jogo()
 	await get_tree().process_frame; await get_tree().process_frame; RenderingServer.render_loop_enabled = false      # um quadro a mais ainda pediria sombreadores novos
 	if await esvazia_fila(12.0): get_tree().quit()

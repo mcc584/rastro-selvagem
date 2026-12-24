@@ -147,7 +147,7 @@ func _inicio() -> Control:
 	var c := UiKit.botao("Começar a caçar" if novo else "Continuar " + str(Textos.MAPAS[b].na), func() -> void: comecar.emit({"bioma": b, "hora": float(m.hora), "clima": str(m.clima), "sala": false}), true, "play"); v.add_child(c); var h := Contratos.atual(b); v.add_child(UiKit.rotulo("%s, %s%s" % [Jogo.hm(snappedf(float(m.hora), 0.25)), str(Ceu.TIPOS[str(m.clima)].nome).to_lower(), "" if h.is_empty() else ". Missão: " + str(h.t)], 19, UiKit.FRACO)); v.add_child(espaco(6))
 	for k: Array in [["Escolher o mapa", "mapa", func() -> void: _vai.sala = false; abrir("mapas")], ["Caçar com amigos", "jogadores", func() -> void: abrir("amigos")], ["Diário do caçador", "livro", func() -> void: abrir("diario")], ["Opções", "opcoes", func() -> void: abrir("opcoes")], ["Como jogar", "ajuda", func() -> void: abrir("ajuda")], ["Créditos", "estrela", func() -> void: abrir("creditos")], ["Sair", "sair", func() -> void: sair.emit()]]:
 		var bt := UiKit.botao(k[0], k[2], false, k[1]); bt.alignment = HORIZONTAL_ALIGNMENT_LEFT; v.add_child(bt)
-	UiKit.foca(c); var r: Control = q[0]; var d := UiKit.painel(Color(UiKit.TINTA, 0.72), 18); d.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT); d.grow_horizontal = Control.GROW_DIRECTION_BEGIN; d.grow_vertical = Control.GROW_DIRECTION_BEGIN; d.offset_right = -60; d.offset_bottom = -56; var w := UiKit.caixa_v(6); w.add_child(UiKit.rotulo(Cfg.nome, 28, UiKit.PAPEL, UiKit.F_B)); w.add_child(bolso()); var s: Dictionary = Perfil.d.stats; w.add_child(UiKit.rotulo("%d abates, %d espécies, tiro mais longo %d m" % [int(s.abates), _especies(), int(s.maior)], 19, UiKit.FRACO)); d.add_child(w); r.add_child(d); return r
+	UiKit.foca(c); var r: Control = q[0]; var d := UiKit.painel(Color(UiKit.TINTA, 0.72), 18); d.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT); d.grow_horizontal = Control.GROW_DIRECTION_BEGIN; d.grow_vertical = Control.GROW_DIRECTION_BEGIN; d.offset_right = -60; d.offset_bottom = -56; var w := UiKit.caixa_v(6); w.add_child(UiKit.rotulo(Cfg.nome, 28, UiKit.PAPEL, UiKit.F_B)); w.add_child(bolso()); var s: Dictionary = Perfil.d.stats; w.add_child(UiKit.rotulo("%d abates, %d espécies, tiro mais longo %d m" % [int(s.abates), _especies(), int(s.maior)], 19, UiKit.FRACO)); w.add_child(UiKit.rotulo("Versão %s" % ProjectSettings.get_setting("application/config/version"), 16, UiKit.FRACO)); d.add_child(w); r.add_child(d); return r
 
 static func _especies() -> int:
 	var n := 0
@@ -228,7 +228,9 @@ func _pausa() -> Control:
 func _vento_de() -> String: var x := jogo.ceu.vento(); return Rastro.rumo(atan2(-x.x, -x.y))
 
 func _mensagem() -> Control:
-	var q := _coluna(str(args.get("t", "Aviso")), 640); var v: VBoxContainer = q[1]; v.add_child(UiKit.texto(str(args.get("x", "")), 20)); v.add_child(espaco(10)); var b := UiKit.botao("Voltar", func() -> void: _pilha.clear(); _mostra("inicio", {}), true); v.add_child(b); UiKit.foca(b); return q[0]
+	var q := _coluna(str(args.get("t", "Aviso")), 640); var v: VBoxContainer = q[1]; v.add_child(UiKit.texto(str(args.get("x", "")), 20)); v.add_child(espaco(10)); var b := UiKit.botao("Voltar", func() -> void:
+		if jogo: voltar(); return
+		_pilha.clear(); _mostra("inicio", {}), true); v.add_child(b); UiKit.foca(b); return q[0]
 
 # ------------------------------------------------------------------ descanso e troféu
 ## Peça de descanso, usada na barraca e nos postos.
