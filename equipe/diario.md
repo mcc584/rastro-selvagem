@@ -30,3 +30,4 @@
   - `t4` savana "acertou o bicho": outro animal na linha do tiro. O teste agora escolhe um lugar com a linha livre. Culpa do teste, não do jogo.
   - `t4` serra, uma vez em doze: o cervo caiu em água funda e não dava para recolher nadando. Defeito do jogo, corrigido em `scripts/jogo.gd`. O teste agora mata um animal na água de propósito: o código antigo errava 4 conferências em cada mapa, o novo acerta as 105.
 - 2026-12-24 02:39 UTC, APROVADO (tudo): versão 1.1 final: a mesma do portão anterior, com um arquivo que não é do jogo fora do .exe. 58 passaram, 0 falharam.
+- 2026-12-24 02:50 UTC, APROVADO (tudo): arquitetura da equipe: verificador de código solto quinze vezes mais rápido, mesmo resultado; o jogo não muda. 58 passaram, 0 falharam.

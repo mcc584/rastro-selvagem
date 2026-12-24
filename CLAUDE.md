@@ -24,6 +24,15 @@ Jogo de caça em primeira pessoa para Windows, feito em Godot 4.6.3 (Forward+, J
 - Avisos do compilador (variável sem uso, valor nunca definido): `tools/testes/avisos.sh`, um segundo; já faz parte das baterias
 - Troca de arma, luneta, veículo, torre, menus e viagem sem pisca: `tools/testes/rodar.sh lente trocas`
 
+## Equipe e automação
+- 27 agentes em `.claude/agents/`; quem conduz é o `coordenador`. Cada arquivo tem um dono só, em `equipe/areas.json`. `equipe/arquitetura.md` mostra as camadas do jogo, quem cuida de cada bloco e os testes dele; sai de `equipe/arquitetura.json` por `node tools/equipe/estado.mjs arquitetura --grava`.
+- Fila central: `node tools/equipe/fila.mjs` (cada tarefa é um arquivo em `equipe/tarefas/`; `equipe/fila.md` é gerado, não se edita). Tarefa só conclui com prova registrada.
+- Comandos: `/equipe`, `/status`, `/desenvolver`, `/auditoria`, `/testar`, `/otimizar`, `/relatorio`, `/3d`, `/backup`, `/publicar`; e mais `/rodada` (a da tarefa agendada) e `/painel`.
+- Ganchos em `.claude/settings.json`: resumo ao abrir, conferência depois de cada arquivo mudado e recusa do que é perigoso (apagar o projeto, envio forçado, jogo sem portão indo para `main`, chave em arquivo, arquivo reservado por outra tarefa).
+- Vigia: `node tools/equipe/monitor.mjs passa` nesta máquina; `.github/workflows/vigia.yml` no GitHub, a cada envio e uma vez por dia, sem depender de conversa aberta.
+- Antes de mexer: `node tools/equipe/versao.mjs ponto "motivo"`. Para desfazer: `lista` e `volta <número>`. O ramo `estavel` é a última versão publicada; `main` é o desenvolvimento.
+- Testes das ferramentas: `node --test tools/equipe/testes/*.test.mjs`. O `.exe` no Wine: `tools/testes/windows.sh`.
+
 ## Repositório
 - `github.com/mcc584/rastro-selvagem`, ramo `main`. É público: nada de chave, e-mail, nome de pessoa ou caminho deste computador em arquivo nenhum.
 - Só entra em `main` o que passou no portão `tudo`. Uma mensagem curta por mudança, em português, dizendo o que mudou para quem joga.
@@ -31,7 +40,6 @@ Jogo de caça em primeira pessoa para Windows, feito em Godot 4.6.3 (Forward+, J
 - Computador novo: `tools/prepara_maquina.sh` instala o Godot e importa tudo em um ou dois minutos, com as texturas em qualidade menor. Serve para testar. `--exporta` prepara a atualização pequena; `--completo` importa na qualidade final (mais de meia hora) e é obrigatório para gerar os três .zip ou julgar textura de perto; `--arte` instala o que os geradores de `tools/` usam. `cat .godot/qualidade_importada` diz em que modo a máquina está (sem o arquivo, é a final).
 
 ## Onde está cada coisa
-- `equipe/arquitetura.md`: as camadas do jogo e qual agente cuida de cada parte.
 - `scenes/main.tscn` e `scripts/main.gd`: abertura, carregamento e fechamento.
 - `scripts/jogo.gd`: a caçada. `cacador.gd` jogador, `fauna.gd` e `bicho.gd` animais, `species.gd` dados das espécies, `balistica.gd` tiro, `rastro.gd` pegadas e sangue, `veiculo.gd` carros, `lugares.gd` casas e torres, `ceu.gd` hora e clima, `land.gd` relevo, `flora.gd` e `relva.gd` vegetação, `rede.gd` amigos, `perfil.gd` progresso, `contratos.gd` missões, `armas.gd` preços e dados da loja, `cfg.gd` opções e qualidades gráficas, `hud.gd` painel, `telas.gd` e `tela_*.gd` menus.
 - `shaders/`, `assets/` prontos, `tools/` geradores em Python que criam modelos, texturas, mapas e sons.

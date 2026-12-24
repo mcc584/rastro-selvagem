@@ -32,7 +32,7 @@ tools/testes/rodar.sh tudo
 - Quadros por segundo em placa de vídeo real: não medidos. Aqui só há desenho por processador.
 
 ## Estrutura
-- `CLAUDE.md`: guia do projeto. `.claude/agents/`: os 13 agentes. `.claude/skills/equipe/`: a rodada da equipe (`/equipe`). `equipe/`: fila, diário, portão de qualidade e cópias de segurança.
+- `CLAUDE.md`: guia do projeto. `.claude/agents/`: os 27 agentes. `.claude/skills/`: os comandos e as regras da equipe. `.claude/settings.json`: os ganchos. `equipe/`: fila, donos dos arquivos, arquitetura, diário, portão, medidas e cópias de segurança. `tools/equipe/`: as ferramentas em Node, sem nada para instalar.
 - `scripts/` jogo, `shaders/`, `assets/` prontos para usar, `tools/` geradores em Python (animais, armas, veículos, casas, mapas, sons, ícones).
 - Entrada: `scenes/main.tscn` e `scripts/main.gd`. Argumentos depois de `--`: `--teste --perfil=nome --mapa=serra|pantanal|savana --hora=8.5 --clima=limpo --qualidade=0..3`.
 
@@ -47,5 +47,13 @@ tools/testes/rodar.sh tudo
 - Sai como atualização: só o `RastroSelvagem.exe` (130.463.560 bytes, sha256 761d2b232f843da3609bce16b0898ca18801eea3c5590bd0d9678de13ca920c2), com os `dados-1` a `dados-3.pck` da 1.0. Comparado com o `.exe` da 1.0 arquivo por arquivo: mudaram sete scripts e o número da versão, nada mais.
 - Aberto no Wine com os `dados-N.pck` da 1.0 (`tools/testes/windows.sh`): os três mapas em 1,9 a 2,2 s, sem erro de script, e o dinheiro guardado continua depois de fechar e abrir. Sem janela: imagem, som e placa de vídeo não foram conferidos nesta versão no Wine.
 
+## Equipe e automação
+- Pedido do dono de 24/12: infraestrutura de agentes em 14 fases (auditoria, agentes, orquestrador, automação, fila, monitoramento, testes, versões, Meshy, painel, comandos). O pedido fala em jogo de JavaScript para navegador; o jogo é Godot para Windows e continua assim, e as automações são em Node, como pedido.
+- Peças, todas em `tools/equipe/`: `fila.mjs` (tarefas), `ganchos.mjs` (ganchos do Claude Code), `resultados.mjs` (testes), `versao.mjs` (pontos de restauração, ramo `estavel`, publicação), `monitor.mjs` (vigia), `painel.mjs` (painel em http://127.0.0.1:4180), `estado.mjs` (números reais), `auditoria.mjs`, `meshy.mjs` e `glb.mjs` (modelos 3D).
+- Duas sessões mexeram na arquitetura no mesmo dia. A sessão da equipe criou `animais`, `caca`, `interface`, `som` e `equipe/arquitetura.md`; a conversa principal juntou tudo: 27 agentes, um dono por arquivo, e o `arquitetura.md` passou a ser gerado.
+- Provado em uma sessão separada do Claude Code, em cópia descartável do projeto: o resumo aparece ao abrir; envio forçado, `git clean -fdx`, edição da fila à mão e JSON quebrado são recusados ou avisados; o agente já começa com as regras da equipe; `claude --agent coordenador` chama outro agente.
+- Limite medido: nas sessões da nuvem um agente não chama outro (`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1`). Quem chama é a conversa principal, por `/rodada` ou `/desenvolver`; o `coordenador` divide e confere.
+- Meshy: sem acesso configurado. O site está fora da rede liberada das sessões daqui, então nenhuma geração foi feita nem testada; o caminho inteiro foi testado contra um servidor de mentira.
+
 ## Falta decidir com o dono
-- Chave do Meshy AI, para o agente de modelos 3D.
+- Ligar o Meshy: conector em claude.ai com o endereço `https://mcp.meshy.ai/mcp` (qualquer plano) ou chave da API (plano Pro para cima).

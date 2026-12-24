@@ -37,3 +37,10 @@ tools/testes/rodar.sh tudo
 
 ## Licenças
 Animais, armas, veículos, construções, mapas, sons e interface foram feitos para este jogo. O que veio de fora (texturas, ícones, letras, corpo do caçador e Godot) está em [build/LICENCAS.txt](build/LICENCAS.txt), com autores e termos.
+
+## Equipe
+O jogo é mantido por uma equipe de agentes do Claude Code (`.claude/agents/`), com fila de tarefas, testes obrigatórios e vigia. O painel mostra tudo com os dados do projeto, só nesta máquina:
+```bash
+node tools/equipe/painel.mjs
+```
+Depois, abra http://127.0.0.1:4180. Como a equipe trabalha está em [CLAUDE.md](CLAUDE.md).
