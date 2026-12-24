@@ -86,7 +86,7 @@ func _go() -> void:
 		print("  ", b.f.sp, " acertos de 63:", linha); b.est = Bicho.CALMO; b.clip = "idle"; b.desenha(0.1, l, 0.0)
 	a._na_tela.clear(); a._na_tela.append_array(tela)
 	# 5) rede: retrato e evento
-	var o := a.retrato(alvo.pos, 0); ver(o.size() % 10 == 0 and o.size() > 0, "retrato vazio"); print("retrato bytes ", o.size()); a.aplicar_retrato(o); var ev: Variant = bytes_to_var(var_to_bytes(a.evento(alvo))); a.aplicar_evento(ev)
+	var o := a.retrato(alvo.pos, 0); ver(o.size() % 10 == 4 and o.size() > 4, "retrato vazio ou sem a hora (%d bytes)" % o.size()); print("retrato bytes ", o.size()); a.aplicar_retrato(o); var ev: Variant = bytes_to_var(var_to_bytes(a.evento(alvo))); a.aplicar_evento(ev)
 	# 6) morte, colheita e renascimento
 	a.ferir(alvo, {"orgaos": {"coracao": 1}, "hemo": 0.17, "morte": false}, "3006_sp", 1, alvo.pos + Vector3(100, 0, 0), 100.0); var tm := 0.0
 	while not alvo.morto() and tm < 90.0: a.tick(1.0 / 30.0, alvo.pos); tm += 1.0 / 30.0
