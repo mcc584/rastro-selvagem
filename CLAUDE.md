@@ -31,7 +31,7 @@ Jogo de caça em primeira pessoa para Windows, feito em Godot 4.6.3 (Forward+, J
 - Ganchos em `.claude/settings.json`: resumo ao abrir, conferência depois de cada arquivo mudado e recusa do que é perigoso (apagar o projeto, envio forçado, jogo sem portão indo para `main`, chave em arquivo, arquivo reservado por outra tarefa).
 - Vigia: `node tools/equipe/monitor.mjs passa` nesta máquina; `.github/workflows/vigia.yml` no GitHub, a cada envio e uma vez por dia, sem depender de conversa aberta.
 - Antes de mexer: `node tools/equipe/versao.mjs ponto "motivo"`. Para desfazer: `lista` e `volta <número>`. O ramo `estavel` é a última versão publicada, registrada em `equipe/versoes.jsonl`; `main` é o desenvolvimento.
-- Testes das ferramentas: `node --test tools/equipe/testes/*.test.mjs`. O `.exe` no Wine: `tools/testes/windows.sh`.
+- Testes das ferramentas: `node --test tools/equipe/testes/*.test.mjs`. O `.exe` no Wine: `tools/testes/windows.sh`. Sala cheia, com oito jogos de verdade: `tools/testes/cheia.sh` (11 GB de memória, fora da bateria).
 
 ## Repositório
 - `github.com/mcc584/rastro-selvagem`, ramo `main`. É público: nada de chave, e-mail, nome de pessoa ou caminho deste computador em arquivo nenhum.

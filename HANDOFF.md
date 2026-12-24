@@ -56,7 +56,9 @@ tools/testes/rodar.sh tudo
 - Publicada em 24/12, 07:28 UTC. Portão `tudo`: 62 testes certos, 0 errados, 10.047 conferências. `RastroSelvagem.exe`: 130.477.032 bytes, sha256 `313102fe75dff7b055eadcb40a0aceba19b1879f67c040f8f188409625c1a7f7`. Em relação à 1.0 só mudaram scripts: os `dados-N.pck` continuam os mesmos.
 - No Wine (`tools/testes/windows.sh`): os três mapas em 2,2 a 2,5 s, progresso guardado, e uma sala em que um programa abre, outro igual entra e um terceiro jogador, fora do Wine, vê os dois e espanta um animal. O menu foi visto na tela com "Versão 1.1.1".
 - A saída do ataque foi vista na tela, quadro a quadro, com um javali: ele vira primeiro e depois corre.
-- Não medido: dois computadores em casas diferentes, oito jogos de verdade ao mesmo tempo, Windows de verdade.
+- Sala cheia, medida depois da entrega (`tools/testes/cheia.sh`, oito jogos na mesma máquina, todos andando e atirando): 107 conferências certas, nenhuma mensagem de quem joga direito recusada, o anfitrião manda 0,4 Mbit/s e recebe 0,3. O nono lê que ninguém respondeu, em vez de "sala cheia": T-0013.
+- O vigia do GitHub passou inteiro na versão publicada e encerrou sozinho o aviso nº 1.
+- Não medido: dois computadores em casas diferentes e Windows de verdade.
 
 ## Equipe e automação
 - Pedido do dono de 24/12: infraestrutura de agentes em 14 fases (auditoria, agentes, orquestrador, automação, fila, monitoramento, testes, versões, Meshy, painel, comandos). O pedido fala em jogo de JavaScript para navegador; o jogo é Godot para Windows e continua assim, e as automações são em Node, como pedido.

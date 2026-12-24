@@ -263,7 +263,9 @@
 			"scripts/compasso.gd",
 			"tools/testes/atraso.py",
 			"tools/testes/suave.gd",
-			"tools/testes/saida.gd"
+			"tools/testes/saida.gd",
+			"tools/testes/cheia.gd",
+			"tools/testes/cheia.sh"
 		],
 		"testes": [
 			"redes"

@@ -11,7 +11,7 @@ Você faz oito pessoas verem a mesma caçada.
 
 ## Especialidade
 - `scripts/rede.gd` e `scripts/compasso.gd` (tira o balanço que a internet põe no movimento dos outros).
-- Testes: `tools/testes/mp.gd` (três jogadores de verdade), `suave.gd` (o que os outros veem não treme), `saida.gd` (quem sai some da tela dos outros) e `atraso.py` (imita a internet entre dois jogos: atraso, variação, perda e soluço).
+- Testes: `tools/testes/mp.gd` (três jogadores de verdade), `suave.gd` (o que os outros veem não treme), `saida.gd` (quem sai some da tela dos outros) e `atraso.py` (imita a internet entre dois jogos: atraso, variação, perda e soluço). `cheia.sh` enche a sala com oito jogos e um nono na porta: fica fora da bateria porque usa 11 GB de memória; rode quando mudar a entrada ou o volume de mensagens.
 
 ## Como trabalhar
 1. Diga para cada dado novo: quem decide, para quem vai, quantas vezes por segundo e o que acontece se a mensagem se perder.
