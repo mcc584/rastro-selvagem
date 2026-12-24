@@ -1,0 +1,65 @@
+{
+	"id": "T-0004",
+	"titulo": "Animal que morre em água funda não podia ser recolhido",
+	"descricao": "Apareceu uma vez em doze repetições do teste t4 na serra: o cervo caiu no lago e, nadando, a opção de recolher não aparecia.",
+	"prioridade": "ALTA",
+	"agente": "principal",
+	"depende": [],
+	"reserva": [
+		"scripts/jogo.gd",
+		"tools/testes/t4.gd"
+	],
+	"origem": "testes",
+	"chave": "animal-que-morre-em-agua-funda-nao-podia-ser-recolhido",
+	"criada": "2026-12-24T02:39:49Z",
+	"atualizada": "2026-12-24T02:39:49Z",
+	"status": "CONCLUÍDA",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [
+		"scripts/jogo.gd",
+		"tools/testes/t4.gd"
+	],
+	"resultado": "Quem nada até o animal recolhe do mesmo jeito que em terra. O teste agora mata um animal na água de propósito.",
+	"testes": [
+		{
+			"quando": "2026-12-24T02:39:49Z",
+			"oque": "tools/testes/rodar.sh t4: 105 certas em cada mapa; o código antigo errava 4",
+			"ok": true
+		},
+		{
+			"quando": "2026-12-24T02:39:49Z",
+			"oque": "equipe/portao.sh tudo, 24/12 02:28 UTC: 58 passaram, 0 falharam",
+			"ok": true
+		}
+	],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2026-12-24T02:39:49Z",
+			"por": "testes",
+			"oque": "criada"
+		},
+		{
+			"quando": "2026-12-24T02:39:49Z",
+			"por": "principal",
+			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2026-12-24T02:39:49Z",
+			"por": "principal",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: Quem nada até o animal recolhe do mesmo jeito que em terra. O teste agora mata um animal na água de propósito."
+		},
+		{
+			"quando": "2026-12-24T02:39:49Z",
+			"por": "principal",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2026-12-24T02:39:49Z",
+			"por": "principal",
+			"oque": "EM TESTES → CONCLUÍDA"
+		}
+	]
+}

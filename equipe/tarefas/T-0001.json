@@ -1,0 +1,67 @@
+{
+	"id": "T-0001",
+	"titulo": "O progresso não se perde nem impede o jogo de abrir",
+	"descricao": "Arquivo de progresso danificado, disco cheio, queda de luz e valor impossível no arquivo.",
+	"prioridade": "CRÍTICA",
+	"agente": "seguranca",
+	"depende": [],
+	"reserva": [
+		"scripts/perfil.gd",
+		"scripts/main.gd",
+		"tools/testes/perfil.gd"
+	],
+	"origem": "gerente",
+	"chave": "o-progresso-nao-se-perde-nem-impede-o-jogo-de-abrir",
+	"criada": "2026-12-24T02:39:49Z",
+	"atualizada": "2026-12-24T02:39:49Z",
+	"status": "CONCLUÍDA",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [
+		"scripts/perfil.gd",
+		"scripts/main.gd",
+		"tools/testes/perfil.gd"
+	],
+	"resultado": "Três cópias do progresso (a principal, a anterior e a de quando o jogo abriu), arquivo danificado guardado à parte com aviso no menu, nova tentativa sozinha com o disco cheio, e a saída só diz que guardou quando guardou.",
+	"testes": [
+		{
+			"quando": "2026-12-24T02:39:49Z",
+			"oque": "tools/testes/rodar.sh perfil: 301 certas em cada mapa; o código antigo errava 83 ou 84 e dava mais de 650 erros de script",
+			"ok": true
+		},
+		{
+			"quando": "2026-12-24T02:39:49Z",
+			"oque": "equipe/portao.sh tudo, 24/12 02:28 UTC: 58 passaram, 0 falharam",
+			"ok": true
+		}
+	],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2026-12-24T02:39:49Z",
+			"por": "gerente",
+			"oque": "criada"
+		},
+		{
+			"quando": "2026-12-24T02:39:49Z",
+			"por": "seguranca",
+			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2026-12-24T02:39:49Z",
+			"por": "seguranca",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: Três cópias do progresso (a principal, a anterior e a de quando o jogo abriu), arquivo danificado guardado à parte com aviso no menu, nova tentativa sozinha com o disco cheio, e a saída só diz que gua"
+		},
+		{
+			"quando": "2026-12-24T02:39:49Z",
+			"por": "principal",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2026-12-24T02:39:49Z",
+			"por": "principal",
+			"oque": "EM TESTES → CONCLUÍDA"
+		}
+	]
+}

@@ -1,0 +1,72 @@
+{
+	"id": "T-0003",
+	"titulo": "Animais do mesmo bando ficam um dentro do outro",
+	"descricao": "Medido na savana: 4,4% das medidas durante o ataque, 0,9% com o bando calmo e 0,7% na fuga.",
+	"prioridade": "ALTA",
+	"agente": "bugs",
+	"depende": [],
+	"reserva": [
+		"scripts/fauna.gd",
+		"scripts/bicho.gd",
+		"tools/testes/juntos.gd"
+	],
+	"origem": "gerente",
+	"chave": "animais-do-mesmo-bando-ficam-um-dentro-do-outro",
+	"criada": "2026-12-24T02:39:49Z",
+	"atualizada": "2026-12-24T02:39:49Z",
+	"status": "CONCLUÍDA",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [
+		"scripts/fauna.gd",
+		"scripts/bicho.gd",
+		"tools/testes/juntos.gd"
+	],
+	"resultado": "Sobreposição dentro do bando caiu de 1 a 5% para 0,02 a 0,7% das medidas, e perto do caçador de 30 a 38% para 3 a 8%, sem custar mais por quadro. O jacaré tinha ficado lento para morder e foi corrigido na conferência.",
+	"testes": [
+		{
+			"quando": "2026-12-24T02:39:49Z",
+			"oque": "tools/testes/rodar.sh juntos: 12 certas em cada mapa",
+			"ok": true
+		},
+		{
+			"quando": "2026-12-24T02:39:49Z",
+			"oque": "jacaré no Pantanal, 14 s: 40 ataques de 40 com mordida, a primeira aos 6,3 s; antes do conserto, 40 de 40 aos 5,8 s",
+			"ok": true
+		},
+		{
+			"quando": "2026-12-24T02:39:49Z",
+			"oque": "equipe/portao.sh tudo, 24/12 02:28 UTC: 58 passaram, 0 falharam",
+			"ok": true
+		}
+	],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2026-12-24T02:39:49Z",
+			"por": "gerente",
+			"oque": "criada"
+		},
+		{
+			"quando": "2026-12-24T02:39:49Z",
+			"por": "bugs",
+			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2026-12-24T02:39:49Z",
+			"por": "bugs",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: Sobreposição dentro do bando caiu de 1 a 5% para 0,02 a 0,7% das medidas, e perto do caçador de 30 a 38% para 3 a 8%, sem custar mais por quadro. O jacaré tinha ficado lento para morder e foi corrigid"
+		},
+		{
+			"quando": "2026-12-24T02:39:49Z",
+			"por": "principal",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2026-12-24T02:39:49Z",
+			"por": "principal",
+			"oque": "EM TESTES → CONCLUÍDA"
+		}
+	]
+}

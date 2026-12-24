@@ -1,0 +1,30 @@
+{
+	"id": "T-0005",
+	"titulo": "Mensagem ruim que chega pela rede",
+	"descricao": "Por leitura, em scripts/rede.gd: quem se conecta e ainda não foi aceito já consegue mandar mensagens que mexem na caçada, e nenhuma tem limite de quantas chegam por segundo. Conferir uma por uma o que acontece com remetente que não está em `jogadores`, com valor fora da faixa, com texto enorme e com mil mensagens por segundo.\nProva: teste novo em que um \"jogador\" estranho manda tudo isso, e o anfitrião e o outro amigo continuam jogando sem erro. O jogo normal em rede (mp) tem de continuar igual.",
+	"prioridade": "ALTA",
+	"agente": "seguranca",
+	"depende": [],
+	"reserva": [
+		"scripts/rede.gd"
+	],
+	"origem": "gerente",
+	"chave": "mensagem-ruim-que-chega-pela-rede",
+	"criada": "2026-12-24T02:39:49Z",
+	"atualizada": "2026-12-24T02:39:49Z",
+	"status": "PENDENTE",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [],
+	"resultado": "",
+	"testes": [],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2026-12-24T02:39:49Z",
+			"por": "gerente",
+			"oque": "criada"
+		}
+	]
+}

@@ -1,0 +1,67 @@
+{
+	"id": "T-0002",
+	"titulo": "Desmaiar, dormir, viajar, escada e veículo, um no meio do outro",
+	"descricao": "Nenhum teste passava por uma ação no meio da outra.",
+	"prioridade": "ALTA",
+	"agente": "testes",
+	"depende": [],
+	"reserva": [
+		"scripts/jogo.gd",
+		"scripts/tela_posto.gd",
+		"tools/testes/quedas.gd"
+	],
+	"origem": "gerente",
+	"chave": "desmaiar-dormir-viajar-escada-e-veiculo-um-no-meio-do-outro",
+	"criada": "2026-12-24T02:39:49Z",
+	"atualizada": "2026-12-24T02:39:49Z",
+	"status": "CONCLUÍDA",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [
+		"scripts/jogo.gd",
+		"scripts/tela_posto.gd",
+		"tools/testes/quedas.gd"
+	],
+	"resultado": "Ninguém mais fica preso na tela escura, sentado em nada ou puxado de volta para a torre; não dá para levar embora o veículo com um amigo dentro nem dormir com uma fera atacando.",
+	"testes": [
+		{
+			"quando": "2026-12-24T02:39:49Z",
+			"oque": "tools/testes/rodar.sh quedas: 157 certas em cada mapa; o código antigo errava de 13 a 29",
+			"ok": true
+		},
+		{
+			"quando": "2026-12-24T02:39:49Z",
+			"oque": "equipe/portao.sh tudo, 24/12 02:28 UTC: 58 passaram, 0 falharam",
+			"ok": true
+		}
+	],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2026-12-24T02:39:49Z",
+			"por": "gerente",
+			"oque": "criada"
+		},
+		{
+			"quando": "2026-12-24T02:39:49Z",
+			"por": "testes",
+			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2026-12-24T02:39:49Z",
+			"por": "testes",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: Ninguém mais fica preso na tela escura, sentado em nada ou puxado de volta para a torre; não dá para levar embora o veículo com um amigo dentro nem dormir com uma fera atacando."
+		},
+		{
+			"quando": "2026-12-24T02:39:49Z",
+			"por": "principal",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2026-12-24T02:39:49Z",
+			"por": "principal",
+			"oque": "EM TESTES → CONCLUÍDA"
+		}
+	]
+}

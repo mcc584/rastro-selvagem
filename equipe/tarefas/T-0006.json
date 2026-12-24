@@ -1,0 +1,30 @@
+{
+	"id": "T-0006",
+	"titulo": "Animal que sai do ataque dá um passo de lado rápido demais",
+	"descricao": "Relatado pelo agente bugs ao separar os bandos: ao largar o ataque, o animal às vezes se afasta do vizinho a até 7 m/s, na savana. Medido em números, ainda não visto na tela. Limitar a velocidade do afastamento sem voltar a sobrepor os animais (teste juntos).",
+	"prioridade": "MÉDIA",
+	"agente": "animais",
+	"depende": [],
+	"reserva": [
+		"scripts/fauna.gd"
+	],
+	"origem": "bugs",
+	"chave": "animal-que-sai-do-ataque-da-um-passo-de-lado-rapido-demais",
+	"criada": "2026-12-24T02:39:49Z",
+	"atualizada": "2026-12-24T02:39:49Z",
+	"status": "PENDENTE",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [],
+	"resultado": "",
+	"testes": [],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2026-12-24T02:39:49Z",
+			"por": "bugs",
+			"oque": "criada"
+		}
+	]
+}

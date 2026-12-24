@@ -1,2 +1,6 @@
 # os arquivos ficam exatamente como foram gravados, sem trocar fim de linha
 * -text
+# só recebem linhas novas: duas rodadas podem juntar as delas sem conflito
+equipe/testes.jsonl merge=union
+equipe/relatorios/desempenho.jsonl merge=union
+equipe/diario.md merge=union

@@ -1,0 +1,30 @@
+{
+	"id": "T-0007",
+	"titulo": "Bandos diferentes que se cruzam ainda podem se sobrepor",
+	"descricao": "O conserto separa só os animais do mesmo bando. Medir com que frequência dois bandos se cruzam e se vale separar também, sem aumentar o custo por quadro.",
+	"prioridade": "BAIXA",
+	"agente": "animais",
+	"depende": [],
+	"reserva": [
+		"scripts/fauna.gd"
+	],
+	"origem": "bugs",
+	"chave": "bandos-diferentes-que-se-cruzam-ainda-podem-se-sobrepor",
+	"criada": "2026-12-24T02:39:49Z",
+	"atualizada": "2026-12-24T02:39:49Z",
+	"status": "PENDENTE",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [],
+	"resultado": "",
+	"testes": [],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2026-12-24T02:39:49Z",
+			"por": "bugs",
+			"oque": "criada"
+		}
+	]
+}

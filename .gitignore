@@ -8,5 +8,9 @@ build/*.zip
 build/*.parte
 # cópias de segurança desta máquina; no repositório, quem guarda é o próprio histórico
 equipe/copias/
+# estado da equipe nesta máquina: registros do vigia, testes avulsos, avisos dos ganchos
+equipe/estado/
+# modelo do Meshy ainda não aprovado
+equipe/modelos/*.glb
 __pycache__/
 *.novo
