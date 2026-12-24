@@ -1,7 +1,8 @@
 extends SceneTree
-# teste sem tela: bichos do mesmo bando não ficam um dentro do outro (calmo, fugindo, atacando); quem ataca acerta golpes, ninguém dá salto e ninguém é empurrado de lado
+# teste sem tela: bichos não ficam um dentro do outro (calmo, fugindo, atacando, largando o ataque), nem do mesmo bando nem de bandos vizinhos; quem ataca acerta golpes e, ao largar, sai do lugar; ninguém dá salto e ninguém é empurrado de lado
 # cada corpo é uma cápsula deitada do tamanho do modelo; conta como "dentro" quando os eixos ficam a menos de 90% da soma dos raios
-const TETO := {"calmo": 0.3, "fugindo": 0.3, "atacando": 1.0, "em volta do jogador": 10.0}      # % das medidas; o código antigo passava dos quatro nos três mapas
+const TETO := {"calmo": 0.3, "fugindo": 0.3, "atacando": 0.3, "largando": 0.3, "em volta do jogador": 2.0, "em volta de quem anda": 2.0, "outro bando": 0.3}      # % das medidas. "outro bando" junta todas as horas e situações; as quatro primeiras contam só o mesmo bando; em volta do jogador, os dois
+const HORAS := [1.0, 5.0, 8.5, 12.0, 16.5, 20.0]      # além das 7h: em cada uma, os dois pares de bandos que mais se aproximam, parados e com um fugindo para cima do outro
 const LADO := 2.0      # m/s: passo de lado ou de ré de um animal. A medida é da posição, não de como o código a calcula; o código antigo passava disso em quase toda saída de ataque (2,4 sempre, até 7,6)
 const POR_ESPECIE := 2      # de quem só foge, os dois maiores bandos de cada espécie; de quem ataca, todos
 var ok := 0
@@ -9,10 +10,15 @@ var ruim := 0
 var a: Fauna
 var l: Land
 var cont := {}
+var pares := {}      # bandos diferentes, um dentro do outro: quem com quem
+var por_hora := {}
 var golpes := 0
 var saltos := 0
 var fora := 0
 var largou := 0      # animais que saíram do ataque durante as medidas
+var saindo := {}     # quem largou o ataque: [onde estava, segundos]
+var presos := 0      # largaram e, 2,5 s depois, não andaram nem 1 m
+var soltos := 0
 var rapido := 0      # quadros com passo de lado acima do limite
 var pior := 0.0
 var quem := ""
@@ -31,6 +37,7 @@ func conta(nome: String, tem: bool, sp: String) -> void:
 func mede(nome: String, seg: float, cam: Vector3) -> void:
 	var ant := {}
 	for k in int(seg * 60.0):
+		if nome == "andando": var u := a._r.seed % 7 + k * 0.006; var p := l.at(a.jogadores[1].pos + Vector3(sin(u), 0, cos(u)) * 2.0 / 60.0); if l.inside(p.x, p.z, 60.0) and l.depth(p.x, p.z) < 0.3: a.jogadores[1].pos = p
 		a.tick(1.0 / 60.0, cam); var vivos: Array[Bicho] = []
 		for b in a._na_tela: if not b.morto() and not b.sumido: vivos.append(b)
 		for b in vivos:      # de um quadro para o outro ninguém anda mais do que a própria velocidade deixa
@@ -40,22 +47,51 @@ func mede(nome: String, seg: float, cam: Vector3) -> void:
 				var f := b.frente(); var x: float = b.pos.x - v[0].x; var z: float = b.pos.z - v[0].z; var s := Vector2(x * f.z - z * f.x, minf(x * f.x + z * f.z, 0.0)).length() * 60.0
 				if s > LADO + 0.05: rapido += 1      # 0,05: a posição guarda décimos de milímetro
 				if s > pior: pior = s; quem = "%s, estado %d há %.1f s" % [b.f.sp, b.est, b.t_est]
-				largou += int(v[2] == Bicho.ATAQUE and b.est in [Bicho.FUGA, Bicho.SAINDO])
+				if v[2] == Bicho.ATAQUE and b.est in [Bicho.FUGA, Bicho.SAINDO]: largou += 1; saindo[b.id] = [b.pos, 0.0]
+			if saindo.has(b.id):
+				saindo[b.id][1] += 1.0 / 60.0
+				if saindo[b.id][1] >= 2.5: soltos += 1; presos += int(b.pos.distance_to(saindo[b.id][0]) < 1.0); saindo.erase(b.id)
 			ant[b.id] = [b.pos, b.vel, b.est]
 		if k % 15 != 0: continue
 		var c := []; for b in vivos: c.append(corpo(b))
 		for i in vivos.size():
-			var p := vivos[i]; var tem := false
-			for o in vivos.size(): if o != i and p.pos.distance_squared_to(vivos[o].pos) < 30.0 and junto(c[i], c[o]): tem = true; break
-			conta(nome, tem, p.f.sp); fora += int(not l.inside(p.pos.x, p.pos.z, 25.0))
-			if p.est in [Bicho.ATAQUE, Bicho.FUGA] and a.perto(p.pos) < 12.0: conta("em volta do jogador", tem, p.f.sp)
-## Lugar para o jogador esperar o ataque: seco e perto do bicho; para o jacaré, na beira da água.
+			var p := vivos[i]; var mesmo := false; var outro := false
+			for o in vivos.size():
+				if o == i or p.pos.distance_squared_to(vivos[o].pos) >= 30.0 or not junto(c[i], c[o]): continue
+				if vivos[o].bando == p.bando: mesmo = true
+				else: outro = true; var n: Array = [p.f.sp, vivos[o].f.sp]; n.sort(); var q := "%s e %s" % n; pares[q] = int(pares.get(q, 0)) + 1
+			if nome != "andando": conta(nome, mesmo, p.f.sp)
+			conta("outro bando", outro, p.f.sp); fora += int(not l.inside(p.pos.x, p.pos.z, 25.0)); var h: Array = por_hora.get(a.ceu.hora, [0, 0]); h[0] += 1; h[1] += int(outro); por_hora[a.ceu.hora] = h
+			if nome != "largando" and p.est in [Bicho.ATAQUE, Bicho.FUGA] and a.perto(p.pos) < 12.0: conta("em volta do jogador" if nome != "andando" else "em volta de quem anda", mesmo or outro, p.f.sp)
+## Dá para ir reto de um ponto ao outro, sem paredão no meio: atrás de um de 5 m, na serra, o bando dava a volta e não chegava em 6 s.
+func reto(de: Vector3, ate: Vector3) -> bool:
+	var n := int(de.distance_to(ate)); var h := l.height(de.x, de.z)
+	for z in range(1, n + 1):
+		var o := de.lerp(ate, float(z) / n); var g := l.height(o.x, o.z)
+		if absf(g - h) > 0.9: return false
+		h = g
+	return true
+## Lugar para o jogador esperar o ataque: seco, perto do bicho e com o caminho aberto; para o jacaré, na beira da água.
 func espera(b: Bicho) -> Vector3:
 	for r: float in ([16.0, 13.0, 19.0] if b.f.sp != "jacare" else [8.0, 6.0, 11.0, 15.0]):
 		for k in 16:
 			var u := b.yaw + (k + 1) / 2 * (1 if k & 1 else -1) * TAU / 16.0; var p := l.at(b.pos + Vector3(sin(u), 0, cos(u)) * r); var d := l.depth(p.x, p.z); var meio := l.depth((p.x + b.pos.x) * 0.5, (p.z + b.pos.z) * 0.5)
-			if l.inside(p.x, p.z, 60.0) and (d > -1.0 and d < 0.5 if b.f.sp == "jacare" else d < 0.2 and meio < 0.3): return p
+			if l.inside(p.x, p.z, 60.0) and (d > -1.0 and d < 0.5 if b.f.sp == "jacare" else d < 0.2 and meio < 0.3) and reto(b.pos, p): return p
 	return Vector3.INF
+## Os dois pares de bandos diferentes que estão mais perto um do outro agora, longe um do outro par.
+func vizinhos() -> Array:
+	var t := []; var r := []
+	for i in a.bandos.size():
+		for j in range(i + 1, a.bandos.size()):
+			if (a.bandos[i].pos as Vector2).distance_to(a.bandos[j].pos) > 150.0: continue
+			var m := INF
+			for x: Bicho in a.bandos[i].m: for y: Bicho in a.bandos[j].m: m = minf(m, x.pos.distance_to(y.pos))
+			t.append([m, i, j])
+	t.sort_custom(func(x: Array, y: Array) -> bool: return x[0] < y[0] or x[0] == y[0] and x[1] < y[1])
+	for x: Array in t: if r.size() < 2 and (r.is_empty() or a.bandos[r[0][0]].m[0].pos.distance_to(a.bandos[x[1]].m[0].pos) > 200.0): r.append([x[1], x[2]])
+	return r
+func jogador(p: Vector3) -> void: a.jogadores[1] = {"pos": l.at(p), "vis": 0.0, "som": 0.0, "cheiro": 0.0, "alto": 1.7, "vivo": true}
+func sorteio(n: int, sem: int) -> void: a._r.seed = hash([sem, n]); seed(sem * 1000 + n)      # cada bando começa com o próprio: mudança no ataque de um não muda o sorteio dos outros
 func _go() -> void:
 	var bio := "savana"; var sem := 7      # --sem=N: outro sorteio
 	for q in OS.get_cmdline_user_args():
@@ -71,21 +107,38 @@ func _go() -> void:
 		var b: Bicho = a.bandos[bi].m[0]; var n: int = a.bandos[bi].m.size()
 		var peri := int(b.e.peri) >= 1
 		if n < 2 or not peri and int(usados.get(b.f.sp, 0)) >= POR_ESPECIE: continue
-		usados[b.f.sp] = int(usados.get(b.f.sp, 0)) + 1; nb += 1
-		var lado := b.pos + Vector3(60, 0, 0); a.jogadores[1] = {"pos": lado, "vis": 0.0, "som": 0.0, "cheiro": 0.0, "alto": 1.7, "vivo": true}
+		usados[b.f.sp] = int(usados.get(b.f.sp, 0)) + 1; nb += 1; sorteio(bi, sem)
+		var lado := b.pos + Vector3(60, 0, 0); jogador(lado)
 		mede("calmo", 7.0 if peri else 14.0, lado); var p := espera(b) if peri else Vector3.INF
 		if p != Vector3.INF:
-			a.jogadores[1].pos = p; golpes = 0; na += 1
+			a.jogadores[1].pos = p; golpes = 0; na += 1; saindo.clear()
 			for m: Bicho in a.bandos[bi].m: m.presa = 1; m.golpes = 0; m.t_golpe = 0.0; m.est = Bicho.ATAQUE; m.t_est = 0.0
-			mede("atacando", 12.0 if b.f.sp == "jacare" else (6.0 if int(b.e.peri) == 1 else 9.5), b.pos); tot += golpes      # o jacaré anda a 1 m/s: leva perto de 6 s só para chegar; quem caça morde quatro vezes antes de largar
+			mede("atacando", maxf(12.0, b.pos.distance_to(p) / (b.vel_de("run") * 0.85) + 1.0) if b.f.sp == "jacare" else (6.0 if int(b.e.peri) == 1 else 9.5), b.pos); tot += golpes      # o jacaré anda a 1 m/s: leva perto de 6 s só para chegar, e 12 s quando começa a 15 m; quem caça morde quatro vezes antes de largar
 			if golpes == 0: errou.append("%s de %d" % [b.f.sp, n])
+			mede("largando", 3.0, b.pos)
 		else: a.fugir(b, lado); mede("fugindo", 8.0, lado)
+	usados.clear()      # os dois maiores bandos de cada espécie que ataca, com o jogador andando: é quando mais se atropelam
+	for bi: int in ordem:
+		var b: Bicho = a.bandos[bi].m[0]
+		if int(b.e.peri) < 1 or a.bandos[bi].m.size() < 2 or int(usados.get(b.f.sp, 0)) >= POR_ESPECIE: continue
+		sorteio(500 + bi, sem); a.posicionar(); var p := espera(b)
+		if p == Vector3.INF: continue
+		usados[b.f.sp] = int(usados.get(b.f.sp, 0)) + 1; jogador(p); for m: Bicho in a.bandos[bi].m: m.presa = 1; m.golpes = 0; m.t_golpe = 0.0; a._est(m, Bicho.ATAQUE)
+		mede("andando", 14.0 if b.f.sp == "jacare" else 9.0, b.pos)
+	for h: float in HORAS:
+		sorteio(1000 + int(h * 10.0), sem); c.hora = h; a.posicionar()
+		for q: Array in vizinhos():
+			var b: Bicho = a.bandos[q[0]].m[0]; var o: Bicho = a.bandos[q[1]].m[0]; var u := (o.pos - b.pos).normalized(); jogador(b.pos + Vector3(60, 0, 0)); mede("calmo", 4.0, b.pos)
+			var de := b.pos - u * 40.0; jogador(de); a.fugir(b, de); mede("fugindo", 4.0, b.pos)
 	for k: String in cont:
 		var v: Array = cont[k]; var pc := 100.0 * float(v[1]) / maxf(float(v[0]), 1.0); print("  %s %s: %.2f%% das medidas com um bicho dentro do outro (%d de %d) %s" % [bio, k, pc, v[1], v[0], v[2]])
 		ver(pc <= TETO[k], "%s: %.2f%% com um bicho dentro do outro (o limite é %.1f%%)" % [k, pc, TETO[k]])
+	var li := ""; for h: float in por_hora: li += "  %.1f h %.2f%%" % [h, 100.0 * por_hora[h][1] / por_hora[h][0]]
+	print("  %s outro bando por hora:%s; quem com quem %s" % [bio, li, pares])
 	for k: String in TETO: ver(cont.has(k) and cont[k][0] > 100, "%s: poucas medidas" % k)
 	ver(na > 0 and errou.is_empty(), "atacaram e não acertaram: %s" % [errou]); ver(tot >= na * 2, "poucos golpes: %d de %d bandos" % [tot, na])
 	ver(saltos == 0, "andou mais do que a velocidade deixa em %d quadros" % saltos); ver(fora == 0, "saiu do mapa em %d medidas" % fora)
-	print("  %s passo de lado: o maior foi %.2f m/s (%s); acima de %.0f m/s em %d quadros; %d animais largaram o ataque" % [bio, pior, quem, LADO, rapido, largou])
+	print("  %s passo de lado: o maior foi %.2f m/s (%s); acima de %.0f m/s em %d quadros; %d animais largaram o ataque; %d de %d ficaram presos" % [bio, pior, quem, LADO, rapido, largou, presos, soltos])
 	ver(rapido == 0, "passo de lado de até %.1f m/s (%s), acima de %.0f m/s em %d quadros" % [pior, quem, LADO, rapido]); ver(largou >= na, "só %d animais largaram o ataque em %d bandos: o passo de lado da saída quase não foi medido" % [largou, na])
+	ver(soltos >= na and presos <= soltos / 20, "largaram o ataque e não saíram do lugar: %d de %d" % [presos, soltos])
 	print("bandos ", nb, " atacaram ", na, " golpes ", tot, " em %.0f s" % ((Time.get_ticks_msec() - t0) / 1000.0)); print("%d certos, %d errados" % [ok, ruim]); quit(1 if ruim else 0)

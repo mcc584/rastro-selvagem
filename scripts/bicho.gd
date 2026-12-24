@@ -45,10 +45,15 @@ var cansado_cham := 0.0
 var tras := 0.0                   # corpo visto de cima, em metros à frente de pos: anca, peito e meia largura
 var nariz := 0.0
 var larg := 0.0
+var ponta0 := 0.0                 # as pontas do corpo inteiro, rabo e focinho, e o alcance dele virado para qualquer lado: para não entrar em ninguém na roda
+var ponta1 := 0.0
+var meio := 0.0
+var corre := 1.0                  # velocidade de corrida do modelo (m/s)
+var giro := 1.3                   # rad/s: bicho pequeno vira mais depressa
 var passo := 1.0                  # o mais depressa que ele anda sem ser para a frente, de lado ou de ré (m/s)
 var vies := 0.0                   # quanto o passo abre para o lado do corpo (rad)
 var quer_vies := 0.0
-var encostado := false            # largando o ataque com vizinho ao alcance do corpo: recua antes de virar
+var vaga := INF                   # direção do lugar dele na roda em volta do jogador, enquanto ataca
 var ultimo_rastro := Vector3(INF, 0, 0)
 var ultimo_sangue := Vector3(INF, 0, 0)
 # na tela
@@ -68,6 +73,7 @@ var _mq := -1
 func ficha(nova: Dictionary) -> void:
 	f = nova; e = Species.D[f.sp]; modelo = Species.model(f.sp, f.macho); alt = Species.altura(f); meta = AnimalLib.data(modelo).meta; sangue = float(e.vida); hemo = 0.0; feridas.clear(); danos.clear(); t_ferido = -1.0; dono = 0; est = CALMO; alerta = 0.0; sumido = false; clip = "idle"
 	var bb: Array = meta.bbox; larg = (float(bb[1][0]) - float(bb[0][0])) * 0.5 * alt; tras = float(bb[0][2]) * alt + larg; nariz = float(bb[1][2]) * alt - larg; passo = clampf(vel_de("walk") * 1.3, 1.6, 2.0)
+	ponta0 = tras - larg * 0.2; ponta1 = nariz + larg * 0.2; meio = maxf(ponta1, -ponta0) + larg; corre = maxf(vel_de("run"), 0.1); giro = lerpf(2.2, 1.3, clampf(alt - 0.5, 0.0, 1.0))
 
 func frente() -> Vector3: return Vector3(sin(yaw), 0, cos(yaw))
 func vel_de(c: String) -> float: return float(meta.speeds.get(c, 0.0)) * alt
@@ -96,10 +102,9 @@ func toca(c: String, mistura := 0.28) -> void:
 
 ## Escolhe o passo certo para a velocidade atual.
 func passada() -> String:
-	var w := vel_de("walk"); var t := vel_de("trot")
 	if vel < 0.10 * alt: return ""
-	if vel < w * 1.55: return "walk"
-	if vel < t * 1.60: return "trot"
+	if vel < vel_de("walk") * 1.55: return "walk"
+	if vel < vel_de("trot") * 1.60: return "trot"
 	return "run"
 
 func desenha(dt: float, land: Land, d2: float) -> void:
