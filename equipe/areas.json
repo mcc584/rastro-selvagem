@@ -389,7 +389,8 @@
 			"assets/partes.json",
 			".github/",
 			"HANDOFF.md",
-			"README.md"
+			"README.md",
+			"equipe/versoes.jsonl"
 		],
 		"testes": [
 			"partes"

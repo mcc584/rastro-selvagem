@@ -4,3 +4,4 @@
 equipe/testes.jsonl merge=union
 equipe/relatorios/desempenho.jsonl merge=union
 equipe/diario.md merge=union
+equipe/versoes.jsonl merge=union

@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { RAIZ, ESTADO, agora, legivel, roda, git, temGit, temChave, argumentos, principal } from './base.mjs';
+import { RAIZ, ESTADO, agora, legivel, roda, git, temGit, temChave, leLinhas, acrescenta, argumentos, principal } from './base.mjs';
 import { portaoValido } from './resultados.mjs';
 
 export class Recusa extends Error {}
@@ -49,14 +49,14 @@ export function ponto(motivo = 'sem motivo', { envia = false } = {}) {
   let marca = '';
   if (envia) {
     const v = vazamentos(git('diff', '--name-only', 'origin/main', p.commit).saida.split('\n').filter(Boolean)); if (v.length) nega(`não enviei, porque o repositório é público:\n${v.join('\n')}`);
-    marca = `ponto-${p.quando.slice(0, 16).replace(/[-:]/g, '').replace('T', '-')}`; if (!git('rev-parse', '--verify', `refs/tags/${marca}`).ok) pede(git('tag', marca, p.commit), 'marca'); const r = roda('git', ['push', 'origin', `refs/tags/${marca}`], { timeout: 120000 }); if (!r.ok) nega(`o ponto ${p.n} está guardado nesta máquina, mas o envio falhou: ${r.erro.split('\n').slice(-3).join(' ')}`);
+    marca = `ponto-${p.quando.slice(0, 16).replace(/[-:]/g, '').replace('T', '-')}`; if (!git('rev-parse', '--verify', `refs/tags/${marca}`).ok) pede(git('tag', marca, p.commit), 'marca'); let r = roda('git', ['push', 'origin', `refs/tags/${marca}`], { timeout: 120000 }); if (!r.ok) r = roda('git', ['push', 'origin', `${p.commit}:refs/heads/pontos/${marca}`], { timeout: 120000 }); if (!r.ok) nega(`o ponto ${p.n} está guardado nesta máquina, mas o envio falhou: ${r.erro.split('\n').slice(-3).join(' ')}`);
   }
   return { ...p, novo: u?.arvore !== arvore, marca };
 }
 
 /** Mostra o que mudaria; com confirma, guarda o estado de agora e volta. O que não existia no ponto sai do caminho sem ser apagado. */
 export function volta(alvo, { confirma = false } = {}) {
-  const p = pontos().find((x) => x.n === String(alvo).padStart(4, '0')); const ref = p?.commit ?? (git('rev-parse', '--verify', `${alvo}^{commit}`).ok ? pede(git('rev-parse', `${alvo}^{commit}`), 'alvo') : nega(`não existe o ponto ou versão "${alvo}"`));
+  const p = pontos().find((x) => x.n === String(alvo).padStart(4, '0')); const ref = p?.commit ?? (commitDe(alvo) || nega(`não existe o ponto ou versão "${alvo}"`));
   const agoraA = arvoreAtual(); const l = pede(git('diff-tree', '-r', '--name-status', '--no-renames', agoraA, `${ref}^{tree}`), 'comparação').split('\n').filter(Boolean).map((x) => x.split('\t'));
   if (!confirma || !l.length) return { mudancas: l, feito: false };
   const g = ponto(`antes de voltar para ${alvo}`); const sai = l.filter((x) => x[0] === 'D').map((x) => x[1]); const vem = l.filter((x) => x[0] !== 'D').map((x) => x[1]); const s = path.join(ESTADO, `sobras_${g.n}`);
@@ -65,9 +65,14 @@ export function volta(alvo, { confirma = false } = {}) {
   return { mudancas: l, feito: true, guardado: g.n, sobras: sai.length ? path.relative(RAIZ, s) : '' };
 }
 
+/** Versões publicadas. O arquivo vai no repositório e vale para todas as sessões; a marca do Git é um extra, porque nem todo acesso deixa enviar marca. */
+export const VERSOES = path.join(RAIZ, 'equipe', 'versoes.jsonl');
+export const publicadas = () => leLinhas(VERSOES);
+const commitDe = (alvo) => { for (const x of [alvo, publicadas().find((v) => `v${v.versao}` === alvo)?.commit]) { const r = x && git('rev-parse', '--verify', '--quiet', `${x}^{commit}`); if (r?.ok) return r.saida; } return ''; };
+const porVersao = (a, b) => { const [x, y] = [a, b].map((v) => v.replace(/^v/, '').split('.').map(Number)); return y[0] - x[0] || y[1] - x[1] || y[2] - x[2]; };
 export function numeros() {
   const t = (f) => { try { return fs.readFileSync(path.join(RAIZ, f), 'utf8'); } catch { return ''; } }; const jogo = t('project.godot').match(/^config\/version="([^"]+)"/m)?.[1] ?? ''; const exe = [...new Set([...t('export_presets.cfg').matchAll(/(?:file|product)_version="([^"]*)"/g)].map((m) => m[1]))];
-  return { jogo, exe, combinam: Boolean(jogo) && exe.length > 0 && exe.every((v) => v === `${jogo}.0` || v === jogo), marcas: temGit() ? git('tag', '--list', 'v*', '--sort=-v:refname').saida.split('\n').filter(Boolean) : [] };
+  return { jogo, exe, combinam: Boolean(jogo) && exe.length > 0 && exe.every((v) => v === `${jogo}.0` || v === jogo), marcas: [...new Set([...(temGit() ? git('tag', '--list', 'v*').saida.split('\n') : []), ...publicadas().map((v) => `v${v.versao}`)])].filter((v) => /^v\d+\.\d+\.\d+$/.test(v)).sort(porVersao) };
 }
 export function situacao() {
   const n = numeros(); const v = portaoValido(); const est = git('rev-parse', '--verify', '--short', 'refs/heads/estavel').saida || git('rev-parse', '--verify', '--short', 'refs/remotes/origin/estavel').saida; const base = est && git('rev-list', '--count', `${est}..HEAD`).saida;
@@ -79,14 +84,19 @@ export function impedimentos(versao) {
   const e = []; const n = numeros(); const s = situacao(); const v = portaoValido();
   if (!/^\d+\.\d+\.\d+$/.test(versao || '')) e.push('a versão tem três números, como 1.2.0'); if (n.jogo !== versao) e.push(`project.godot diz ${n.jogo || 'nada'}`); if (!n.combinam) e.push(`export_presets.cfg diz ${n.exe.join(', ') || 'nada'}`);
   if (n.marcas.includes(`v${versao}`)) e.push(`v${versao} já foi publicada`); if (s.ramo !== 'main') e.push(`o ramo é ${s.ramo || 'nenhum'}, e não main`); if (s.semGuardar) e.push(`${s.semGuardar} arquivo(s) mudados fora do histórico`); if (!v.ok) e.push(`portão: ${v.porque}`);
-  if (s.estavel && !git('merge-base', '--is-ancestor', s.estavel, 'HEAD').ok) e.push('a versão estável não faz parte de main'); const vaz = vazamentos(mudadosDesde(n.marcas[0] ?? pede(git('hash-object', '-t', 'tree', '/dev/null'), 'árvore vazia'))); if (vaz.length) e.push(`dados que não podem ser públicos: ${vaz.slice(0, 5).join('; ')}`);
+  if (s.estavel && !git('merge-base', '--is-ancestor', s.estavel, 'HEAD').ok) e.push('a versão estável não faz parte de main'); const vaz = vazamentos(mudadosDesde(commitDe(n.marcas[0] ?? '') || pede(git('hash-object', '-t', 'tree', '/dev/null'), 'árvore vazia'))); if (vaz.length) e.push(`dados que não podem ser públicos: ${vaz.slice(0, 5).join('; ')}`);
   return e;
 }
 export function publica(versao, notas = '', { envia = true } = {}) {
   const e = impedimentos(versao); if (e.length) nega(`não dá para publicar ${versao}:\n- ${e.join('\n- ')}`);
-  pede(git(...assina(), 'tag', '-a', `v${versao}`, '-m', `Versão ${versao}${notas ? `\n\n${notas}` : ''}`), 'marca'); pede(git('update-ref', 'refs/heads/estavel', pede(git('rev-parse', 'HEAD'), 'HEAD')), 'versão estável');
-  if (envia) { const r = roda('git', ['push', 'origin', 'main', 'estavel', `v${versao}`], { timeout: 180000 }); if (!r.ok) nega(`marcada nesta máquina, mas o envio falhou: ${r.erro.split('\n').slice(-3).join(' ')}`); }
-  return situacao();
+  const creditos = git('log', '-1', '--format=%(trailers)').saida.trim(); acrescenta(VERSOES, { versao, commit: pede(git('rev-parse', 'HEAD'), 'HEAD'), quando: agora(), notas });
+  pede(git('add', '--', path.relative(RAIZ, VERSOES)), 'registro da versão'); pede(git(...assina(), 'commit', '-q', '-m', `Versão ${versao} publicada${creditos ? `\n\n${creditos}` : ''}`), 'registro da versão');
+  pede(git(...assina(), 'tag', '-a', `v${versao}`, '-m', `Versão ${versao}${notas ? `\n\n${notas}` : ''}`), 'marca'); pede(git('update-ref', 'refs/heads/estavel', pede(git('rev-parse', 'HEAD'), 'HEAD')), 'versão estável'); let aviso = '';
+  if (envia) {
+    const r = roda('git', ['push', 'origin', 'main', 'estavel'], { timeout: 180000 }); if (!r.ok) nega(`registrada nesta máquina, mas o envio falhou: ${r.erro.split('\n').slice(-3).join(' ')}`);
+    if (!roda('git', ['push', 'origin', `refs/tags/v${versao}`], { timeout: 60000 }).ok) aviso = `a marca v${versao} ficou só nesta máquina, porque este acesso não envia marcas; no GitHub, a versão está no ramo estavel e em equipe/versoes.jsonl`;
+  }
+  return { ...situacao(), ...(aviso ? { aviso } : {}) };
 }
 
 const AJUDA = `Versões e pontos de restauração
