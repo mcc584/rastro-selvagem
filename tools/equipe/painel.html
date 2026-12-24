@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Equipe do Rastro Selvagem</title>
+<style>
+	:root { color-scheme: light; --fundo: #f5f5f1; --carta: #ffffff; --tinta: #191919; --fraca: #5f5f5a; --linha: #e2e2db; --leve: #efefe9; --serie: #257de0; --bom: #0aac23; --bom-t: #006c10; --atencao: #fbb315; --critico: #dc3c3d; --critico-t: #b3261e; --marca: #6b4e2a; }
+	@media (prefers-color-scheme: dark) { :root { color-scheme: dark; --fundo: #111210; --carta: #191919; --tinta: #efefef; --fraca: #a3a39c; --linha: #30302c; --leve: #232321; --serie: #338ced; --bom-t: #4fd062; --critico-t: #f08b86; --marca: #c9a26b; } }
+	* { box-sizing: border-box; }
+	body { margin: 0; background: var(--fundo); color: var(--tinta); font: 15px/1.5 system-ui, "Segoe UI", Roboto, sans-serif; }
+	main, header { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+	header { padding-top: 24px; display: flex; flex-wrap: wrap; gap: 4px 24px; align-items: baseline; justify-content: space-between; }
+	h1 { font-size: 24px; margin: 0; letter-spacing: -.01em; } h1 span { color: var(--marca); }
+	h2 { font-size: 17px; margin: 32px 0 10px; } h3 { font-size: 13px; margin: 0 0 6px; color: var(--fraca); font-weight: 600; }
+	.sub { color: var(--fraca); margin: 0; } .aviso { background: var(--leve); border-radius: 8px; padding: 10px 12px; margin: 14px 0 0; }
+	.numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); gap: 10px; margin-top: 18px; }
+	.numero, .carta { background: var(--carta); border: 1px solid var(--linha); border-radius: 10px; padding: 12px 14px; min-width: 0; }
+	.numero b { display: block; font-size: 28px; line-height: 1.15; font-weight: 650; } .numero span { color: var(--fraca); font-size: 13px; }
+	.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; } .tres { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; }
+	ul { list-style: none; margin: 0; padding: 0; } li + li { border-top: 1px solid var(--linha); } .carta li { padding: 7px 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; } .carta li small { grid-column: 1 / -1; color: var(--fraca); }
+	.selo { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; font-size: 13px; } .selo i { font-style: normal; width: 16px; height: 16px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 10px; font-weight: 700; color: #fff; background: var(--fraca); flex: none; }
+	.bom i { background: #007a16; } .ruim i { background: #c22f30; } .anda i { background: #1f66bd; } .espera i { background: transparent; border: 2px solid var(--fraca); } .atento i { background: var(--atencao); color: #191919; }
+	.filtros { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; } button { font: inherit; font-size: 13px; color: var(--tinta); background: var(--carta); border: 1px solid var(--linha); border-radius: 999px; padding: 6px 12px; min-height: 34px; cursor: pointer; } button[aria-pressed="true"] { background: var(--tinta); color: var(--fundo); border-color: var(--tinta); } button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--serie); outline-offset: 2px; }
+	.camada { background: var(--carta); border: 1px solid var(--linha); border-radius: 10px; padding: 12px 14px; } .seta { text-align: center; color: var(--fraca); line-height: 1; padding: 6px 0; } .blocos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .bloco { background: var(--leve); border-radius: 8px; padding: 9px 11px; min-width: 0; } .bloco strong { display: block; } .bloco small { color: var(--fraca); display: block; overflow-wrap: anywhere; } .bloco .selo { margin: 4px 10px 0 0; vertical-align: middle; }
+	.rola { overflow-x: auto; background: var(--carta); border: 1px solid var(--linha); border-radius: 10px; } table { border-collapse: collapse; width: 100%; min-width: 620px; } th, td { text-align: left; padding: 8px 12px; vertical-align: top; border-top: 1px solid var(--linha); } thead th { border-top: 0; font-size: 13px; color: var(--fraca); font-weight: 600; } td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; } td small { color: var(--fraca); display: block; } code { font: 13px ui-monospace, Consolas, monospace; }
+	svg { display: block; width: 100%; height: auto; overflow: visible; } .eixo { stroke: var(--linha); stroke-width: 1; } .rot { fill: var(--fraca); font-size: 11px; } .linha { fill: none; stroke: var(--serie); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; } .ponto { fill: var(--serie); stroke: var(--carta); stroke-width: 2; } .mira { stroke: var(--fraca); stroke-width: 1; }
+	.atual { font-size: 22px; font-weight: 650; color: var(--tinta); } .dica { min-height: 1.5em; font-size: 13px; color: var(--fraca); } details { margin-top: 10px; } summary { cursor: pointer; color: var(--fraca); font-size: 13px; padding: 6px 0; } footer { max-width: 1180px; margin: 32px auto; padding: 0 16px; color: var(--fraca); font-size: 13px; } a { color: inherit; }
+	@media (max-width: 560px) { .grade, .blocos { grid-template-columns: minmax(0, 1fr); } table.tarefas { min-width: 0; } table.tarefas thead { display: none; } table.tarefas tr { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; padding: 10px 12px; border-top: 1px solid var(--linha); } table.tarefas tr:first-child { border-top: 0; } table.tarefas td { padding: 0; border: 0; } table.tarefas td.t { grid-column: 1 / -1; order: 3; } table.tarefas td.n::after { content: attr(data-de); margin-left: 4px; color: var(--fraca); } table.tarefas td.n { text-align: left; } }
+</style>
+</head>
+<body>
+<header><h1>Equipe do <span>Rastro Selvagem</span></h1><p class="sub" id="quando" aria-live="polite">Lendo os dados…</p></header>
+<main>
+	<p class="aviso" id="aviso" hidden></p>
+	<section class="numeros" id="numeros" aria-label="Números de agora"></section>
+	<h2>Trabalhando agora</h2><div class="carta"><ul id="agora"></ul></div>
+	<h2>Equipe</h2><div class="grade" id="equipe"></div>
+	<h2>Arquitetura do jogo</h2><div id="arquitetura"></div>
+	<h2>Tarefas</h2><div class="filtros" id="filtros" role="group" aria-label="Mostrar tarefas"></div><div class="rola"><table class="tarefas"><thead><tr><th>Número</th><th>Estado</th><th>Tarefa</th><th>Agente</th><th>Prioridade</th></tr></thead><tbody id="tarefas"></tbody></table></div>
+	<h2>Testes</h2><p class="sub" id="valido"></p><div class="rola" style="margin-top:10px"><table class="tarefas"><thead><tr><th>Quando</th><th>Resultado</th><th class="n">Passaram</th><th class="n">Falharam</th><th>O que mudou</th></tr></thead><tbody id="testes"></tbody></table></div>
+	<h2>Desempenho</h2><div class="filtros" id="medidas" role="group" aria-label="Medida mostrada"></div><div class="tres" id="desempenho"></div><details><summary>Ver as medidas em tabela</summary><div class="rola"><table><thead><tr><th>Quando</th><th>Mapa</th><th class="n">Lógica por quadro (ms)</th><th class="n">Abrir o mapa (s)</th><th class="n">Memória (MB)</th></tr></thead><tbody id="medidas-tabela"></tbody></table></div></details>
+	<h2>Vigia e integrações</h2><div class="grade"><div class="carta"><h3 id="vigia-quando">Vigia</h3><ul id="vigia"></ul></div><div class="carta"><h3>Integrações</h3><ul id="integracoes"></ul></div><div class="carta"><h3>Automações</h3><ul id="automacoes"></ul></div></div>
+	<h2>Histórico de alterações</h2><div class="carta"><ul id="historico"></ul></div>
+</main>
+<footer id="pe"></footer>
+<script>
+const RETRATO = /*RETRATO*/null;
+const $ = (id) => document.getElementById(id);
+const el = (t, p = {}, ...f) => { const e = document.createElement(t); for (const [k, v] of Object.entries(p)) if (k === 'class') e.className = v; else if (k in e && k !== 'list') e[k] = v; else e.setAttribute(k, v); e.append(...f.flat().filter((x) => x !== null && x !== undefined && x !== '')); return e; };
+const data = (s) => (s ? new Date(s).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'sem data');
+const num = (x, c = 0) => (Number.isFinite(x) ? x.toLocaleString('pt-BR', { minimumFractionDigits: c, maximumFractionDigits: c }) : 'não medido');
+const JEITO = { 'CONCLUÍDA': ['bom', '✓'], 'FALHOU': ['ruim', '✕'], 'PENDENTE': ['espera', ''], 'EM ANÁLISE': ['anda', '…'], 'EM EXECUÇÃO': ['anda', '▸'], 'AGUARDANDO REVISÃO': ['atento', '!'], 'EM TESTES': ['anda', '?'] };
+const frase = (s) => s.charAt(0) + s.slice(1).toLowerCase();
+const selo = (c, i, t) => el('span', { class: `selo ${c}` }, el('i', { 'aria-hidden': 'true' }, i), t);
+const estado = (s) => selo(...JEITO[s], frase(s));
+const MEDIDAS = { quadro_ms: ['Lógica por quadro', 'ms', 2], abrir_s: ['Abrir o mapa', 's', 1], memoria_mb: ['Memória', 'MB', 0] };
+const MAPAS = { serra: 'Serra Alta', pantanal: 'Pantanal', savana: 'Costa da Savana' };
+let D = null, filtro = 'abertas', medida = 'quadro_ms';
+
+function numeros() {
+	const t = D.totais; const u = D.testes; const l = [['Agentes', t.agentes], ['Trabalhando agora', t.executando], ['Disponíveis', t.disponiveis], ['Tarefas pendentes', t.pendentes], ['Em andamento', t.andamento], ['Tarefas concluídas', t.concluidas], ['Erros em aberto', t.erros], ['Testes aprovados', u.aprovados], ['Testes reprovados', u.reprovados]];
+	$('numeros').replaceChildren(...l.map(([n, v]) => el('div', { class: 'numero' }, el('b', {}, v ?? '–'), el('span', {}, n))));
+}
+function agora() {
+	const l = D.agentes.filter((a) => a.agora); $('agora').replaceChildren(...(l.length ? l.map((a) => el('li', {}, el('strong', {}, a.nome), estado(a.agora.status), el('small', {}, `${a.agora.id} ${a.agora.titulo}${a.agora.sinal ? `. Último sinal: ${data(a.agora.sinal)}` : ''}`))) : [el('li', {}, D.proximas.length ? `Ninguém neste momento. Na próxima rodada: ${D.proximas.map((i) => `${i} ${D.tarefas.find((t) => t.id === i)?.titulo ?? ''}`).join('; ')}.` : 'Ninguém neste momento, e nada esperando para começar.')]));
+}
+function equipe() {
+	const g = new Map(); for (const a of D.agentes) g.set(a.grupo, [...(g.get(a.grupo) ?? []), a]);
+	$('equipe').replaceChildren(...[...g].map(([n, l]) => el('div', { class: 'carta' }, el('h3', {}, n.charAt(0).toUpperCase() + n.slice(1)), el('ul', {}, l.map((a) => el('li', {}, el('strong', {}, a.nome), a.agora ? selo('anda', '▸', a.agora.id) : selo('espera', '', 'Disponível'), el('small', {}, `${a.area}.${a.concluidas || a.pendentes || a.recusas ? ` Concluídas: ${a.concluidas}. Pendentes: ${a.pendentes}. Recusas: ${a.recusas}.` : ''}`)))))));
+}
+function arquitetura() {
+	const a = D.arquitetura; if (!a) { $('arquitetura').replaceChildren(el('p', { class: 'sub' }, 'Ainda não descrita.')); return; }
+	const prova = (t) => (t.ok === null ? selo('espera', '', `${t.nome} não medido`) : t.ok ? selo('bom', '✓', `${t.nome} passou`) : selo('ruim', '✕', `${t.nome} falhou`));
+	$('arquitetura').replaceChildren(...a.camadas.flatMap((c, i) => [i ? el('div', { class: 'seta', 'aria-hidden': 'true' }, '↓') : null, el('section', { class: 'camada' }, el('h3', {}, c.nome), el('div', { class: 'blocos' }, c.blocos.map((b) => el('div', { class: 'bloco' }, el('strong', {}, b.nome), el('small', {}, `Quem cuida: ${b.agentes.join(', ')}. ${b.arquivos.length === 1 ? '1 arquivo' : `${b.arquivos.length} arquivos`}.${b.tarefas.length ? ` Tarefas abertas: ${b.tarefas.join(', ')}.` : ''}`), b.testes.length ? b.testes.map(prova) : selo('espera', '', 'conferido por foto')))))]).filter(Boolean), el('p', { class: 'sub', style: 'margin-top:8px;font-size:13px' }, a.nota));
+}
+const FILTROS = { abertas: ['Em aberto', (t) => !['CONCLUÍDA', 'FALHOU'].includes(t.status)], concluidas: ['Concluídas', (t) => t.status === 'CONCLUÍDA'], erros: ['Erros encontrados', (t) => D.erros.includes(t.id)], falhas: ['Que falharam', (t) => t.status === 'FALHOU'], todas: ['Todas', () => true] };
+function tarefas() {
+	$('filtros').replaceChildren(...Object.entries(FILTROS).map(([k, [n, f]]) => el('button', { type: 'button', 'aria-pressed': String(k === filtro), onclick: () => { filtro = k; tarefas(); $('filtros').querySelector('[aria-pressed=true]').focus(); } }, `${n} (${D.tarefas.filter(f).length})`)));
+	const l = D.tarefas.filter(FILTROS[filtro][1]).sort((a, b) => b.atualizada.localeCompare(a.atualizada)); const esp = new Map(D.esperando.map((x) => [x.id, x.porque]));
+	$('tarefas').replaceChildren(...(l.length ? l.map((t) => el('tr', {}, el('td', {}, el('code', {}, t.id)), el('td', {}, estado(t.status)), el('td', { class: 't' }, t.titulo, el('small', {}, [t.resultado && t.resultado.split('\n')[0], esp.get(t.id), t.testes ? `${t.testes} prova(s) registradas` : '', t.recusas ? `recusada ${t.recusas} vez(es)` : ''].filter(Boolean).join('. '))), el('td', {}, t.agente || 'a definir'), el('td', {}, frase(t.prioridade)))) : [el('tr', {}, el('td', { colSpan: 5, class: 't' }, 'Nenhuma tarefa aqui.'))]));
+}
+function testes() {
+	const u = D.testes; $('valido').textContent = u.valido ? 'O último portão aprovado vale para os arquivos de agora.' : `Atenção: ${u.porque}.`;
+	$('testes').replaceChildren(...(u.portoes.length ? [...u.portoes].reverse().slice(0, 12).map((p) => el('tr', {}, el('td', {}, data(p.quando)), el('td', {}, p.aprovado ? selo('bom', '✓', 'Aprovado') : selo('ruim', '✕', 'Recusado')), el('td', { class: 'n', 'data-de': 'passaram' }, num(p.passou)), el('td', { class: 'n', 'data-de': 'falharam' }, num(p.falhou)), el('td', { class: 't' }, p.portao, p.falhas.length ? el('small', {}, `Falhou: ${p.falhas.map((f) => `${f.teste} ${f.mapa}`.trim()).join(', ')}`) : null))) : [el('tr', {}, el('td', { colSpan: 5 }, 'Nenhum portão registrado ainda.'))]));
+}
+const S = (t, p = {}, ...f) => { const e = document.createElementNS('http://www.w3.org/2000/svg', t); for (const [k, v] of Object.entries(p)) e.setAttribute(k, v); e.append(...f); return e; };
+function desempenho() {
+	$('medidas').replaceChildren(...Object.entries(MEDIDAS).map(([k, [n]]) => el('button', { type: 'button', 'aria-pressed': String(k === medida), onclick: () => { medida = k; desempenho(); $('medidas').querySelector('[aria-pressed=true]').focus(); } }, n)));
+	const [nome, un, cs] = MEDIDAS[medida]; const v = D.desempenho.filter((d) => Number.isFinite(d[medida])); const teto = Math.max(...v.map((d) => d[medida]), 0) * 1.15 || 1; const L = 300, A = 120, e = 38, b = 20;
+	$('desempenho').replaceChildren(...Object.entries(MAPAS).map(([m, titulo]) => {
+		const l = v.filter((d) => d.mapa === m).slice(-30); const c = el('div', { class: 'carta' }, el('h3', {}, titulo)); if (!l.length) { c.append(el('p', { class: 'sub' }, 'Ainda não medido.')); return c; }
+		const x = (i) => (l.length === 1 ? (L + e) / 2 : e + (L - e - 8) * i / (l.length - 1)); const y = (q) => A - b - (A - b - 8) * q / teto; const u = l.at(-1); const s = S('svg', { viewBox: `0 0 ${L} ${A}`, role: 'img', 'aria-label': `${nome} em ${titulo}: ${num(u[medida], cs)} ${un} na última de ${l.length} medidas` });
+		for (const q of [0, teto / 1.15]) s.append(S('line', { class: 'eixo', x1: e, x2: L, y1: y(q), y2: y(q) }), S('text', { class: 'rot', x: e - 6, y: y(q) + 4, 'text-anchor': 'end' }, num(q, q ? cs : 0)));
+		s.append(S('text', { class: 'rot', x: e, y: A - 4 }, data(l[0].quando).slice(0, 5))); if (l.length > 1) s.append(S('text', { class: 'rot', x: L, y: A - 4, 'text-anchor': 'end' }, data(u.quando).slice(0, 5)), S('path', { class: 'linha', d: l.map((d, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(d[medida]).toFixed(1)}`).join('') }));
+		const mira = S('line', { class: 'mira', y1: 4, y2: A - b, visibility: 'hidden' }); const p = S('circle', { class: 'ponto', r: 5, cx: x(l.length - 1), cy: y(u[medida]) }); s.append(mira, p); const dica = el('p', { class: 'dica sub' }, l.length > 1 ? `${l.length} medidas; passe o dedo ou o mouse para ver cada uma` : 'uma medida só');
+		const anda = (ev) => { const r = s.getBoundingClientRect(); const px = (ev.clientX - r.left) / r.width * L; const i = Math.max(0, Math.min(l.length - 1, l.length === 1 ? 0 : Math.round((px - e) / (L - e - 8) * (l.length - 1)))); mira.setAttribute('x1', x(i)); mira.setAttribute('x2', x(i)); mira.setAttribute('visibility', 'visible'); p.setAttribute('cx', x(i)); p.setAttribute('cy', y(l[i][medida])); dica.textContent = `${data(l[i].quando)}: ${num(l[i][medida], cs)} ${un}`; };
+		s.addEventListener('pointermove', anda); s.addEventListener('pointerdown', anda); s.addEventListener('pointerleave', () => { mira.setAttribute('visibility', 'hidden'); p.setAttribute('cx', x(l.length - 1)); p.setAttribute('cy', y(u[medida])); dica.textContent = l.length > 1 ? `${l.length} medidas; passe o dedo ou o mouse para ver cada uma` : 'uma medida só'; });
+		c.append(el('p', { class: 'sub' }, el('span', { class: 'atual' }, `${num(u[medida], cs)} ${un}`)), s, dica); return c;
+	}));
+	$('medidas-tabela').replaceChildren(...[...D.desempenho].reverse().slice(0, 60).map((d) => el('tr', {}, el('td', {}, data(d.quando)), el('td', {}, MAPAS[d.mapa] ?? d.mapa), el('td', { class: 'n' }, num(d.quadro_ms, 2)), el('td', { class: 'n' }, num(d.abrir_s, 1)), el('td', { class: 'n' }, num(d.memoria_mb)))));
+}
+function vigia() {
+	const m = D.monitor; $('vigia-quando').textContent = m ? `Vigia: última passada em ${data(m.quando)}` : 'Vigia'; $('vigia').replaceChildren(...(!m ? [el('li', {}, 'Ainda não passou nesta máquina.')] : m.problemas.length ? m.problemas.map((p) => el('li', {}, p.titulo, selo('ruim', '!', p.tarefa ?? p.area))) : [el('li', {}, 'Nenhum problema encontrado.', selo('bom', '✓', 'Certo'))]));
+	$('integracoes').replaceChildren(...(m?.integracoes?.length ? m.integracoes.map((i) => el('li', {}, i.nome, i.ok === null ? selo('espera', '', 'Não medido') : i.ok ? selo('bom', '✓', 'Funcionando') : selo('ruim', '✕', 'Com problema'), i.detalhe ? el('small', {}, i.detalhe) : null)) : [el('li', {}, 'Ainda não conferidas.')]));
+	$('automacoes').replaceChildren(el('li', {}, 'Ganchos do Claude Code', el('span', {}, String(D.ganchos.length)), el('small', {}, D.ganchos.join(', ') || 'nenhum')), el('li', {}, 'Comandos', el('span', {}, String(D.skills.length)), el('small', {}, D.skills.map((s) => `/${s}`).join(' '))), el('li', {}, 'Servidores MCP', el('span', {}, String(D.mcp.length)), el('small', {}, D.mcp.join(', ') || 'nenhum')), el('li', {}, 'Pontos de restauração', el('span', {}, String(D.pontos.length)), el('small', {}, D.pontos.length ? `último: ${D.pontos.at(-1).motivo}` : 'nenhum nesta máquina')));
+}
+function historico() {
+	$('historico').replaceChildren(...(D.historico.length ? D.historico.map((h) => el('li', {}, h.oque, el('code', {}, h.hash), el('small', {}, data(h.quando)))) : [el('li', {}, 'Esta pasta não é um repositório.')]));
+	const v = D.versao; $('pe').textContent = `Versão no projeto: ${v.versao || 'sem número'}. Publicadas: ${v.marcas?.join(', ') || 'nenhuma marcada'}. Estável: ${v.estavel ?? 'ainda não existe'}. Tudo aqui é lido dos arquivos da equipe; o que não foi medido aparece como não medido.`;
+}
+function mostra(d) { D = d; $('quando').textContent = `${RETRATO ? 'Retrato de' : 'Atualizado em'} ${data(d.quando)}`; numeros(); agora(); equipe(); arquitetura(); tarefas(); testes(); desempenho(); vigia(); historico(); }
+async function busca() {
+	try { const r = await fetch('/api/estado', { cache: 'no-store' }); if (!r.ok) throw new Error(`resposta ${r.status}`); const d = await r.json(); $('aviso').hidden = true; if (JSON.stringify({ ...d, quando: 0 }) !== JSON.stringify({ ...D, quando: 0 })) mostra(d); else $('quando').textContent = `Atualizado em ${data(d.quando)}`; } catch (e) { $('aviso').hidden = false; $('aviso').textContent = `O painel parou de responder (${e.message}). Os números abaixo são os últimos recebidos.`; }
+}
+if (RETRATO) mostra(RETRATO); else { busca(); setInterval(() => { if (!document.hidden) busca(); }, 5000); }
+</script>
+</body>
+</html>

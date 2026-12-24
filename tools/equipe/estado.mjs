@@ -3,13 +3,13 @@
 // Uso: estado.mjs equipe | status | relatorio [--dias 7] [--grava] | arquitetura [--grava] | json
 import fs from 'node:fs';
 import path from 'node:path';
-import { RAIZ, RELATORIOS, agora, carimbo, legivel, leJson, leLinhas, grava, git, temGit, agentes, skills, areas, argumentos, principal } from './base.mjs';
+import { RAIZ, ESTADO, RELATORIOS, agora, carimbo, legivel, leJson, leLinhas, grava, git, temGit, agentes, skills, areas, argumentos, principal } from './base.mjs';
 import { todas, proximas, chocam, ATIVOS, PRIORIDADES } from './fila.mjs';
 import { historico, portaoValido, ultimoDe } from './resultados.mjs';
 import { situacao, pontos } from './versao.mjs';
 
 export const DESEMPENHO = path.join(RELATORIOS, 'desempenho.jsonl');
-export const ULTIMO = path.join(RELATORIOS, 'ultimo.json');
+export const ULTIMO = path.join(ESTADO, 'ultima_passada.json');      // é desta máquina: não vai para o repositório
 const aberta = (t) => !['CONCLUÍDA', 'FALHOU'].includes(t.status);
 /** O desenho do jogo em camadas, com o que existe de verdade em cada bloco: quem cuida, último resultado dos testes e tarefas abertas nos arquivos dele. */
 function arquitetura(T, H) {
