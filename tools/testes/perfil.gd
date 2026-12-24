@@ -167,10 +167,16 @@ func troca() -> void:
 # ------------------------------------------------------------------ disco cheio de verdade
 ## Outro jogo, com a pasta do usuário em um disco de 512 KB só dele. Um arquivo dessa pasta fica preso: dá para ler, mas não para mudar o nome.
 func disco_a_parte() -> void:
-	var p := OS.get_user_data_dir() + "/" + arq.get_file().get_basename() + "_disco"; DirAccess.make_dir_absolute(p); var o := []
+	var p := OS.get_user_data_dir() + "/" + arq.get_file().get_basename() + "_disco"; DirAccess.make_dir_absolute(p)
 	poe(arq + ".sh", ("mount -t tmpfs -o size=512k tmpfs \"$1\" && mkdir -p \"$1/godot/app_userdata/$4\" && cd \"$1/godot/app_userdata/$4\" && printf '{\"dinheiro\": 99, \"ni' > ruim && : > ci_perfil_preso.json && mount --bind ruim ci_perfil_preso.json || exit 1\n"
 		+ "XDG_DATA_HOME=\"$1\" exec \"$2\" --headless --fixed-fps 60 --path \"$3\" -s tools/testes/perfil.gd -- --janela --teste --perfil=ci_perfil_disco --disco\n").to_utf8_buffer())
-	OS.execute("unshare", ["-rm", "bash", ProjectSettings.globalize_path(arq + ".sh"), p, OS.get_executable_path(), ProjectSettings.globalize_path("res://"), OS.get_user_data_dir().get_file()], o, true); tira(p); tira(arq + ".sh"); var s := "" if o.is_empty() else str(o[0]); var conta := RegEx.create_from_string("(\\d+) certos, (\\d+) errados").search(s); ok(conta != null and int(conta.get_string(1)) > 0, "o disco cheio foi simulado (%s)" % ("sim" if conta else s.right(400)))
+	var s := ""; var conta: RegExMatch = null
+	for c: Array in [["unshare", "-rm"], ["sudo", "-n", "unshare", "-m"]]:      # o Ubuntu 24 e o GitHub só deixam o segundo jeito, que precisa de sudo sem senha
+		var o := []; OS.execute(c[0], c.slice(1) + ["bash", ProjectSettings.globalize_path(arq + ".sh"), p, OS.get_executable_path(), ProjectSettings.globalize_path("res://"), OS.get_user_data_dir().get_file()], o, true); s += "" if o.is_empty() else str(o[0]); conta = RegEx.create_from_string("(\\d+) certos, (\\d+) errados").search(s)
+		if conta: break
+	tira(p); tira(arq + ".sh")
+	if not conta and ("not permitted" in s or "password is required" in s): print("disco cheio: NÃO CONFERIDO, este sistema não deixa simular: ", s.strip_edges().right(300)); return
+	ok(conta != null and int(conta.get_string(1)) > 0, "o disco cheio foi simulado (%s)" % ("sim" if conta else s.right(400)))
 	for l in s.split("\n"): if l.begins_with("FALHOU: "): ok(false, "disco cheio: " + l.trim_prefix("FALHOU: "))
 	ok(not "SCRIPT ERROR" in s, "disco cheio: nenhum erro de script"); if conta: bons += int(conta.get_string(1)); print("disco cheio: ", conta.get_string())
 

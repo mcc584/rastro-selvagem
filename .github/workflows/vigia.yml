@@ -51,5 +51,13 @@ jobs:
         run: |
           titulo="Vigia: a verificação automática falhou"
           { echo "Execução: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"; echo; echo "Versão testada: $GITHUB_SHA"; echo; echo '```'; grep -h "FALHOU" "$RUNNER_TEMP/testes/resumo.txt" 2>/dev/null | head -40 || true; echo '```'; } > aviso.md
-          n=$(gh issue list --state open --search "$titulo in:title" --json number --jq '.[0].number // empty')
+          n=$(gh issue list --state open --search "$titulo in:title author:app/github-actions" --json number --jq '.[0].number // empty')
           if [ -n "$n" ]; then gh issue comment "$n" --body-file aviso.md; else gh issue create --title "$titulo" --body-file aviso.md; fi
+      - name: Encerrar o aviso quando volta a passar
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          n=$(gh issue list --state open --search "Vigia: a verificação automática falhou in:title author:app/github-actions" --json number --jq '.[0].number // empty')
+          if [ -n "$n" ]; then gh issue close "$n" --comment "Tudo passou de novo na versão $GITHUB_SHA: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"; fi
