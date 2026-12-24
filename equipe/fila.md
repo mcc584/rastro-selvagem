@@ -4,6 +4,7 @@ Gerada por `node tools/equipe/fila.mjs`; não edite aqui. Cada tarefa inteira es
 
 ## PENDENTE
 - **T-0010** Chumbo fino em bicho grande entope a rede (média, `rede`)
+- **T-0013** Sala cheia: o nono amigo lê que ninguém respondeu (média, `rede`)
 - **T-0007** Bandos diferentes que se cruzam ainda podem se sobrepor (baixa, `animais`)
 - **T-0011** Quem entra depois não vê a barraca nem a torre de outro amigo (baixa, `rede`)
 - **T-0012** Pacote que nem o Godot entende enche o registro do anfitrião (baixa, `seguranca`)

@@ -1,0 +1,30 @@
+{
+	"id": "T-0013",
+	"titulo": "Sala cheia: o nono amigo lê que ninguém respondeu",
+	"descricao": "Medido na 1.1.1 com oito jogos de verdade: quem tenta entrar em uma sala que já tem oito espera 9 segundos e lê 'Ninguém respondeu nesse endereço', como se a internet estivesse errada. O motor recusa em silêncio porque create_server só abre sete vagas (hospedar, em scripts/rede.gd). Precisa responder na hora que a sala está cheia: abrir uma ou duas vagas a mais e recusar em _oi, com a mensagem _recusa, que já existe e a versão 1.1 entende. Não pode passar de oito jogadores nem deixar estranho segurar vaga (a trava de quem não se apresenta já existe).",
+	"prioridade": "MÉDIA",
+	"agente": "rede",
+	"depende": [],
+	"reserva": [
+		"scripts/rede.gd"
+	],
+	"origem": "teste",
+	"chave": "sala-cheia:-o-nono-amigo-le-que-ninguem-respondeu",
+	"criada": "2026-12-24T07:43:25Z",
+	"atualizada": "2026-12-24T07:43:25Z",
+	"status": "PENDENTE",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [],
+	"resultado": "",
+	"testes": [],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2026-12-24T07:43:25Z",
+			"por": "teste",
+			"oque": "criada"
+		}
+	]
+}
