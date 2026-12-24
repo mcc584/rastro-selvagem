@@ -42,6 +42,11 @@ var renasce := 0.0
 var destino := Vector3.ZERO
 var tem_destino := false
 var cansado_cham := 0.0
+var tras := 0.0                   # corpo visto de cima, em metros à frente de pos: anca, peito e meia largura
+var nariz := 0.0
+var larg := 0.0
+var vies := 0.0                   # quanto o passo abre para o lado do corpo (rad)
+var quer_vies := 0.0
 var ultimo_rastro := Vector3(INF, 0, 0)
 var ultimo_sangue := Vector3(INF, 0, 0)
 # na tela
@@ -60,6 +65,7 @@ var _mq := -1
 
 func ficha(nova: Dictionary) -> void:
 	f = nova; e = Species.D[f.sp]; modelo = Species.model(f.sp, f.macho); alt = Species.altura(f); meta = AnimalLib.data(modelo).meta; sangue = float(e.vida); hemo = 0.0; feridas.clear(); danos.clear(); t_ferido = -1.0; dono = 0; est = CALMO; alerta = 0.0; sumido = false; clip = "idle"
+	var bb: Array = meta.bbox; larg = (float(bb[1][0]) - float(bb[0][0])) * 0.5 * alt; tras = float(bb[0][2]) * alt + larg; nariz = float(bb[1][2]) * alt - larg
 
 func frente() -> Vector3: return Vector3(sin(yaw), 0, cos(yaw))
 func vel_de(c: String) -> float: return float(meta.speeds.get(c, 0.0)) * alt

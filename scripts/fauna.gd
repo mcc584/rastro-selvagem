@@ -41,6 +41,7 @@ func _ficha(a: Bicho) -> Dictionary:
 func posicionar() -> void:
 	for b: Dictionary in bandos:
 		b.ativ = Species.atividade(b.sp, ceu.hora); b.pos = b[b.ativ]; b.alvo = b.pos; b.susto = 0.0
+		for a: Bicho in b.m: if not a.sumido and not a.morto(): a.tem_destino = false; a.pos = Vector3(INF, 0, INF)      # quem ainda não foi colocado não ocupa lugar
 		for a: Bicho in b.m:
 			if a.sumido or a.morto(): continue
 			_ancorar(a, b); a.pos = a.ancora; a.pos.y = land.height(a.pos.x, a.pos.z); a.yaw = _r.randf() * TAU; a.rumo = a.yaw; a.est = Bicho.CALMO; a.vel = 0.0; a.quer_vel = 0.0; a.alerta = 0.0; a.tem_destino = false; a.t_acao = _r.randf() * 6.0
@@ -50,10 +51,33 @@ func _seco(p: Vector2, sp: String) -> bool:
 
 func _ancorar(a: Bicho, b: Dictionary) -> void:
 	var raio := (2.5 + 2.1 * sqrt(float(b.n)) * (1.0 + a.alt)) * (1.6 if b.ativ == "come" else 1.0)
+	var melhor := -INF; a.ancora = Vector3(b.pos.x, land.height(b.pos.x, b.pos.y), b.pos.y)
 	for k in 14:
 		var u := _r.randf() * TAU; var q: Vector2 = b.pos + Vector2(cos(u), sin(u)) * raio * sqrt(_r.randf()) * (1.0 + k * 0.25)
-		if _seco(q, b.sp): a.ancora = Vector3(q.x, land.height(q.x, q.y), q.y); return
-	a.ancora = Vector3(b.pos.x, land.height(b.pos.x, b.pos.y), b.pos.y)
+		var seco := _seco(q, b.sp)
+		if not seco and (not b.sp in NADA or not land.inside(q.x, q.y, 40.0)): continue
+		var l := _livre(a, q) - (0.0 if seco else 6.0)
+		if l > melhor: melhor = l; a.ancora = Vector3(q.x, land.height(q.x, q.y), q.y)
+		if l > 0.4: return
+
+## Espaço que sobra em volta de um ponto para `a` parar ali virado para qualquer lado. Conta quem está no lugar e o lugar para onde cada um já vai.
+func _livre(a: Bicho, p: Vector2) -> float:
+	var l := INF; var c := maxf(a.nariz, -a.tras) + a.larg
+	for m: Bicho in bandos[a.bando].m:
+		if m == a or m.sumido: continue
+		var q := m.destino if m.tem_destino else m.pos; l = minf(l, Vector2(q.x - p.x, q.z - p.y).length() - c - maxf(m.nariz, -m.tras) - m.larg)
+	return l
+
+## Alguém parado encostado: aqui não dá para ficar.
+func _apertado(a: Bicho) -> bool:
+	var f := Vector2(sin(a.yaw), cos(a.yaw)); var p := Vector2(a.pos.x, a.pos.z); var c := a.nariz - a.tras
+	for m: Bicho in bandos[a.bando].m:
+		if m == a or m.sumido or m.vel > 0.1: continue
+		var q := Vector2(m.pos.x, m.pos.z)
+		if q.distance_squared_to(p) > (c + m.nariz - m.tras) * (c + m.nariz - m.tras): continue
+		var g := Vector2(sin(m.yaw), cos(m.yaw)); var s := Geometry2D.get_closest_points_between_segments(p + f * a.tras, p + f * a.nariz, q + g * m.tras, q + g * m.nariz)
+		if s[0].distance_to(s[1]) < a.larg + m.larg + 0.2: return true
+	return false
 
 func perto(p: Vector3) -> float:
 	var m := INF
@@ -117,12 +141,12 @@ func _pensar(a: Bicho, dt: float) -> void:
 		if a.sangue <= 0.0: _morrer(a); return
 	var d := perto(a.pos); var ativo := d < 720.0
 	a.t_pensa -= dt
-	if a.t_pensa <= 0.0: a.t_pensa = (0.18 if d < 250.0 else (0.4 if ativo else 2.5)) * _r.randf_range(0.85, 1.15); _decidir(a, a.t_pensa, d); if ativo or a.est != Bicho.CALMO: _desviar(a)
+	if a.t_pensa <= 0.0: a.t_pensa = ((0.18 if d > 15.0 or a.est != Bicho.ATAQUE and (a.golpes == 0 or a.est != Bicho.FUGA) else 0.08) if d < 250.0 else (0.4 if ativo else 2.5)) * _r.randf_range(0.85, 1.15); _decidir(a, a.t_pensa, d); if ativo or a.est != Bicho.CALMO: _desviar(a)
 	# movimento
 	var ac := a.vel_de("run") * (1.6 if a.est in [Bicho.FUGA, Bicho.ATAQUE] else 0.6); a.vel = move_toward(a.vel, a.quer_vel, ac * dt); var gira := lerpf(2.2, 1.3, clampf(a.alt - 0.5, 0.0, 1.0)) * (2.0 if a.vel > 2.0 else 1.0); var df := wrapf(a.rumo - a.yaw, -PI, PI)
 	if a.vel > 0.05 or absf(df) > 0.5 and a.est in [Bicho.ATENTO, Bicho.ATAQUE, Bicho.CHAMADO]: a.yaw += clampf(df, -gira * dt, gira * dt)
 	if a.vel > 0.02:
-		var p := a.pos + a.frente() * a.vel * dt
+		a.vies = move_toward(a.vies, a.quer_vies, dt * 3.0); var w := a.yaw + a.vies; var p := a.pos + Vector3(sin(w), 0, cos(w)) * a.vel * dt
 		if land.inside(p.x, p.z, 30.0): a.pos = p
 		else: a.rumo = atan2(-a.pos.x, -a.pos.z); a.pos = a.pos.lerp(Vector3(0, 0, 0), 0.0002)
 		a.pos.y = land.height(a.pos.x, a.pos.z)
@@ -166,7 +190,7 @@ func _sentir(a: Bicho, dt: float) -> int:
 	return melhor
 
 func _decidir(a: Bicho, dt: float, d: float) -> void:
-	var j := _sentir(a, dt) if d < 430.0 else 0; var b: Dictionary = bandos[a.bando]
+	var j := _sentir(a, dt) if d < 430.0 and a.est != Bicho.ATAQUE else 0; var b: Dictionary = bandos[a.bando]
 	match a.est:
 		Bicho.CALMO, Bicho.CHAMADO:
 			if a.alerta >= 1.0: _reagir(a, j); return
@@ -192,14 +216,22 @@ func _decidir(a: Bicho, dt: float, d: float) -> void:
 			if a.t_est > 0.6 and _r.randf() < dt * 0.25: a.destino = Vector3(_r.randf_range(-0.5, 0.5), 0, 0)
 			var f := a.pos - a.ameaca; a.rumo = atan2(f.x, f.z) + (a.destino.x if a.t_est > 0.6 else 0.0)
 			if a.f.sp in ["jacare", "capivara"]:
-				var z: Vector2 = b.bebe; if Vector2(a.pos.x, a.pos.z).distance_to(z) > 6.0 and land.depth(a.pos.x, a.pos.z) < 0.6: a.rumo = atan2(z.x - a.pos.x, z.y - a.pos.z)
+				var z: Vector2 = b.bebe + Vector2(cos(a.lugar * 2.4), sin(a.lugar * 2.4)) * sqrt(a.lugar) * 1.2 * (a.nariz - a.tras); if Vector2(a.pos.x, a.pos.z).distance_to(z) > 6.0 and land.depth(a.pos.x, a.pos.z) < 0.6: a.rumo = atan2(z.x - a.pos.x, z.y - a.pos.z)
+			if a.golpes > 0 and a.t_est < 2.5 and absf(wrapf(a.rumo - a.yaw, -PI, PI)) > 0.7: a.quer_vel = minf(a.quer_vel, 2.4)      # acabou de atacar: sai da roda devagar até virar
 			if dist > fim and a.t_est > 5.0 or a.t_est > 60.0:
 				a.alerta = 0.35 if not a.ferido() else 0.5; _est(a, Bicho.CALMO); a.t_acao = 6.0; a.clip = "alert"; a.quer_vel = 0.0; _novo_centro(b, a.pos)
 		Bicho.ESPREITA, Bicho.ATAQUE: _atacar(a, dt)
 
 func _novo_centro(b: Dictionary, p: Vector3) -> void:
-	b.pos = Vector2(p.x, p.z); b.susto = 150.0
+	b.pos = _margem(Vector2(p.x, p.z), b.sp); b.susto = 150.0
 	for m: Bicho in b.m: if not m.morto() and not m.sumido: _ancorar(m, b)
+
+## A fuga pode acabar dentro do rio, onde o bando não cabe: o centro vai para a margem mais perto.
+func _margem(p: Vector2, sp: String) -> Vector2:
+	if sp in NADA or _seco(p, sp): return p
+	for r: float in [8.0, 16.0, 28.0, 45.0, 70.0, 110.0]:
+		for k in 12: var q := p + Vector2(cos(k * TAU / 12.0), sin(k * TAU / 12.0)) * r; if _seco(q, sp): return q
+	return p
 
 func _reagir(a: Bicho, j: int) -> void:
 	var p := int(a.e.peri); var dist := INF
@@ -228,7 +260,7 @@ func _vivos(bi: int) -> int:
 func fugir(a: Bicho, de: Vector3) -> void:
 	for m: Bicho in bandos[a.bando].m:
 		if m.morto() or m.sumido or m.est == Bicho.ATAQUE and m != a: continue
-		if m == a or m.pos.distance_to(a.pos) < 75.0: m.ameaca = de; m.alerta = 1.2; _est(m, Bicho.FUGA); m.destino = Vector3(_r.randf_range(-0.25, 0.25), 0, 0)
+		if m == a or m.pos.distance_to(a.pos) < 75.0: m.ameaca = de; m.alerta = 1.2; m.golpes = 0; _est(m, Bicho.FUGA); m.destino = Vector3(_r.randf_range(-0.25, 0.25), 0, 0)
 
 func _atacar(a: Bicho, dt: float) -> void:
 	var q: Dictionary = jogadores.get(a.presa, {})
@@ -245,14 +277,31 @@ func _atacar(a: Bicho, dt: float) -> void:
 		a.t_golpe = 1.55; a.clip = "attack"; a.golpes += 1; ataque.emit(a.presa, float(a.e.dmg) * _r.randf_range(0.75, 1.1) * (1.0 if a.f.macho else 0.8), a)
 	var desiste: bool = a.t_est > 24.0 or a.golpes >= (2 if int(a.e.peri) == 1 else 4) or dist > 130.0 or a.f.sp == "jacare" and agua < -2.5 and dist > 3.0
 	if a.f.sp not in NADA and agua > 1.3: desiste = true
-	if desiste: a.ameaca = q.pos; _est(a, Bicho.FUGA)
+	if desiste: a.ameaca = q.pos; a.quer_vies = 0.0; _est(a, Bicho.FUGA); a.destino = Vector3(_r.randf_range(-0.25, 0.25), 0, 0); return
+	_cercar(a, q.pos, dist, alc)
 	if dt < 0.0: pass
+
+## Cada atacante ocupa um pedaço da roda em volta do jogador: quem chega junto se abre para os lados e, sem vaga, espera atrás.
+func _cercar(a: Bicho, p: Vector3, dist: float, alc: float) -> void:
+	var t := atan2(a.pos.x - p.x, a.pos.z - p.z); var raio := alc - 0.25; var gira := 0.0; var cab := raio - a.nariz
+	for m: Bicho in bandos[a.bando].m:
+		if m == a or m.est != Bicho.ATAQUE or m.sumido or m.presa != a.presa: continue
+		var v := Vector2(m.pos.x - p.x, m.pos.z - p.z); var dm := v.length(); var df := wrapf(t - atan2(v.x, v.y), -PI, PI); var soma := (a.larg + m.larg) * 0.85; var falta := asin(clampf(soma / maxf(cab, 1.0 - 0.28 * (m.nariz + m.larg)), 0.0, 1.0)) - absf(df)
+		if falta > 0.0: gira += (1.0 if df > 0.0 or df == 0.0 and a.id > m.id else -1.0) * falta * clampf(0.5 + (dist - dm) * 0.4, 0.0, 1.0)
+		# quem já está no lugar tem a vez: o focinho só avança até onde o vão entre os dois corpos deixa
+		if absf(df) < PI * 0.5 and (m.tem_destino and not a.tem_destino or m.tem_destino == a.tem_destino and (dm < dist or dm == dist and m.id < a.id)): raio = maxf(raio, a.nariz + minf(soma / maxf(sin(absf(df)), 0.01), dm - m.tras + soma + 0.2))
+	gira = clampf(gira, -1.0, 1.0); var e := dist - raio; a.destino = Vector3(p.x + sin(t + gira) * raio, 0, p.z + cos(t + gira) * raio)
+	if gira != 0.0 and not a.f.sp in NADA and land.depth(a.destino.x, a.destino.z) > maxf(0.35, land.depth(a.pos.x, a.pos.z)): gira = 0.0; a.destino = Vector3(p.x + sin(t) * raio, 0, p.z + cos(t) * raio)
+	var lado := gira * dist; a.tem_destino = e < (1.2 if not a.tem_destino else 1.8) and absf(lado) < 2.0
+	if not a.tem_destino:
+		var w := Vector2(a.destino.x - a.pos.x, a.destino.z - a.pos.z); a.rumo = atan2(w.x, w.y); a.quer_vies = 0.0; a.quer_vel = minf(a.vel_de("run") * (0.96 if a.f.sp != "jacare" else 0.85), sqrt(a.vel_de("run") * 1.8 * w.length()) + 0.5); return
+	var falta := Vector2(lado, maxf(e, 0.0)).length(); a.quer_vies = -atan2(lado, maxf(e, 0.0)); a.quer_vel = clampf(falta * 2.0, 0.3, maxf(a.vel_de("walk") * 1.3, 1.0)) if falta > 0.15 else 0.0
 
 # ------------------------------------------------------------------ rotina calma
 func _rotina(a: Bicho, b: Dictionary, dt: float, d: float) -> void:
 	var v := Vector2(a.ancora.x - a.pos.x, a.ancora.z - a.pos.z); var l := v.length(); var andar := a.vel_de("walk"); a.t_acao -= dt
 	if d > 720.0:                 # longe: vai direto para a âncora
-		if l > 3.0: a.pos += Vector3(v.x, 0, v.y) / l * minf(l, maxf(4.0, l * 0.12) * dt); a.pos.y = land.height(a.pos.x, a.pos.z); a.yaw = atan2(v.x, v.y)
+		if l > 0.5: a.pos += Vector3(v.x, 0, v.y) / l * minf(l, maxf(4.0, l * 0.12) * dt); a.pos.y = land.height(a.pos.x, a.pos.z); a.yaw = atan2(v.x, v.y)
 		a.vel = 0.0; a.quer_vel = 0.0; return
 	if a.tem_destino:
 		var w := Vector2(a.destino.x - a.pos.x, a.destino.z - a.pos.z); a.rumo = atan2(w.x, w.y); a.quer_vel = andar * (0.95 if a.f.sp != "lebre" else 1.6)
@@ -260,6 +309,7 @@ func _rotina(a: Bicho, b: Dictionary, dt: float, d: float) -> void:
 		return
 	if l > 14.0 + a.alt * 6.0: a.rumo = atan2(v.x, v.y); a.quer_vel = andar if l < 45.0 else a.vel_de("trot"); a.t_acao = 0.0; return
 	if a.t_acao > 0.0: a.quer_vel = 0.0; return
+	if _apertado(a): _passeio(a, b); return
 	var u := _r.randf(); a.quer_vel = 0.0
 	match str(b.ativ):
 		"come":
@@ -270,7 +320,7 @@ func _rotina(a: Bicho, b: Dictionary, dt: float, d: float) -> void:
 			var ag := land.depth(a.pos.x + a.frente().x * a.alt, a.pos.z + a.frente().z * a.alt)
 			if u < 0.4 and ag > -0.6: a.clip = "graze"; a.t_acao = _r.randf_range(8.0, 16.0)
 			elif u < 0.55: a.clip = "idle"; a.t_acao = _r.randf_range(4.0, 9.0)
-			else: a.destino = Vector3(b.bebe.x + _r.randf_range(-7, 7), 0, b.bebe.y + _r.randf_range(-7, 7)); a.tem_destino = land.depth(a.destino.x, a.destino.z) < 0.3 or a.f.sp in NADA; a.t_acao = 0.0
+			else: a.destino = Vector3(b.bebe.x + _r.randf_range(-7, 7), 0, b.bebe.y + _r.randf_range(-7, 7)); a.tem_destino = (land.depth(a.destino.x, a.destino.z) < 0.3 or a.f.sp in NADA) and _livre(a, Vector2(a.destino.x, a.destino.z)) > 0.2; a.t_acao = 0.0
 		_:
 			if u < 0.62: a.clip = "lie"; a.t_acao = _r.randf_range(25.0, 60.0)
 			elif u < 0.85: a.clip = "idle"; a.t_acao = _r.randf_range(6.0, 14.0)
@@ -309,22 +359,41 @@ func barulho(p: Vector3, alcance: float, _quem := 0) -> void:
 			a.ameaca = p; if a.est != Bicho.FUGA: fugir(a, p)
 		elif a.est != Bicho.FUGA: a.alerta = maxf(a.alerta, 0.75); a.ameaca = p; _est(a, Bicho.ATENTO); a.rumo = atan2(p.x - a.pos.x, p.z - a.pos.z)
 
-## Desvia de água funda, barranco e tronco.
+## Desvia de água funda, barranco, tronco e dos outros do bando.
 func _desviar(a: Bicho) -> void:
-	if a.quer_vel < 0.05: return
+	if a.quer_vel < 0.05 or a.est == Bicho.ATAQUE and a.tem_destino: return
 	var al := 3.0 + a.vel * 0.9; var tr: Array = flora.trunks(a.pos, al + 2.0) if perto(a.pos) < 260.0 else []; var melhor := INF; var mr := a.rumo; var pode: bool = a.f.sp in NADA or a.est == Bicho.FUGA and a.alt > 0.6
+	var p2 := Vector2(a.pos.x, a.pos.z); var ate := minf(al, Vector2(a.destino.x, a.destino.z).distance_to(p2)) if a.tem_destino or a.est == Bicho.ATAQUE else al; var T := ate / maxf(a.quer_vel, 0.2); var perto_dele := 0.0 if a.est == Bicho.ATAQUE else 0.35; var viz := []; var comp := maxf(a.nariz, -a.tras); var saindo := a.est == Bicho.FUGA and a.golpes > 0 and a.t_est < 2.0
+	for m: Bicho in bandos[a.bando].m:
+		if m == a or m.sumido: continue
+		var q := Vector2(m.pos.x, m.pos.z); var lim := ate + a.nariz + m.nariz - m.tras + m.vel * T; var d2 := q.distance_squared_to(p2)
+		if d2 < lim * lim: var g := Vector2(sin(m.yaw), cos(m.yaw)); lim = comp + maxf(m.nariz, -m.tras) + 0.3; viz.append([q + g * m.tras, q + g * m.nariz, g * m.vel * T, a.larg + m.larg, d2 < lim * lim])
+	var virar := 0.25 * absf(wrapf(a.rumo - a.yaw, -PI, PI)) if viz.size() else 0.0
 	for g: float in [0.0, 0.42, -0.42, 0.85, -0.85, 1.4, -1.4, 2.1, -2.1]:
+		if melhor <= absf(g) * 1.1 + maxf(virar - absf(g) * 0.25, 0.0) or saindo and absf(g) > 0.9: break      # as que faltam não têm como sair mais barato
 		var r := a.rumo + g; var dv := Vector3(sin(r), 0, cos(r)); var c := absf(g) * 1.1
 		for s: float in [0.5, 1.0]:
-			var p := a.pos + dv * al * s; var pf := land.depth(p.x, p.z)
+			var p := a.pos + dv * al * s; var ph := land.height(p.x, p.z); var pf := land.water(p.x, p.z) - ph
 			if pf > (0.35 if not pode else 2.2): c += 6.0 if not pode else 1.2
-			var inc := (land.height(p.x, p.z) - a.pos.y) / (al * s); c += maxf(absf(inc) - 0.45, 0.0) * 9.0
+			var inc := (ph - a.pos.y) / (al * s); c += maxf(absf(inc) - 0.45, 0.0) * 9.0
 			if not land.inside(p.x, p.z, 45.0): c += 20.0
 		for t: Array in tr:
 			var v: Vector3 = t[0] - a.pos; var f := v.x * dv.x + v.z * dv.z
 			if f > 0.0 and f < al + 1.0 and absf(v.x * dv.z - v.z * dv.x) < float(t[2]) + 0.35 * a.alt + 0.2: c += 4.0 * (1.0 - f / (al + 2.0)) + 1.0
+		# os outros do bando: o caminho visto de quem anda junto com cada um, e o corpo no meio da virada
+		if viz.size() and c < melhor:
+			var u := Vector2(dv.x, dv.z); var cv := 0.0; var gi := wrapf(r - a.yaw, -PI, PI); var h := a.yaw + clampf(gi, -1.3, 1.3); var uh := Vector2(sin(h), cos(h)); var passo := minf(a.quer_vel, 4.0) * 0.35
+			for m: Array in viz:
+				var ca: Vector2 = u * a.quer_vel * T - m[2]; var ini := p2 + ca * 0.08; var R: float = m[3] + perto_dele; var s := Geometry2D.get_closest_points_between_segments(ini, p2 + ca + u * a.nariz, m[0], m[1]); var falta := R - s[0].distance_to(s[1])
+				if falta > 0.0: cv += 1.0 + 2.0 * (1.0 - clampf(s[0].distance_to(ini) / maxf(ate, 0.5), 0.0, 1.0)) + 2.0 * falta / R
+				if m[4]: s = Geometry2D.get_closest_points_between_segments(p2 + u * passo + uh * a.tras, p2 + u * passo + uh * a.nariz, m[0], m[1]); falta = float(m[3]) - s[0].distance_to(s[1]); if falta > 0.0: cv += 1.5 + falta / R
+				if cv >= 5.0: break
+			c += minf(cv, 5.0) + 0.25 * absf(gi)
 		if c < melhor: melhor = c; mr = r
-	a.rumo = mr
+	a.rumo = mr; a.quer_vies = 0.0
+	if saindo:      # recua abrindo: o corpo vira enquanto ele já se afasta, sem passar por cima do jogador nem de quem está do lado
+		var vira := wrapf(mr - a.yaw, -PI, PI)
+		if absf(vira) > 0.7: a.quer_vies = vira; a.vies = vira if a.vel < 0.3 else a.vies
 
 # ------------------------------------------------------------------ tiro e morte
 ## Primeiro animal no caminho do projétil neste passo.
