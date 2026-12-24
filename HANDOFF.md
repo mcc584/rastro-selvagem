@@ -38,7 +38,7 @@ tools/testes/rodar.sh tudo
 
 ## Repositório e rodadas automáticas
 - `github.com/mcc584/rastro-selvagem`, público, ramo `main`, criado pelo dono. Ele autorizou enviar direto para `main`, sem pull request.
-- Tarefa agendada "Equipe do Rastro Selvagem, rodada a cada 6 horas": 01:37, 07:37, 13:37 e 19:37 UTC. Ela escreve na sessão "Equipe do Rastro Selvagem", que tem o repositório ligado. Uma tarefa que abre sessão nova a cada disparo não serve: a sessão nasce sem o repositório (testado em 23/12, 22:55 UTC). O botão de disparar na mão também abre sessão nova.
+- Tarefa agendada "Equipe do Rastro Selvagem, rodada a cada 6 horas": 01:37, 07:37, 13:37 e 19:37 UTC. Ela escreve na sessão "Equipe do Rastro Selvagem", que tem o repositório ligado. Uma tarefa que abre sessão nova a cada disparo não serve: a sessão nasce sem o repositório (testado em 23/12, 22:55 UTC). O botão de disparar na mão também abre sessão nova. O texto dela só o dono muda, ou a sessão dela; ele manda seguir a skill `equipe`, que leva o pedido de rodada para a skill `rodada`.
 - Computador novo: `tools/prepara_maquina.sh` levou 52 s na sessão da equipe, e a bateria rápida passou inteira lá (19 testes).
 
 ## Versão 1.1

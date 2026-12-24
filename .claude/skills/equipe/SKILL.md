@@ -12,4 +12,6 @@ node tools/equipe/estado.mjs equipe 2>&1 || true
 
 Mostre ao dono o que está acima em uma tabela curta: área, agente, o que está fazendo agora e quantas tarefas concluiu. Agrupe por área e não mude nenhum número. Se ele perguntou algo específico, responda só isso: $ARGUMENTS
 
-Se ele pediu para a equipe trabalhar, use a skill `rodada`. Responda ao dono em português do Brasil, curto, começando pelo resultado, com as preferências dele.
+**Pedido de rodada.** Se o pedido é para a equipe trabalhar, ou se você abriu este arquivo por causa da mensagem da tarefa agendada, mostrar a equipe não basta: siga `.claude/skills/rodada/SKILL.md` do começo ao fim, como uma rodada normal.
+
+Responda ao dono em português do Brasil, curto, começando pelo resultado, com as preferências dele.
