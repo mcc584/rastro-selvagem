@@ -51,10 +51,10 @@ func roda() -> void:
 		alvo = b
 		for k in 48:
 			var an := k * TAU / 24.0; var q := Vector3(alvo.pos.x + cos(an) * (85.0 if k < 24 else 62.0), 0, alvo.pos.z + sin(an) * (85.0 if k < 24 else 62.0)); q.y = j.land.height(q.x, q.z)
-			# a linha do tiro, e não só a da vista, precisa estar sem tronco nem pedra, com folga de um palmo para cada lado
+			# a linha do tiro, e não só a da vista, precisa estar sem tronco nem pedra, com folga de um palmo para cada lado; e o chão, abaixo dela até o pulmão de um bicho deitado: uma lombada no meio parava a bala
 			var peito: Vector3 = alvo.pos + Vector3(0, alvo.alt * 0.72, 0); var folga := Vector3(-sin(an), 0, cos(an)) * 0.4; var livre := true
 			for s: float in [-1.0, 0.0, 1.0]: if not j.flora.ray(q + Vector3(0, 1.6, 0), peito + folga * s).is_empty(): livre = false
-			if livre and not na_frente(f.todos, alvo, q) and j.land.depth(q.x, q.z) < -0.3 and j._a_vista(q + Vector3(0, 1.6, 0), alvo.pos + Vector3(0, alvo.alt * 0.8, 0)): po = q; break
+			if livre and j.land.ray(q + Vector3(0, 1.45, 0), alvo.pos + Vector3(0, alvo.alt * 0.33, 0), 0.5) == INF and not na_frente(f.todos, alvo, q) and j.land.depth(q.x, q.z) < -0.3 and j._a_vista(q + Vector3(0, 1.6, 0), alvo.pos + Vector3(0, alvo.alt * 0.8, 0)): po = q; break
 		if po != Vector3.ZERO: break
 	ok(alvo != null, "achar o alvo"); if alvo == null: return
 	ok(po != Vector3.ZERO, "lugar com vista"); var d0: int = pf.d.dinheiro; e.colocar(Transform3D(Basis.IDENTITY, po)); e.post = 0; await fisica(20); alvo.est = 0; alvo.alerta = 0.0; alvo.t_pensa = 30.0; alvo.vel = 0.0; alvo.quer_vel = 0.0      # parado: aqui se confere a bala, não a pontaria em alvo andando
