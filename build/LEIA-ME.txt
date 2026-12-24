@@ -15,6 +15,7 @@ Quando vier um RastroSelvagem-atualizacao.zip, extraia e copie o RastroSelvagem.
 O QUE MUDOU NA VERSÃO 1.1.1
 - Jogando pela internet, os amigos, os veículos e os animais andam lisos: o jogo desconta o balanço da conexão.
 - Quem sai da caçada some logo da tela dos outros, mesmo com a internet falhando, e não deixa um veículo fantasma para quem entra depois.
+- Fechar a sala logo depois de abrir não trava mais o jogo por até 10 segundos quando o roteador não responde.
 - O jogo ignora mensagem estragada ou mal-intencionada que chegue pela rede e desliga quem insiste. Quem não foi aceito na sala não mexe em nada.
 - O animal que larga o ataque recua virando e depois corre, em vez de escorregar de lado.
 - Quem tem a 1.1 joga junto com quem tem a 1.1.1, mas a melhora na internet só vale entre quem atualizou.
