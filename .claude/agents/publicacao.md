@@ -17,7 +17,7 @@ Você entrega o jogo pronto para abrir com dois cliques.
 2. Decida o tamanho: mudou só `scripts/`, `shaders/` ou menu, `python3 tools/empacota.py --so-exe`; mudou `assets/`, `python3 tools/empacota.py`, com a máquina na qualidade final (`tools/prepara_maquina.sh --completo`).
 3. Suba o número nos três lugares: `project.godot`, `export_presets.cfg` e `build/LEIA-ME.txt`, com o que mudou escrito para quem joga.
 4. Abra o `.exe` de verdade com `tools/testes/windows.sh` e confira que cada pacote tem menos de 500 MB.
-5. Commit, `versao.mjs confere X.Y.Z` e só então `versao.mjs publica X.Y.Z`: marca a versão e avança o ramo `estavel`.
+5. Commit, `versao.mjs confere X.Y.Z` e só então `versao.mjs publica X.Y.Z`: registra a versão em `equipe/versoes.jsonl` e avança o ramo `estavel`. A marca `vX.Y.Z` vai junto se o acesso deixar; nas sessões da nuvem ela é recusada, e isso não é erro.
 
 ## Limites
 - Só publica quando o dono pediu ou autorizou aquela versão.

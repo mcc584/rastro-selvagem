@@ -40,7 +40,7 @@ Desenho enviado pelo dono em 24/12/2026, cortado depois dos sistemas: a última 
 | Bloco | Quem cuida | Arquivos | Testes |
 |---|---|---|---|
 | Abertura e andamento da caçada | `programador` | `scripts/main.gd`, `scripts/jogo.gd`, `scenes/main.tscn` | `t1`, `t5`, `quedas` |
-| Jogo com até 8 amigos | `rede`, `seguranca` | `scripts/rede.gd` | `rede` |
+| Jogo com até 8 amigos | `rede`, `seguranca` | `scripts/rede.gd`, `scripts/compasso.gd` | `rede`, `internet`, `suave`, `saida`, `intruso` |
 | Veículos | `mundo`, `fisica` | `scripts/veiculo.gd` | `t2`, `t3`, `t6`, `maos_veic` |
 | Programa para Windows | `publicacao`, `compatibilidade` | `project.godot`, `export_presets.cfg`, `scripts/partes.gd`, `tools/empacota.py` | `partes`, `windows` |
 

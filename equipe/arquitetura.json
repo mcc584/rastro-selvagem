@@ -346,10 +346,15 @@
 						"seguranca"
 					],
 					"arquivos": [
-						"scripts/rede.gd"
+						"scripts/rede.gd",
+						"scripts/compasso.gd"
 					],
 					"testes": [
-						"rede"
+						"rede",
+						"internet",
+						"suave",
+						"saida",
+						"intruso"
 					]
 				},
 				{

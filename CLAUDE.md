@@ -12,7 +12,7 @@ Jogo de caça em primeira pessoa para Windows, feito em Godot 4.6.3 (Forward+, J
 
 ## Comandos
 - Bateria rápida (um minuto): `tools/testes/rodar.sh rapido`
-- Bateria inteira: `tools/testes/rodar.sh tudo` (alguns minutos; termina com três jogadores em rede)
+- Bateria inteira: `tools/testes/rodar.sh tudo` (alguns minutos; termina com três jogadores em rede e com internet imitada)
 - Um teste: `tools/testes/rodar.sh t4`
 - Portão de qualidade: `equipe/portao.sh` (obrigatório antes de dar qualquer trabalho por pronto)
 - Importar arquivos novos: `godot --headless --path . --import`
@@ -30,7 +30,7 @@ Jogo de caça em primeira pessoa para Windows, feito em Godot 4.6.3 (Forward+, J
 - Comandos: `/equipe`, `/status`, `/desenvolver`, `/auditoria`, `/testar`, `/otimizar`, `/relatorio`, `/3d`, `/backup`, `/publicar`; e mais `/rodada` (a da tarefa agendada) e `/painel`.
 - Ganchos em `.claude/settings.json`: resumo ao abrir, conferência depois de cada arquivo mudado e recusa do que é perigoso (apagar o projeto, envio forçado, jogo sem portão indo para `main`, chave em arquivo, arquivo reservado por outra tarefa).
 - Vigia: `node tools/equipe/monitor.mjs passa` nesta máquina; `.github/workflows/vigia.yml` no GitHub, a cada envio e uma vez por dia, sem depender de conversa aberta.
-- Antes de mexer: `node tools/equipe/versao.mjs ponto "motivo"`. Para desfazer: `lista` e `volta <número>`. O ramo `estavel` é a última versão publicada; `main` é o desenvolvimento.
+- Antes de mexer: `node tools/equipe/versao.mjs ponto "motivo"`. Para desfazer: `lista` e `volta <número>`. O ramo `estavel` é a última versão publicada, registrada em `equipe/versoes.jsonl`; `main` é o desenvolvimento.
 - Testes das ferramentas: `node --test tools/equipe/testes/*.test.mjs`. O `.exe` no Wine: `tools/testes/windows.sh`.
 
 ## Repositório
@@ -41,7 +41,7 @@ Jogo de caça em primeira pessoa para Windows, feito em Godot 4.6.3 (Forward+, J
 
 ## Onde está cada coisa
 - `scenes/main.tscn` e `scripts/main.gd`: abertura, carregamento e fechamento.
-- `scripts/jogo.gd`: a caçada. `cacador.gd` jogador, `fauna.gd` e `bicho.gd` animais, `species.gd` dados das espécies, `balistica.gd` tiro, `rastro.gd` pegadas e sangue, `veiculo.gd` carros, `lugares.gd` casas e torres, `ceu.gd` hora e clima, `land.gd` relevo, `flora.gd` e `relva.gd` vegetação, `rede.gd` amigos, `perfil.gd` progresso, `contratos.gd` missões, `armas.gd` preços e dados da loja, `cfg.gd` opções e qualidades gráficas, `hud.gd` painel, `telas.gd` e `tela_*.gd` menus.
+- `scripts/jogo.gd`: a caçada. `cacador.gd` jogador, `fauna.gd` e `bicho.gd` animais, `species.gd` dados das espécies, `balistica.gd` tiro, `rastro.gd` pegadas e sangue, `veiculo.gd` carros, `lugares.gd` casas e torres, `ceu.gd` hora e clima, `land.gd` relevo, `flora.gd` e `relva.gd` vegetação, `rede.gd` amigos (`compasso.gd` alisa o movimento deles na internet), `perfil.gd` progresso, `contratos.gd` missões, `armas.gd` preços e dados da loja, `cfg.gd` opções e qualidades gráficas, `hud.gd` painel, `telas.gd` e `tela_*.gd` menus.
 - `shaders/`, `assets/` prontos, `tools/` geradores em Python que criam modelos, texturas, mapas e sons.
 
 ## Armadilhas já conhecidas

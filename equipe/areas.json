@@ -259,7 +259,11 @@
 		"area": "Jogo com até 8 amigos: conexão, sincronização e quem decide o quê",
 		"arquivos": [
 			"scripts/rede.gd",
-			"tools/testes/mp.gd"
+			"tools/testes/mp.gd",
+			"scripts/compasso.gd",
+			"tools/testes/atraso.py",
+			"tools/testes/suave.gd",
+			"tools/testes/saida.gd"
 		],
 		"testes": [
 			"redes"
@@ -283,14 +287,17 @@
 	"seguranca": {
 		"grupo": "amigos e dados",
 		"area": "O que chega de fora e o que sai para o público",
-		"arquivos": [],
+		"arquivos": [
+			"tools/testes/intruso.gd"
+		],
 		"apoio": [
 			"scripts/rede.gd",
 			"scripts/perfil.gd"
 		],
 		"testes": [
 			"perfil",
-			"redes"
+			"redes",
+			"intruso"
 		]
 	},
 	"design": {

@@ -136,7 +136,7 @@ export const recuperar = (minutos = 45, por = 'equipe') => usa(() => todas().fil
 }));
 
 export function conferir(T = todas()) {
-  const e = []; const ids = new Set(T.map((t) => t.id)); const nomes = new Set(agentes().map((a) => a.nome));
+  const e = []; const ids = new Set(T.map((t) => t.id)); const nomes = new Set([...agentes().map((a) => a.nome), 'principal']);      // principal é a conversa que conduz, quando ela mesma faz a tarefa
   for (const t of T) {
     if (!ESTADOS.includes(t.status)) e.push(`${t.id}: estado inválido ${t.status}`);
     if (!PRIORIDADES.includes(t.prioridade)) e.push(`${t.id}: prioridade inválida ${t.prioridade}`);
@@ -154,7 +154,7 @@ export function conferir(T = todas()) {
 
 export function emTexto(T) {
   const l = (t) => `- **${t.id}** ${t.titulo} (${t.prioridade.toLowerCase()}${t.agente ? `, \`${t.agente}\`` : ''}${t.depende.length ? `, depois de ${t.depende.join(', ')}` : ''})${t.vezes > 1 ? `, apareceu ${t.vezes} vezes` : ''}`;
-  const s = ['# Fila da equipe', '', 'Gerada por `node tools/equipe/fila.mjs`; não edite aqui. Cada tarefa inteira está em `equipe/tarefas/`.', ''];
+  const s = ['# Fila da equipe', '', 'Gerada por `node tools/equipe/fila.mjs`; não edite aqui. Cada tarefa inteira está em `equipe/tarefas/`. O passo a passo da rodada está em `.claude/skills/rodada/SKILL.md`.', ''];
   for (const e of ['EM EXECUÇÃO', 'EM TESTES', 'AGUARDANDO REVISÃO', 'EM ANÁLISE', 'PENDENTE', 'FALHOU']) {
     const g = T.filter((t) => t.status === e).sort((a, b) => PRIORIDADES.indexOf(a.prioridade) - PRIORIDADES.indexOf(b.prioridade) || a.id.localeCompare(b.id)); if (g.length) s.push(`## ${e}`, ...g.map(l), '');
   }

@@ -14,7 +14,7 @@ Você protege o jogo, quem joga e o dono.
 - O que sai daqui para o público: repositório, `.exe` e pacotes.
 
 ## Como trabalhar
-1. Em `scripts/rede.gd`, toda função `@rpc("any_peer")` recebe dados de estranhos: confira tipo, tamanho, faixa, se quem mandou pode pedir aquilo e quantas vezes por segundo.
+1. Em `scripts/rede.gd`, toda mensagem de fora passa por `_serve`, com a regra dela na tabela `MSG`: quem pode mandar, quantas por segundo, quantas de uma vez e o tipo de cada valor. Mensagem nova sem linha na tabela não entra. `tools/testes/intruso.gd` ataca o jogo com um estranho, um amigo que abusa e um anfitrião falso.
 2. O anfitrião decide colheita, dinheiro dividido, animais, clima e veículos. Cliente só pede.
 3. Perfil e opções podem estar corrompidos ou editados: `Perfil._sanear()` precisa aguentar qualquer coisa sem travar.
 4. Escreva um teste que mande a mensagem ruim e prove que o jogo recusa e que os outros continuam jogando.
