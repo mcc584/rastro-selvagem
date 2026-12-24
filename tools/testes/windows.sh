@@ -1,5 +1,5 @@
 #!/bin/bash
-# Abre o .exe de Windows no Wine, sem janela, nos três mapas, e confere o progresso salvo de um dia para o outro. Leva perto de um minuto.
+# Abre o .exe de Windows no Wine, sem janela, nos três mapas, confere o progresso salvo de um dia para o outro e joga uma sala com dois deles e um terceiro jogador. Leva perto de um minuto e meio.
 # Uso: windows.sh [programa.exe]     sem argumento, usa build/partes/RastroSelvagem.exe, que precisa dos dados-N.pck ao lado
 # Wine não é Windows: placa de vídeo, som, antivírus e controle só se confere em um computador de verdade.
 RAIZ="$(cd "$(dirname "$0")/../.." && pwd)"; X="${1:-$RAIZ/build/partes/RastroSelvagem.exe}"; SAIDA="${SAIDA:-/tmp/rastro_windows}"; mkdir -p "$SAIDA"
@@ -32,6 +32,18 @@ import json,sys
 sys.exit(0 if json.load(open(sys.argv[1]))["dinheiro"]==7654 else 1)
 P
 }
-confere | tee "$SAIDA/resumo.txt"; [ -n "$SRV" ] && "${LIMPO[@]}" "$SRV" -k
+# o programa abre uma sala, outro igual entra, e um terceiro jogador, fora do Wine, confere o que chega do primeiro
+sala() {
+	command -v godot > /dev/null || { echo "FALHOU windows sala (o terceiro jogador precisa do godot)"; return; }
+	local A B t=0 cod
+	"${LIMPO[@]}" "$W" "$X" --headless -- --janela --teste --perfil=win_sala --mapa=pantanal --hora=9 --clima=nuvens --sala --nome=Anfitriao > "$SAIDA/sala_a.txt" 2>&1 < /dev/null & A=$!
+	while [ $t -lt 90 ] && ! grep -aq "mapa aberto" "$SAIDA/sala_a.txt"; do sleep 0.5; t=$((t + 1)); done
+	"${LIMPO[@]}" "$W" "$X" --headless -- --janela --teste --perfil=win_visita --entrar=127.0.0.1 --nome=Visita > "$SAIDA/sala_b.txt" 2>&1 < /dev/null & B=$!
+	while [ $t -lt 180 ] && ! grep -aq "mapa aberto" "$SAIDA/sala_b.txt"; do sleep 0.5; t=$((t + 1)); done
+	timeout -k 3 100 godot --headless --path "$RAIZ" -s "$RAIZ/tools/testes/sala_exe.gd" -- --janela --teste --perfil=win_terceiro > "$SAIDA/sala.txt" 2>&1; cod=$?
+	if [ $cod = 0 ] && kill -0 $A 2>/dev/null && kill -0 $B 2>/dev/null && ! grep -aq "SCRIPT ERROR" "$SAIDA/sala_a.txt" "$SAIDA/sala_b.txt" "$SAIDA/sala.txt"; then echo "PASSOU windows sala (dois programas e um terceiro jogador; $(grep -a "certos" "$SAIDA/sala.txt"))"; else echo "FALHOU windows sala: $SAIDA/sala.txt"; grep -ahm4 "FALHOU\|SCRIPT ERROR" "$SAIDA/sala.txt" "$SAIDA/sala_a.txt" "$SAIDA/sala_b.txt"; fi
+	kill $A $B 2>/dev/null; wait $A $B 2>/dev/null
+}
+{ confere; sala; } | tee "$SAIDA/resumo.txt"; [ -n "$SRV" ] && "${LIMPO[@]}" "$SRV" -k
 command -v node > /dev/null && node "$RAIZ/tools/equipe/resultados.mjs" registra "$SAIDA/resumo.txt" windows > /dev/null 2>&1      # histórico para o painel
 ! grep -q "^FALHOU" "$SAIDA/resumo.txt"

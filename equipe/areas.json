@@ -376,6 +376,7 @@
 		"area": "Windows, placas fracas, resoluções e controles",
 		"arquivos": [
 			"tools/testes/windows.sh",
+			"tools/testes/sala_exe.gd",
 			"tools/prepara_maquina.sh"
 		],
 		"testes": [
