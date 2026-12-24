@@ -1,6 +1,6 @@
 extends "base.gd"
-## multijogador com processos separados. --papel=host|a|b ; sinais entre eles por arquivos em /tmp/mpx
-const D := "/tmp/mpx/"
+## multijogador com processos separados. --papel=host|a|b ; sinais entre eles por arquivos em --pasta. --porta: por onde os amigos entram (atraso.py no meio imita a internet)
+var D := "/tmp/mpx/"
 var pf: Node
 var R: Node
 var papel := ""
@@ -20,7 +20,7 @@ func v3(s: String) -> Vector3: var p := s.split(","); return Vector3(float(p[0])
 func tx(p: Vector3) -> String: return "%.3f,%.3f,%.3f" % [p.x, p.y, p.z]
 func fecha() -> void: j.telas.fechar(); await quadros(4)
 func roda() -> void:
-	papel = arg("papel", "host"); pf = root.get_node("Perfil"); R = root.get_node("Rede"); root.get_node("Cfg").nome = {"host": "Ana", "a": "Bruno", "b": "Carla"}[papel]; R.falou.connect(func(n: String, m: String) -> void: falas.append(n + "|" + m))
+	papel = arg("papel", "host"); D = arg("pasta", D); pf = root.get_node("Perfil"); R = root.get_node("Rede"); root.get_node("Cfg").nome = {"host": "Ana", "a": "Bruno", "b": "Carla"}[papel]; R.falou.connect(func(n: String, m: String) -> void: falas.append(n + "|" + m))
 	pf.d = pf.novo(); pf.d.veic = ["quadriciclo", "jipe"]; pf.d.armas = ["cascavel", "serrana"]; pf.d.equip[0] = "serrana"; pf.d.mun["3006_sp"] = 60; pf.d.usa_mun["serrana"] = "3006_sp"; pf.d.carreg["serrana"] = 5; pf.d.dinheiro = 1000
 	if papel == "host": await host()
 	else: await cliente()
@@ -49,7 +49,7 @@ func host() -> void:
 	# um sai, depois a sala fecha
 	marca("b_sai"); ok(await ate(func() -> bool: return j.bonecos.size() == 1, 15.0), "quem sai some do mapa (%d)" % j.bonecos.size()); print("falas: ", falas); ok(falas.any(func(s: String) -> bool: return s.contains("Carla")), "aviso de saída"); marca("fecha"); await seg(0.5); main.terminar(); await ate(func() -> bool: return main.telas.aberta == "inicio", 20.0); ok(main.telas.aberta == "inicio", "anfitrião volta ao menu"); await seg(4.0)
 func cliente() -> void:
-	await aguarda("sala" if papel == "a" else "obra", 120.0); var e: String = R.entrar("127.0.0.1" if papel == "a" else R.codigo("127.0.0.1")); ok(e == "", "entrar: " + e); ok(await ate(func() -> bool: return main.jogo and main.jogo.pronto and not main._ocupado, 60.0), "entrou no mapa"); j = main.jogo
+	await aguarda("sala" if papel == "a" else "obra", 120.0); var porta := int(arg("porta", "24690")); var e: String = R.entrar(("127.0.0.1" if porta == 24690 else "127.0.0.1:%d" % porta) if papel == "a" else R.codigo("127.0.0.1", porta)); ok(e == "", "entrar: " + e); ok(await ate(func() -> bool: return main.jogo and main.jogo.pronto and not main._ocupado, 60.0), "entrou no mapa"); j = main.jogo
 	if not j: return
 	await seg(0.6); ok(j.telas.aberta == "", "sem tela aberta (%s)" % j.telas.aberta)
 	if papel == "a": await amigo()
@@ -72,5 +72,6 @@ func amigo() -> void:
 	await aguarda("obra"); await seg(0.5); ok(j.lugares.barracas.size() == 1, "vejo a barraca"); var h := float(await aguarda("dormiu", 120.0)); await seg(1.5); ok(absf(j.ceu.hora - h) < 0.3, "acordei na mesma hora (%.2f e %.2f)" % [j.ceu.hora, h]); marca("a_dormiu")
 	await aguarda("fecha", 60.0); ok(await ate(func() -> bool: return main.jogo == null and main.telas.aberta == "mensagem", 25.0), "volto ao menu com aviso (%s)" % main.telas.aberta)
 func atrasada() -> void:
-	ok(j.bonecos.size() == 2, "vê os dois (%d)" % j.bonecos.size()); await seg(1.0); ok(j.veiculos.size() == 3, "vê os três veículos (%d)" % j.veiculos.size()); ok(j.lugares.barracas.size() == 1, "vê a barraca (%d)" % j.lugares.barracas.size()); var su := 0; for b: RefCounted in j.fauna.todos: if b.sumido: su += 1
+	var t0 := Time.get_ticks_msec(); await ate(func() -> bool: return j.bonecos.size() == 2 and j.veiculos.size() == 3 and j.lugares.barracas.size() == 1, 12.0); print("o mundo de quem chega depois ficou completo em %.1f s" % ((Time.get_ticks_msec() - t0) / 1000.0))
+	ok(j.bonecos.size() == 2, "vê os dois (%d)" % j.bonecos.size()); ok(j.veiculos.size() == 3, "vê os três veículos (%d)" % j.veiculos.size()); ok(j.lugares.barracas.size() == 1, "vê a barraca (%d)" % j.lugares.barracas.size()); var su := 0; for b: RefCounted in j.fauna.todos: if b.sumido: su += 1
 	ok(su >= 1, "sabe do animal já recolhido (%d)" % su); marca("b_ok"); var h := float(await aguarda("dormiu", 60.0)); await seg(1.5); ok(absf(j.ceu.hora - h) < 0.3, "acordou na mesma hora"); marca("b_dormiu"); await aguarda("b_sai"); main.terminar(); ok(await ate(func() -> bool: return main.telas.aberta == "inicio", 20.0), "sai da sala e volta ao menu")

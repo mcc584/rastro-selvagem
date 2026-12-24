@@ -512,12 +512,11 @@ func entrou(id: int) -> void:
 	if chefe: Rede.mandar_mundo(id, self)
 
 func saiu(id: int) -> void:
-	if not bonecos.has(id): return
-	for k: int in veiculos.keys():
+	for k: int in veiculos.keys():      # antes do boneco: quem chegou por último recebe o veículo de quem já tinha ido, mas não o boneco
 		var v: Veiculo = veiculos[k]
 		for s: int in v.ocupa.keys(): if v.ocupa[s] == id: banco_ok(k, -1, id); if chefe: v.assumir(true)
 		if v.dono == id and v.motorista == 0 and v.ocupa.is_empty(): tirar_veiculo(k)
-	bonecos[id].queue_free(); bonecos.erase(id); fauna.jogadores.erase(id)
+	if bonecos.has(id): bonecos[id].queue_free(); bonecos.erase(id); fauna.jogadores.erase(id)
 
 func encerrar() -> void:
 	if not land: return

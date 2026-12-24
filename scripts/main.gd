@@ -77,8 +77,9 @@ func sair_de_vez() -> void:
 	_saindo = true; if jogo: jogo.encerrar()
 	var foi := Perfil.salvar(); Rede.sair(); telas.carregar(jogo.bioma if jogo else Cfg.last_map); telas.progresso(1.0, "Progresso guardado. Fechando" if foi else "Fechando sem guardar o progresso")
 	if jogo and not _ocupado: await _tira_jogo()
+	var t0 := Time.get_ticks_msec(); while Rede.procurando() and Time.get_ticks_msec() - t0 < 15000: await get_tree().process_frame
 	await get_tree().process_frame; await get_tree().process_frame; RenderingServer.render_loop_enabled = false      # um quadro a mais ainda pediria sombreadores novos
-	if await esvazia_fila(12.0): get_tree().quit()
+	if await esvazia_fila(12.0) and not Rede.procurando(): get_tree().quit()
 	else: OS.kill(OS.get_process_id())
 
 ## Espera o motor terminar as tarefas de baixa prioridade (preparo de sombreadores). O Godot 4.6 trava para sempre ao fechar se ainda

@@ -42,6 +42,8 @@ var net_p := Vector3.ZERO
 var net_q := Quaternion.IDENTITY
 var net_v := Vector3.ZERO
 var net_t := 9.0
+var _compasso := Compasso.new()
+var _de := 0                           # de quem é a hora que está no compasso
 var _luzes: Array[SpotLight3D] = []
 var _re := false
 var _raio := 0.3
@@ -141,7 +143,7 @@ func desvirar() -> void:
 	colocar(Transform3D(Basis.looking_at(f.normalized()), t.origin)); virado = 0.0
 
 func _seguir(dt: float) -> void:
-	net_t += dt; if net_t > 6.0 and motorista == 0: return
+	net_t += dt; _compasso.aqui += dt; if net_t > 6.0 and motorista == 0: return
 	var alvo := net_p + net_v * minf(net_t, 0.35); var p := global_position; p = alvo if p.distance_to(alvo) > 8.0 else p.lerp(alvo, 1.0 - exp(-dt * 11.0)); var q := global_basis.get_rotation_quaternion().slerp(net_q, 1.0 - exp(-dt * 11.0)); global_transform = Transform3D(Basis(q), p); vel = net_v.dot(-global_basis.z); ligado = motorista != 0 and afogado <= 0.0
 	for r: Dictionary in rodas:
 		var w := global_transform * ((r.p as Vector3) + Vector3(0, float(d.curso) * 0.5, 0)); var hy := land.height(w.x, w.z); var pf := lugares.piso(w.x, w.z, w.y - _raio, 0.35) if lugares else hy; r.comp = clampf(float(d.curso) * 1.5 + _raio - (w.y - maxf(hy, pf)), 0.0, float(d.curso) * 1.9); r.giro = float(r.giro) + vel / _raio * dt
@@ -157,5 +159,8 @@ func _process(_dt: float) -> void:
 	if _luzes[0].visible != on: for l in _luzes: l.visible = on
 	if on != _re or Engine.get_process_frames() % 12 == 0: _re = on; PropLib.acende(no, "farois", 7.0 if on else 0.0); PropLib.acende(no, "lanternas", (4.0 if freia > 0.1 or acel * vel < -0.1 and motorista != 0 else 1.0) if on else (2.5 if freia > 0.1 and motorista != 0 else 0.0))
 
-func estado() -> Array: return [id, global_position, global_basis.get_rotation_quaternion(), linear_velocity, volante, acel, freia, farol, afogado > 0.0]
-func aplicar(e: Array) -> void: net_p = e[1]; net_q = e[2]; net_v = e[3]; volante = e[4]; acel = e[5]; freia = e[6]; farol = e[7]; afogado = 1.0 if e[8] else 0.0; net_t = 0.0
+func estado() -> Array: return [id, global_position, global_basis.get_rotation_quaternion(), linear_velocity, volante, acel, freia, farol, afogado > 0.0, Compasso.agora()]
+func aplicar(e: Array) -> void:
+	net_p = e[1]; net_q = e[2]; net_v = e[3]; volante = e[4]; acel = e[5]; freia = e[6]; farol = e[7]; afogado = 1.0 if e[8] else 0.0
+	if _de != motorista: _de = motorista; _compasso = Compasso.new()
+	net_t = _compasso.idade(e[9]) if e.size() > 9 and e[9] is int else 0.0
