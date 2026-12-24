@@ -31,6 +31,7 @@ Jogo de caça em primeira pessoa para Windows, feito em Godot 4.6.3 (Forward+, J
 - Computador novo: `tools/prepara_maquina.sh` instala o Godot e importa tudo em um ou dois minutos, com as texturas em qualidade menor. Serve para testar. `--exporta` prepara a atualização pequena; `--completo` importa na qualidade final (mais de meia hora) e é obrigatório para gerar os três .zip ou julgar textura de perto; `--arte` instala o que os geradores de `tools/` usam. `cat .godot/qualidade_importada` diz em que modo a máquina está (sem o arquivo, é a final).
 
 ## Onde está cada coisa
+- `equipe/arquitetura.md`: as camadas do jogo e qual agente cuida de cada parte.
 - `scenes/main.tscn` e `scripts/main.gd`: abertura, carregamento e fechamento.
 - `scripts/jogo.gd`: a caçada. `cacador.gd` jogador, `fauna.gd` e `bicho.gd` animais, `species.gd` dados das espécies, `balistica.gd` tiro, `rastro.gd` pegadas e sangue, `veiculo.gd` carros, `lugares.gd` casas e torres, `ceu.gd` hora e clima, `land.gd` relevo, `flora.gd` e `relva.gd` vegetação, `rede.gd` amigos, `perfil.gd` progresso, `contratos.gd` missões, `armas.gd` preços e dados da loja, `cfg.gd` opções e qualidades gráficas, `hud.gd` painel, `telas.gd` e `tela_*.gd` menus.
 - `shaders/`, `assets/` prontos, `tools/` geradores em Python que criam modelos, texturas, mapas e sons.

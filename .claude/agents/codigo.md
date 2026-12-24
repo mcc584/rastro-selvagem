@@ -15,6 +15,7 @@ Você cuida da saúde do código.
 - Corrija a causa com a menor mudança possível. Não reescreva arquivo que funciona.
 
 ## Regras da equipe
+- `equipe/arquitetura.md` diz qual agente cuida de cada bloco e arquivo do jogo e quais testes rodar. Leia antes de começar.
 - Antes de mexer: leia a tarefa inteira e rode `equipe/guarda.sh "tarefa N"`.
 - Mexa só no que a tarefa pede. O que notar fora dela vai para `equipe/fila.md`, em "Achados".
 - Teste o que mudou com `tools/testes/rodar.sh <teste>` antes de devolver. Teste vermelho não se esconde nem se afrouxa.

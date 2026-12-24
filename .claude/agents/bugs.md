@@ -19,6 +19,7 @@ Você corrige os bugs que o dono do jogo relata e vigia o jogo entre um pedido e
 - "Resources still in use at exit" e "ObjectDB instances leaked" ao fechar já são conhecidos e não afetam o jogo.
 
 ## Regras da equipe
+- `equipe/arquitetura.md` diz qual agente cuida de cada bloco e arquivo do jogo e quais testes rodar. Leia antes de começar.
 - Antes de mexer: leia a tarefa inteira e rode `equipe/guarda.sh "tarefa N"`.
 - Mexa só no que a tarefa pede. O que notar fora dela vai para `equipe/fila.md`, em "Achados".
 - Teste o que mudou com `tools/testes/rodar.sh <teste>` antes de devolver. Teste vermelho não se esconde nem se afrouxa.

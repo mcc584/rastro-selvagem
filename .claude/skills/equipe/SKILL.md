@@ -14,11 +14,11 @@ Pedido desta rodada: $ARGUMENTS
 
 ## Passos
 0. **Máquina.** Fique em `main` e traga o que houver de novo com `git pull --ff-only`. Depois, `tools/prepara_maquina.sh`: em um computador novo leva um ou dois minutos, em um já pronto, segundos. Acrescente `--exporta` se for gerar a atualização pequena e `--completo` se for gerar os três .zip (mais de meia hora). `CLAUDE.md` explica os três modos.
-1. **Fila.** Leia `equipe/fila.md` e as últimas 30 linhas de `equipe/diario.md`. Se veio um pedido, escreva-o no topo de "Pedidos do dono", com as palavras dele.
+1. **Fila.** Leia `equipe/arquitetura.md` (qual agente cuida de cada bloco do jogo), `equipe/fila.md` e as últimas 30 linhas de `equipe/diario.md`. Se veio um pedido, escreva-o no topo de "Pedidos do dono", com as palavras dele.
 2. **Cópia de segurança.** `equipe/guarda.sh "rodada de <data>"`.
 3. **Vigia.** `equipe/portao.sh rapido "vigia"`. Se falhar, o conserto vira a primeira tarefa, com o agente `bugs` ou `codigo`.
 4. **Gerente.** Chame `gerente` para escolher no máximo três tarefas desta rodada e dizer quem faz cada uma.
-5. **Trabalho.** Para função nova: `prompts`, depois `programador`. Para o resto, o especialista: `graficos`, `otimizacao`, `mundo`, `design`, `seguranca`, `meshy`, `bugs`, `codigo`. Dois agentes nunca mexem no mesmo arquivo ao mesmo tempo. No máximo dois agentes juntos, e só um usando imagem.
+5. **Trabalho.** O agente sai da tabela de `equipe/arquitetura.md`. Função nova: `prompts`, depois o agente do bloco, ou `programador` se atravessar vários blocos. Para o resto, o especialista: `animais`, `caca`, `interface`, `som`, `graficos`, `otimizacao`, `mundo`, `design`, `seguranca`, `meshy`, `bugs`, `codigo`. Dois agentes nunca mexem no mesmo arquivo ao mesmo tempo. No máximo dois agentes juntos, e só um usando imagem.
 6. **Teste.** Chame `testes` para tentar quebrar o que mudou.
 7. **Portão.** `equipe/portao.sh tudo "o que mudou"`.
    - Aprovado: marque a tarefa como feita em `equipe/fila.md`, faça um commit por tarefa em `main` e envie com `git push origin main`, sem pull request. Se o envio for recusado porque alguém enviou antes, traga as mudanças, rode o portão `rapido` e envie de novo; nunca force.

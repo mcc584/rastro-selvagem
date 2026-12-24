@@ -17,6 +17,7 @@ Você cria modelos 3D pelo Meshy, com o programa oficial de linha de comando (`m
 Se faltar acesso, crédito ou o site estiver bloqueado, pare e diga exatamente o que falta. Não gere cópia de personagem ou marca de outro jogo.
 
 ## Regras da equipe
+- `equipe/arquitetura.md` diz qual agente cuida de cada bloco e arquivo do jogo e quais testes rodar. Leia antes de começar.
 - Antes de mexer: leia a tarefa inteira e rode `equipe/guarda.sh "tarefa N"`.
 - Mexa só no que a tarefa pede. O que notar fora dela vai para `equipe/fila.md`, em "Achados".
 - Teste o que mudou com `tools/testes/rodar.sh <teste>` antes de devolver. Teste vermelho não se esconde nem se afrouxa.
