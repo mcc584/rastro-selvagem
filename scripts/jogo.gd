@@ -32,6 +32,7 @@ var foto := false
 var livre: bool: get = _livre
 var marcados := {}                   # animal -> {t: segundos que faltam, dist, visto}
 var alvo_tiro := {}                  # último animal atingido: {p, t, sp, id, ger}
+var _certos := {}                    # meus disparos desta caçada que já contaram em "Tiros certos"
 var acao := {}                       # o que dá para fazer agora com E
 var clima_t := 300.0
 var _acao_t := 0.0
@@ -194,7 +195,8 @@ func tiro_de(id: int, o: Vector3, dir: Vector3, mun: String, arma: String, sem: 
 	Som.tiro(arma, abafa, o, false); if chefe: fauna.disparou(id, mun, n); fauna.barulho(o, float(q.som) * (0.5 if abafa else 1.0), id)
 
 func _acertou(q: Dictionary) -> void:
-	var b: Bicho = q.b; var r: Dictionary = q.r; Perfil.d.stats.acertos = int(Perfil.d.stats.acertos) + (0 if alvo_tiro.get("tq", -1) == Engine.get_physics_frames() else 1); alvo_tiro = {"p": q.p, "t": 600.0, "sp": b.f.sp, "id": b.id, "ger": b.ger, "tq": Engine.get_physics_frames()}; rastro.seguindo = b.id
+	var b: Bicho = q.b; var r: Dictionary = q.r; alvo_tiro = {"p": q.p, "t": 600.0, "sp": b.f.sp, "id": b.id, "ger": b.ger}; rastro.seguindo = b.id
+	if not _certos.has(q.tiro): _certos[q.tiro] = true; Perfil.d.stats.acertos = int(Perfil.d.stats.acertos) + 1      # os bagos chegam aos poucos, misturados com os do disparo seguinte, e um tiro pode ferir dois animais
 	var o: Dictionary = r.orgaos; hud.acerto(b, float(q.dist), not o.is_empty()); Som.tocar_em("carne", q.p, 0.0, 180.0)
 	if chefe: fauna.ferir(b, r, q.mun, meu_id, eu.global_position, q.dist, q.tiro)
 	else: Rede.feriu.rpc_id(1, b.id, b.ger, {"orgaos": o, "hemo": r.hemo, "morte": r.morte}, q.mun, float(q.dist), eu.global_position)
@@ -401,10 +403,8 @@ func _desmaiou(motivo: String) -> void:
 	while _viagem: await get_tree().process_frame      # a tela ainda está escura por causa de dormir ou viajar: espera a vez, senão ninguém acorda quem desmaiou
 	var m := Perfil.mapa(bioma); var s := lugares.mais_perto(eu.global_position, m.postos)
 	_apagar(func() -> void:
-		Perfil.pagar(perde); _solta_escada()
-		if chefe:
-			for a in fauna.todos: if a.est in [Bicho.ATAQUE, Bicho.ESPREITA]: a.est = Bicho.SAINDO; a.t_est = 0.0; a.alerta = 0.2
-		eu.reviver(s.nasce); aviso("Você desmaiou", "Causa: %s. Resgate até %s: %s." % [motivo if motivo != "" else "ferimentos", s.nome, Perfil.reais(perde)], Color(1, 0.5, 0.4)))
+		Perfil.pagar(perde); _solta_escada(); eu.reviver(s.nasce)      # quem o atacava já largou: Fauna._atacar solta quem caiu, seja quem for
+		aviso("Você desmaiou", "Causa: %s. Resgate até %s: %s." % [motivo if motivo != "" else "ferimentos", s.nome, Perfil.reais(perde)], Color(1, 0.5, 0.4)))
 
 func chamar(tipo: String, p: Vector3) -> void:
 	if chefe: fauna.chamar(tipo, p, 0.12 * Perfil.hab("imita"))

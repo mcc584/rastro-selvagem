@@ -1,5 +1,6 @@
 extends "t4.gd"
 ## um disparo de chumbo é um tiro só na colheita, no contrato e no diário, por mais bagos que acerte; dois são dois; o que fere dois animais é um em cada.
+## Em "Tiros certos", no diário, cada disparo que acerta soma um, mesmo quando fere dois.
 ## E o bago para no tronco e na pedra, como a bala. Caçador sozinho, do gatilho ao pagamento. Em rede quem confere é chumbo.gd. Precisa falhar na 1.1.2.
 const PEDIDO := 100000                # o que paga o contrato de um só tiro: grande, para aparecer no dinheiro
 const ATRAS := 1.3                    # metros da casca da planta ao animal e ao cano: com um tronco comum, tiro a 5,6 m
@@ -10,15 +11,20 @@ var chao := Vector3.INF               # lugar plano e sem tronco, onde o animal 
 var acertos := {}                     # animal -> projéteis que o acertaram
 var usados := {}
 var sons := []                        # impactos que fizeram som no último disparo, fora os no corpo do animal
+var sinal := {}                       # o último acerto, como a balística o conta
+var chegou := {}                      # disparo -> quadros de física em que ele acertou alguém
 
 func roda() -> void:
 	ok(await abre(arg("mapa", "serra"), 9.0), "carregar"); pf = root.get_node("Perfil"); e = j.eu; pf.d.nivel = pf.NIVEL_MAX; pf.d.conquistas = load("res://scripts/conquistas.gd").L.keys(); pf.mapa(j.bioma).fase = 99      # só a caçada e o contrato pagam
 	for x in range(-1800, 1801, 40):
 		for z in range(-1800, 1801, 40): if chao == Vector3.INF and limpo(Vector3(x, 0, z)): chao = j.land.at(Vector3(x, 0, z))
 	ok(chao != Vector3.INF, "achar lugar limpo"); if chao == Vector3.INF: return
-	j.bal.acertou.connect(func(q: Dictionary) -> void: acertos[q.b.id] = int(acertos.get(q.b.id, 0)) + 1); e.colocar(Transform3D(Basis.IDENTITY, chao + Vector3(8, 0, 0)))
+	j.bal.acertou.connect(func(q: Dictionary) -> void: acertos[q.b.id] = int(acertos.get(q.b.id, 0)) + 1; sinal = q; chegou.get_or_add(q.tiro, {})[Engine.get_physics_frames()] = true); e.colocar(Transform3D(Basis.IDENTITY, chao + Vector3(8, 0, 0)))
 	for q: Array in CASOS: await caso(q[0], q[1], q[2])
 	await juntos(); await dois_animais(); await barrados(); await livres(); await mata_fechada(); ciclo()
+
+## "Tiros certos" do diário.
+func certos() -> int: return int(pf.d.stats.acertos)
 
 func limpo(p: Vector3) -> bool:
 	for x: float in [-6.0, 0.0, 8.0]: if not j.land.inside(p.x + x, p.z, 60.0) or j.land.depth(p.x + x, p.z) > -0.3 or j.land.slope(p.x + x, p.z) > 0.05: return false
@@ -47,7 +53,8 @@ func caso(arma: String, mun: String, n: int) -> void:
 	var a: RefCounted = await traz(chao); if a == null: return
 	if not arma in pf.d.armas: pf.d.armas.append(arma)
 	pf.d.equip[0] = arma; pf.d.mun[mun] = 60; pf.d.usa_mun[arma] = mun; pf.d.carreg[arma] = int(load("res://scripts/armas.gd").ARMAS[arma].pente); e.reequipar(); e.sacar(0, true); await fisica(3)
-	var t0: int = pf.d.stats.tiros; for k in n: await dispara(a)
+	var t0: int = pf.d.stats.tiros; var c0 := certos(); for k in n: await dispara(a)
+	ok(certos() - c0 == n, "%s: %d disparos somaram %d tiros certos" % [mun, n, certos() - c0])
 	ok(int(pf.d.stats.tiros) - t0 == n and int(acertos.get(a.id, 0)) >= (n * 6 if arma == "taquari" else n), "%s: %d disparos e %d acertos" % [mun, int(pf.d.stats.tiros) - t0, acertos.get(a.id, 0)]); await recolhe(a, mun, n)
 
 ## Deixa o animal cair das feridas que tem, recolhe e confere: a conta é a mesma de n balas com os mesmos órgãos e a mesma distância.
@@ -74,8 +81,8 @@ func ciclo() -> void:
 ## Dois disparos no mesmo instante: o que separa um do outro é o disparo, e não a hora em que os bagos chegam.
 func juntos() -> void:
 	var a: RefCounted = await traz(chao); if a == null: return
-	var o: Vector3 = e.cam.global_position; for k in 2: j.bal.disparar(o, (a.centro() - o).normalized(), "12_chumbao", j.meu_id, true)
-	await fisica(12); ok(int(acertos.get(a.id, 0)) > 9, "dois disparos juntos: %d bagos" % acertos.get(a.id, 0)); await recolhe(a, "12_chumbao", 2)
+	var o: Vector3 = e.cam.global_position; var c0 := certos(); for k in 2: j.bal.disparar(o, (a.centro() - o).normalized(), "12_chumbao", j.meu_id, true)
+	await fisica(12); ok(certos() - c0 == 2, "dois disparos juntos somaram %d tiros certos" % (certos() - c0)); ok(int(acertos.get(a.id, 0)) > 9, "dois disparos juntos: %d bagos" % acertos.get(a.id, 0)); await recolhe(a, "12_chumbao", 2)
 
 ## Um disparo de chumbo rente à anca do primeiro: parte dos bagos fica nele, o resto pega o que está três metros atrás. Depois, uma bala que atravessa um
 ## e fere o outro. Cada animal conta um tiro.
@@ -86,7 +93,8 @@ func dois_animais() -> void:
 		if mun == "12_chumbo":
 			p.z -= 3.0; while a.raio(o, o + (p - o) * 1.2).is_empty() and p.z < a.pos.z: p.z += 0.02
 		poe(b, Vector3(chao.x - 3.0, 0, o.z + (p.z - o.z) * 11.0 / 8.0 - (b.tras + b.nariz) * 0.5)); await fisica(20)
-		j.bal.disparar(o, (p - o).normalized(), mun, j.meu_id, true); await fisica(15); var n := 3 if mun == "12_chumbo" else 1
+		var c0 := certos(); j.bal.disparar(o, (p - o).normalized(), mun, j.meu_id, true); await fisica(15); var n := 3 if mun == "12_chumbo" else 1
+		ok(certos() - c0 == 1, "%s que fere dois animais somou %d tiros certos" % [mun, certos() - c0])
 		ok(int(acertos.get(a.id, 0)) >= n and int(acertos.get(b.id, 0)) >= n, "%s em dois animais: %d e %d acertos" % [mun, acertos.get(a.id, 0), acertos.get(b.id, 0)]); await recolhe(a, mun, 1); await recolhe(b, mun, 1)
 
 # ------------------------------------------------------------------ planta no caminho
@@ -134,6 +142,7 @@ func barrados() -> void:
 		var a: RefCounted = await traz(em, alto / 0.72 if pedra else INF); if a == null: return
 		sozinho(a, em); await fisica(3); var p := pulmao(a); u = Vector3(c.x - p.x, 0, c.z - p.z).normalized(); var cano := func(g: float) -> Vector3: return j.land.at(em + u.rotated(Vector3.UP, g) * (2.0 * r + ATRAS + FRENTE), p.y - j.land.height(em.x, em.z))
 		var g := 0.0; while not j.flora.ray(cano.call(g), p).is_empty() and g < 1.2: g += 0.002
+		g += 0.0005      # três milímetros de folga: o desvio do voo encostava a bala na planta uma vez em vinte
 		for mun: String in ["12_chumbao", "12_chumbo", "3006_sp"]:
 			var meio := [0, 0, 0]; var rente := [0, 0, 0]
 			for meu: bool in [false, true]: var v: Array = await gemeos(a, em, cano.call(0.0), p, mun, 5, meu); for i in 3: meio[i] += v[i]
@@ -156,6 +165,29 @@ func livres() -> void:
 		for mun: String in ["12_chumbao", "12_chumbo"]:
 			var t := [0, 0, 0]; for sem in 4: var v: Array = await gemeos(a, c, pulmao(a) + Vector3(d, 0, 0), pulmao(a), mun, sem + 1); for i in 3: t[i] += v[i]
 			print("campo aberto, %s a %d m: %d bagos feriram, o mesmo que sem conferir a mata" % [mun, d, t[0]]); ok(t[0] > 0 and t[0] == t[1] and t[2] == 0, "%s a %d m em campo aberto: %s" % [mun, d, t])
+	await conta(a); await de_longe(a, c)
+
+## O sinal da balística repetido à mão, sem sorteio: o que conta é o número do disparo, e não o quadro em que cada bago chega nem a ordem deles.
+func conta(a: RefCounted) -> void:
+	var p := pulmao(a); j.bal.disparar(p + Vector3(8, 0, 0), Vector3.LEFT, "22_cp", j.meu_id, true); await fisica(12); ok(sinal.get("mun") == "22_cp" and sinal.b == a, "o tiro de amostra acerta"); if sinal.get("mun") != "22_cp": return
+	for c: Array in [["o mesmo disparo em dois quadros", [[1], [1]], 1], ["dois disparos no mesmo quadro", [[1, 2]], 2], ["dois disparos misturados em dois quadros", [[1, 2], [1, 2]], 2], ["o segundo disparo chega antes do primeiro", [[2], [1], [2]], 2]]:
+		var c0 := certos(); var n: int = j.bal.tiros; j.bal.tiros += 2
+		for quadro: Array in c[1]:
+			for t: int in quadro: var q := sinal.duplicate(); q.tiro = n + t; j.bal.acertou.emit(q)
+			await fisica(1)
+		ok(certos() - c0 == c[2], "%s: somou %d, o certo é %d" % [c[0], certos() - c0, c[2]])
+
+## Voo de verdade. De 34 a 40 m cabe mais de um quadro de voo: em alguma dessas distâncias parte dos bagos chega em um quadro e parte no seguinte.
+func de_longe(a: RefCounted, c: Vector3) -> void:
+	var partidos := 0
+	for mun: String in ["12_chumbao", "12_chumbo"]:
+		var foram := 0; var antes := partidos; var errados := []
+		for i in 25:
+			var d := 34.0 + i * 0.25; a.clip = "idle"; poe(a, c); await fisica(1); var p := pulmao(a); var o := p + Vector3(d, 0, 0); var c0 := certos()
+			var n: int = j.bal.disparar(o, Vector3.LEFT, mun, j.meu_id, true, 0.0, i + 1); await fisica(15); j.bal.voos.clear()
+			var q: int = chegou.get(n, {}).size(); foram += int(q > 0); partidos += int(q > 1); if certos() - c0 != int(q > 0): errados.append("%.2f m: +%d" % [d, certos() - c0])
+		print("%s de 34 a 40 m: %d de 25 disparos acertaram, %d deles em mais de um quadro" % [mun, foram, partidos - antes]); ok(foram > 0 and errados.is_empty(), "%s de 34 a 40 m: %d de %d disparos não somaram um: %s" % [mun, errados.size(), foram, ", ".join(errados)])
+	ok(partidos > 0, "nenhum disparo chegou em mais de um quadro: a varredura não conferiu nada")
 
 func campo(p: Vector3) -> bool:
 	for x in range(0, 45, 4): if absf(j.land.height(p.x + x, p.z) - p.y) > 0.5 or j.land.depth(p.x + x, p.z) > -0.3 or not j.flora.trunks(p + Vector3(x, 0, 0), 5.0).is_empty(): return false

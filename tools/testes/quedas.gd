@@ -2,6 +2,7 @@ extends "base.gd"
 ## desmaiar, dormir, viajar, subir em torre e perder o veículo, uma coisa no meio da outra: ninguém pode ficar preso
 const ATAQUE := 4
 const SAINDO := 2
+const ESPREITA := 7
 var pf: Node
 var e: Node3D
 func espera(c: Callable, n: int) -> bool:
@@ -9,7 +10,7 @@ func espera(c: Callable, n: int) -> bool:
 	return c.call()
 func toca(a: String) -> void: Input.action_press(a); await quadros(2); Input.action_release(a); await quadros(2)
 ## Ninguém ataca por acaso no meio do teste; só a fera que ele mesmo põe.
-func calma() -> void: for a: RefCounted in j.fauna.todos: if a.est in [ATAQUE, 7]: a.est = SAINDO
+func calma() -> void: for a: RefCounted in j.fauna.todos: if a.est in [ATAQUE, ESPREITA]: a.est = SAINDO
 func cai() -> void: calma(); e.levar(500.0, e.global_position + Vector3(3, 0, 0), "teste")
 func perto_do_posto() -> float:
 	var m := INF; for s: Dictionary in j.lugares.sites: m = minf(m, e.global_position.distance_to(s.nasce.origin))
@@ -65,3 +66,28 @@ func roda() -> void:
 	var h: float = j.ceu.hora; var onde: Vector3 = f.pos; f.pos = e.global_position + Vector3(40, 0, 0); f.est = ATAQUE; ok(j.perigo(), "a fera está perto"); j.descansar(fposmod(h + 9.0, 24.0)); await quadros(2); ok(not j._viagem and absf(j.ceu.hora - h) < 0.2, "não dorme com uma fera atacando (%.1f h)" % j.ceu.hora)
 	f.pos = e.global_position + Vector3(40, 0, 0); f.est = ATAQUE; j.viajar(j.lugares.sites[1].nasce, "x"); await quadros(2); ok(not j._viagem, "não viaja com uma fera atacando"); f.pos = onde; f.est = SAINDO; await espera(func() -> bool: return j.livre, 300)
 	calma(); j.descansar(6.0); await espera(func() -> bool: return j.livre and absf(j.ceu.hora - 6.0) < 0.2, 400); ok(absf(j.ceu.hora - 6.0) < 0.2, "sem perigo, dorme (%.2f h)" % j.ceu.hora); await inteiro("dormir normal")
+	await com_amigo(casa)
+
+## Seco e dentro do mapa, a `d` metros dali.
+func em_volta(p: Vector3, d: float) -> Vector3:
+	for k in 16: var q: Vector3 = j.land.at(p + Vector3(sin(k * TAU / 16.0), 0, cos(k * TAU / 16.0)) * d); if j.land.inside(q.x, q.z, 60.0) and j.land.depth(q.x, q.z) < 0.0: return q
+	return Vector3.INF
+
+## O anfitrião desmaia com duas feras atrás dele, uma no ataque e outra à espreita: as duas largam sozinhas antes de ele acordar. Outras duas fazem o mesmo
+## com um amigo longe dali e nem percebem. O amigo é imitado: só a posição dele, como o anfitrião a recebe, sem rede.
+func com_amigo(casa: Transform3D) -> void:
+	e.colocar(casa); await fisica(5); calma(); var amigo: Vector3 = j.lugares.sites[1].nasce.origin; j.fauna.jogadores[2] = {"pos": amigo, "vis": 0.0, "som": 0.0, "cheiro": 0.0, "alto": 1.66, "vivo": true, "carro": false}
+	var l := []; for a: RefCounted in j.fauna.todos: if l.size() < 4 and int(a.e.peri) == 2 and a.f.sp != "jacare" and not a.morto() and not a.sumido and not l.any(func(b: RefCounted) -> bool: return b.bando == a.bando): l.append(a)
+	var papel := [[j.meu_id, ATAQUE, 40.0], [j.meu_id, ESPREITA, 60.0], [2, ATAQUE, 100.0], [2, ESPREITA, 60.0]]; ok(l.size() == 4 and amigo.distance_to(casa.origin) > 300.0, "quatro feras (%d) e o amigo longe (%.0f m)" % [l.size(), amigo.distance_to(casa.origin)]); if l.size() < 4: return
+	for i in 4: var a: RefCounted = l[i]; var q: Array = papel[i]; a.pos = em_volta(casa.origin if q[0] == j.meu_id else amigo, q[2]); a.presa = q[0]; a.golpes = 0; a.t_pensa = 0.0; j.fauna._est(a, q[1])
+	var firme := func(i: int) -> bool: return l[i].presa == papel[i][0] and (l[i].est == papel[i][1] or l[i].est == ATAQUE)
+	await fisica(30); for i in 4: ok(firme.call(i), "%s vai atrás do jogador %d (estado %d)" % [l[i].f.sp, papel[i][0], l[i].est])
+	e.levar(500.0, l[0].pos, "teste"); var n := 0; var ate := [0, 0, 0, 0]; var acordou := 0
+	while n < 900 and (acordou == 0 or n < acordou + 60):
+		await fisica(1); n += 1; if e.vivo and acordou == 0: acordou = n
+		for i in 4: if firme.call(i) and ate[i] == n - 1: ate[i] = n
+	print("o anfitrião acorda %.1f s depois; quem o atacava largou em %.2f s e quem o espreitava em %.2f; os do amigo seguem por %.1f e %.1f s, de %.1f" % [acordou / 60.0, ate[0] / 60.0, ate[1] / 60.0, ate[2] / 60.0, ate[3] / 60.0, n / 60.0])
+	ok(acordou > 0, "com um amigo na sala: o anfitrião acorda")
+	for i in 2: ok(ate[i] < acordou - 1, "%s: larga o anfitrião antes de ele acordar (%s, %.2f s de %.2f)" % [l[i].f.sp, "ataque" if papel[i][1] == ATAQUE else "espreita", ate[i] / 60.0, acordou / 60.0])
+	for i in [2, 3]: ok(ate[i] == n, "%s: continua atrás do amigo quando o anfitrião desmaia (%s, %.2f s de %.2f, estado %d)" % [l[i].f.sp, "ataque" if papel[i][1] == ATAQUE else "espreita", ate[i] / 60.0, n / 60.0, l[i].est])
+	j.fauna.jogadores.erase(2); calma()
