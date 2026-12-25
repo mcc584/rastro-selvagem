@@ -529,7 +529,7 @@ func _rede(dt: float) -> void:
 func entrou(id: int) -> void:
 	if bonecos.has(id) or id == meu_id: return
 	var b := Boneco.new(); b.name = "boneco%d" % id; add_child(b); b.setup(self, id); bonecos[id] = b; aviso("%s entrou na caçada" % Rede.nome(id), "", Color(0.7, 0.9, 1.0))
-	if chefe: Rede.mandar_mundo(id, self)
+	if chefe: fauna.jogadores[id] = b.retrato(); Rede.mandar_mundo(id, self)      # os animais já sabem dele: ele pode ferir um neste mesmo quadro, antes da próxima passada de _rede
 
 func saiu(id: int) -> void:
 	for k: int in veiculos.keys():      # antes do boneco: quem chegou por último recebe o veículo de quem já tinha ido, mas não o boneco

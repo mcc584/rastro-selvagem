@@ -67,7 +67,7 @@ func anfitriao(m: String) -> void:
 	var pid := OS.create_process(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"), "-s", ProjectSettings.globalize_path(get_script().resource_path), "--", "--janela", "--teste", "--perfil=ci_intruso_%s_amigo" % m, "--papel=amigo", "--mapa=" + m])
 	ok(await ate(func() -> bool: return j.bonecos.size() == 1 and FileAccess.file_exists(D + "pronto"), 40.0), "o amigo entrou"); if j.bonecos.is_empty(): OS.kill(pid); return
 	var am: int = j.bonecos.keys()[0]; sem_erro("entrada do amigo")
-	await estranho(am); await aceito(am); await jogo_direito(am)
+	await estranho(am); await recem(am); await aceito(am); await jogo_direito(am)
 	marca("acabou"); ok(await ate(func() -> bool: return FileAccess.file_exists(D + "amigo_fim"), 25.0), "o amigo terminou"); print("amigo: ", FileAccess.get_file_as_string(D + "amigo_fim")); ok(FileAccess.get_file_as_string(D + "amigo_fim").contains(" 0 errados"), "o amigo não teve erro"); await ate(func() -> bool: return not OS.is_process_running(pid), 6.0)
 	if OS.is_process_running(pid): OS.kill(pid)
 	sem_erro("fim"); R.sair()
@@ -93,6 +93,31 @@ func estranho(am: int) -> void:
 	await seg(1.0); ok(j.bonecos.size() == 1 and R.jogadores.size() == 2, "estranho, valores ruins: a sala mudou"); sem_erro("estranho, valores ruins")
 	if "_novos" in R: R._novos[i] = int(R._novos.get(i, 0)) - 60000      # não espera os 20 s de verdade
 	ok(await ate(func() -> bool: return not i in R.multiplayer.get_peers(), 3.0), "quem conecta e não se apresenta ocupa a vaga para sempre"); f.fecha(); await seg(0.3)
+
+## Quem acaba de entrar já pode ferir. Os animais só ficavam sabendo do amigo novo na passada seguinte de Jogo._rede, até 0,11 s depois: a ferida que chegava antes dava
+## erro no registro, o animal bravo não reagia a ela, e quem feriu era tratado como quem já foi embora.
+func recem(am: int) -> void:
+	var chegou := 0; var reagiu := 0; var feitos := []
+	for n in 10:
+		var l: Array = j.fauna.todos.filter(func(b: RefCounted) -> bool: return int(b.e.peri) == 1 + n % 2 and b.est == 0 and not b.sumido and not b.ferido()); if l.is_empty(): ok(false, "faltou animal calmo de peri %d" % (1 + n % 2)); break
+		var al: RefCounted = l[0]; var f := await conecta("recem", am); var i: int = f.m.get_unique_id(); fere_ao_chegar(f, al, 0.002)
+		if await ate(func() -> bool: return al.danos.has(i), 3.0): chegou += 1; reagiu += int(al.est in [3, 4, 7])      # foge, ataca ou espreita, já no quadro em que a ferida chegou
+		feitos.append("%s %d" % [al.f.sp, al.est]); f.fecha(); await ate(func() -> bool: return not R.jogadores.has(i), 5.0)
+	print("feriram no quadro em que entraram: %d de 10; o animal reagiu na hora em %d (%s)" % [chegou, reagiu, ", ".join(feitos)]); ok(chegou == 10, "só %d de 10 feridas chegaram" % chegou); ok(reagiu == 10, "o animal só reagiu na hora em %d de 10" % reagiu); sem_erro("feriram no quadro em que entraram")
+	# de cinco em cinco no mesmo animal, cada um com menos dano que o anterior: é sempre o recém-chegado que está na vez de perder o lugar em Fauna._abre_lugar
+	var alvo: RefCounted = j.fauna.todos.filter(func(b: RefCounted) -> bool: return int(b.e.peri) == 0 and b.est == 0 and not b.sumido and not b.ferido())[0]; var perdeu := 0; var tot := 0
+	for leva in 4:
+		var fs := []; for k in 5: fs.append(await conecta("leva%d" % k, am))
+		for f: Fio in fs: tot += 1; fere_ao_chegar(f, alvo, 0.0002 - tot * 0.000005)
+		await seg(0.4); perdeu += fs.filter(func(f: Fio) -> bool: return not alvo.danos.has(f.m.get_unique_id())).size()
+		for f: Fio in fs: f.fecha()
+		await ate(func() -> bool: return R.jogadores.size() == 2, 5.0)
+	print("de cinco em cinco: %d de %d que estavam na sala perderam o lugar na lista de quem feriu" % [perdeu, tot]); ok(perdeu == 0, "%d de %d perderam o lugar na lista de quem feriu, estando na sala" % [perdeu, tot]); ok(j.bonecos.size() == 1 and j.bonecos.has(am), "só o amigo continua"); sem_erro("de cinco em cinco")
+
+## Tudo o que alguém manda para entrar e, no mesmo quadro, a ferida.
+func fere_ao_chegar(f: Fio, al: RefCounted, hemo: float) -> void:
+	var p: Vector3 = al.pos + Vector3(20, 0, 0); var o := PackedByteArray(); o.resize(32); o.encode_float(0, p.x); o.encode_float(4, p.y); o.encode_float(8, p.z); o.encode_u8(22, 2)
+	f.manda("_oi", [1, {"nome": "Recém"}]); f.manda("_cheguei", []); f.manda("eu_estou", [o]); f.manda("feriu", [al.id, al.ger, {"orgaos": {}, "hemo": hemo, "morte": false}, "243_sp", 20.0, p])
 
 func lixo(f: Fio, q: Array, v: Variant, am: int) -> void:
 	if q[0] == "_oi": return      # é o único jeito certo de se apresentar; tem a parte dele
