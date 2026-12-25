@@ -1,5 +1,15 @@
 extends "base.gd"
-## perícia por tipo de arma, pontos por animal avistado, capim fora das construções, obras do jogador
+## perícia por tipo de arma, pontos por animal avistado, capim fora das construções, obras do jogador e dos amigos
+## Clique de quem joga: o ponteiro chega, o botão esquerdo aperta e solta.
+func clica(p: Vector2) -> void:
+	var a := InputEventMouseMotion.new(); a.position = p; root.push_input(a, true); await quadros(1)
+	for on: bool in [true, false]: var b := InputEventMouseButton.new(); b.button_index = MOUSE_BUTTON_LEFT; b.pressed = on; b.position = p; root.push_input(b, true); await quadros(1)
+func tela() -> Control: return j.telas.corpo.find_children("*", "TelaMapa", true, false)[0]
+## Clica em uma barraca ou torre pelo mapa e devolve o que a ficha diz: os textos e depois os botões.
+func ficha(q: Dictionary) -> Array:
+	j.telas.abrir("mapa"); await quadros(3); var m := tela(); var onde := Vector2(q.p.x, q.p.z); m.centro = onde; await quadros(3); await clica(m.get_global_transform_with_canvas() * m.tela_de(onde)); await quadros(2); var l := []
+	for n: Control in m._ficha.find_children("*", "Label", true, false) + m._ficha.find_children("*", "Button", true, false): l.append(n.text)
+	ok(m._ficha.visible and m.get_global_rect().encloses(m._ficha.get_global_rect()), "a ficha aparece inteira dentro do mapa: %s" % str(l)); return l
 func roda() -> void:
 	var pf: Node = root.get_node("Perfil"); pf.d = pf.novo(); ok(await abre(arg("mapa", "serra")), "carregar"); var e: CharacterBody3D = j.eu; var lista := []; pf.pontuou.connect(func(m: String, v: int, i: String) -> void: lista.append([m, v, i]))
 	ok(pf.pericia("fuzil") == 0 and is_equal_approx(e.rapidez(), 1.0), "começa sem perícia"); pf.ganhar_pericia("ferrolho", 399); ok(pf.pericia("fuzil") == 0, "399 pontos ainda é nível 0"); pf.ganhar_pericia("alavanca", 1); ok(pf.pericia("fuzil") == 1 and e.rapidez() < 0.98, "400 pontos: nível 1 e mão mais rápida"); pf.ganhar_pericia("ferrolho", 999999); ok(pf.pericia("fuzil") == 5, "teto no nível 5"); ok(pf.pericia("arco") == 0 and pf.pericia("espingarda") == 0, "cada tipo conta separado"); ok(lista.size() == 3 and lista[0][2] == "arma", "aviso de perícia no canto")
@@ -40,3 +50,14 @@ func roda() -> void:
 		ant = t
 	if visto: ok(vendo > 200 and remarcou == 0, "olhar 4 s seguidos toca a marca uma vez (vendo %d quadros, remarcou %d vezes)" % [vendo, remarcou])
 	av = lista.filter(func(q: Array) -> bool: return q[0] == "Animal avistado"); ok(av.size() <= 1, "o mesmo bicho não pontua de novo")
+	# no mapa, o que um amigo montou não passa por meu, e viajar até a barraca é igual. _monta é por onde entra a obra que vem da rede: é ele que põe a marca.
+	# O bicho sai antes: em dois mapas é uma fera, e com fera por perto o jogo não deixa viajar
+	j.fauna.colher(b.id); var l: Node3D = j.lugares; var minha: Dictionary = l.obra("torre", o + Vector3(0, 0, -60), 0.0, false)
+	for q: Array in [["barraca", 0], ["torre", -60]]: root.get_node("Rede")._monta(2, q[0], o + Vector3(-60, 0, q[1]), 0.6)
+	for q: Array in [[l.barracas[0], "Sua barraca"], [l.barracas[1], "Barraca de um amigo"]]:
+		var d: Array = await ficha(q[0]); ok(d == [q[1], "Viajar para cá"], "%s: no mapa a ficha diz %s" % [q[1], d])
+		for n: Button in tela()._ficha.find_children("*", "Button", true, false): await clica(n.get_global_rect().get_center())
+		for i in 300: if j._viagem: await process_frame
+		var fim: Vector3 = q[0].nasce.origin; ok(j.telas.aberta == "" and e.global_position.distance_to(fim) < 1.5, "%s: viajar pelo mapa leva até ela (parou a %.1f m)" % [q[1], e.global_position.distance_to(fim)])
+	for q: Array in [[l.torres[-1], "Torre de um amigo"], [l.torres[0], "Torre de caça", "Suba para anotar as zonas de caça ao redor."]]: var d: Array = await ficha(q[0]); ok(d == q.slice(1), "%s: no mapa a ficha diz %s" % [q[1], d])
+	var meu: Array = await ficha(minha); ok(meu.slice(0, 1) == ["Torre de caça"], "a torre que eu montei: no mapa a ficha diz %s" % str(meu))

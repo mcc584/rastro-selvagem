@@ -70,8 +70,11 @@ func _clica(p: Vector2) -> void:
 			var s: Dictionary = o.s; v.add_child(UiKit.rotulo(s.nome if o.sabe else "Posto desconhecido", 28, UiKit.PAPEL, UiKit.F_B)); v.add_child(UiKit.rotulo(Telas.km(Vector2(s.p.x, s.p.z).distance_to(eu)), 20, UiKit.FRACO))
 			if o.sabe: v.add_child(UiKit.botao("Viajar para cá", func() -> void: jogo.viajar(s.nasce, s.nome, s.n), true, "viagem"))
 			else: v.add_child(UiKit.texto("Chegue perto para descobrir. Depois dá para viajar até lá.", 17))
-		"barraca": v.add_child(UiKit.rotulo("Sua barraca", 28, UiKit.PAPEL, UiKit.F_B)); v.add_child(UiKit.botao("Viajar para cá", func() -> void: jogo.viajar(o.b.nasce, "Barraca"), true, "viagem"))
-		"torre": v.add_child(UiKit.rotulo("Torre de caça", 28, UiKit.PAPEL, UiKit.F_B)); v.add_child(UiKit.texto("Já mapeada." if o.sabe else "Suba para anotar as zonas de caça ao redor.", 17))
+		# a obra de um amigo tem `de`. O nome ali é o de quem avisou dela, que pode não ser quem montou: por isso a ficha não diz de qual amigo é
+		"barraca": v.add_child(UiKit.rotulo("Barraca de um amigo" if o.b.has("de") else "Sua barraca", 28, UiKit.PAPEL, UiKit.F_B)); v.add_child(UiKit.botao("Viajar para cá", func() -> void: jogo.viajar(o.b.nasce, "Barraca"), true, "viagem"))
+		"torre":
+			var dele: bool = o.t.has("de"); v.add_child(UiKit.rotulo("Torre de um amigo" if dele else "Torre de caça", 28, UiKit.PAPEL, UiKit.F_B))
+			if not dele: v.add_child(UiKit.texto("Já mapeada." if o.sabe else "Suba para anotar as zonas de caça ao redor.", 17))
 		"zona": v.add_child(UiKit.rotulo(Species.D[o.sp].nome, 28, UiKit.PAPEL, UiKit.F_B)); v.add_child(UiKit.rotulo({"come": "Zona de alimentação", "bebe": "Bebedouro", "descansa": "Zona de descanso"}[o.at], 21, UiKit.OURO)); v.add_child(UiKit.texto(Jogo.horario(o.sp, o.at), 18)); v.add_child(UiKit.rotulo(Telas.km((o.p as Vector2).distance_to(eu)), 20, UiKit.FRACO))
 		_: return
 	_ficha.add_child(v); _ficha.visible = true; _ficha.reset_size.call_deferred(); Som.tocar("botao", -10.0)
@@ -93,7 +96,7 @@ func _draw() -> void:
 			var c: Color = {"come": UiKit.MUSGO, "bebe": UiKit.AZUL, "descansa": UiKit.OURO}[at]; var agora := Species.atividade(sp, h) == at; draw_circle(q, maxf(46.0 * k, 10.0), Color(c, 0.26 if agora else 0.12)); draw_arc(q, maxf(46.0 * k, 10.0), 0, TAU, 40, Color(c, 0.95 if agora else 0.40), 2.0 if agora else 1.2, true); _ico({"come": "come", "bebe": "agua", "descansa": "cama"}[at], q, 17.0 if agora else 14.0, c if agora else Color(c, 0.7)); _pontos.append([q, 16.0, {"tipo": "zona", "sp": sp, "at": at, "p": p}])
 			if zoom > 2.2 or filtro != "": _nome(q + Vector2(0, 28), Species.D[sp].nome, 16, Color(UiKit.PAPEL, 0.95 if agora else 0.7))
 	for q: Dictionary in jogo.lugares.torres:
-		var p := tela_de(Vector2(q.p.x, q.p.z)); var sabe: bool = q.obra or m.torres.any(func(x: Variant) -> bool: return int(x) == int(q.i)); _ico("torre", p, 18, UiKit.PAPEL if sabe else Color(UiKit.PAPEL, 0.45)); _pontos.append([p, 15.0, {"tipo": "torre", "sabe": sabe}])
+		var p := tela_de(Vector2(q.p.x, q.p.z)); var sabe: bool = q.obra or m.torres.any(func(x: Variant) -> bool: return int(x) == int(q.i)); _ico("torre", p, 18, UiKit.PAPEL if sabe else Color(UiKit.PAPEL, 0.45)); _pontos.append([p, 15.0, {"tipo": "torre", "t": q, "sabe": sabe}])
 	for b: Dictionary in jogo.lugares.barracas: var p := tela_de(Vector2(b.p.x, b.p.z)); _ico("tenda", p, 20, UiKit.OURO); _pontos.append([p, 17.0, {"tipo": "barraca", "b": b}])
 	for s: Dictionary in jogo.lugares.sites:
 		var p := tela_de(Vector2(s.p.x, s.p.z)); var sabe: bool = s.n in m.postos; _ico("casa", p, 24, UiKit.LARANJA if sabe else Color(UiKit.PAPEL, 0.6)); _nome(p + Vector2(0, 36), s.nome if sabe else "?", 20, UiKit.PAPEL if sabe else Color(UiKit.PAPEL, 0.7)); _pontos.append([p, 20.0, {"tipo": "posto", "s": s, "sabe": sabe}])
