@@ -501,16 +501,25 @@ func _recuar(a: Bicho) -> void:
 	if a.vel < 0.3: a.vies = a.quer_vies
 
 # ------------------------------------------------------------------ tiro e morte
-## Primeiro animal no caminho do projétil neste passo.
-func raio(a: Vector3, b: Vector3) -> Dictionary:
+## Primeiro animal no caminho do projétil neste passo: entre todos os desenhados, ou só entre os de `l`, que quem chama já separou com na_caixa().
+func raio(a: Vector3, b: Vector3, l: Array[Bicho] = _na_tela) -> Dictionary:
 	var m := {}; var dir := b - a; var L := dir.length(); var u := dir / maxf(L, 0.0001)
-	for q in _na_tela:
+	for q in l:
 		if not q.no: continue
-		var c := q.centro() - a; var t := clampf(c.dot(u), 0.0, L); var rr := 2.3 * q.alt if q.f.sp != "jacare" else 6.0 * q.alt
-		if (a + u * t).distance_to(q.centro()) > rr: continue
+		var ce := q.centro(); var t := clampf((ce - a).dot(u), 0.0, L)
+		if (a + u * t).distance_to(ce) > _alcance(q): continue
 		var h := q.raio(a, b)
 		if not h.is_empty() and (m.is_empty() or h.t < m.t): h.b = q; m = h
 	return m
+
+## Até onde o corpo vai, contado de centro(), em qualquer pose.
+static func _alcance(q: Bicho) -> float: return 2.3 * q.alt if q.f.sp != "jacare" else 6.0 * q.alt
+
+## Os desenhados que uma reta dentro desta caixa pode tocar, na ordem em que raio() os confere.
+func na_caixa(c: AABB) -> Array[Bicho]:
+	var l: Array[Bicho] = []
+	for q in _na_tela: if q.no and c.grow(_alcance(q)).has_point(q.centro()): l.append(q)
+	return l
 
 ## Calcula o ferimento. Devolve {prof, orgaos, hemo, morte, forca}. Só contas, sem mudar o animal.
 static func ferimento(a: Bicho, h: Dictionary, mun: String, v: float) -> Dictionary:

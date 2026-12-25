@@ -6,6 +6,7 @@ signal acertou(q: Dictionary)          # {b, r, mun, dist, p, dir, quem, tiro}: 
 signal impacto(tipo: String, p: Vector3)
 const PASSO := 1.0 / 240.0
 const DESVIO := 0.03                   # rad: até quanto o projétil muda de rumo ao atravessar um animal
+const FOLGA := 0.5                     # metros em volta dos bagos de um disparo. Arrasto, vento e gravidade os tiram da reta em menos de 2 cm por quadro, no temporal
 var land: Land
 var flora: Flora
 var ceu: Ceu
@@ -16,6 +17,7 @@ var flechas: Array = []                # flechas fincadas que dá para pegar de 
 var tiros := 0                         # disparos desta caçada, os meus e os dos amigos: cada um tem o seu número
 var _lascas := 0                       # impactos em tronco e em pedra neste quadro: Efeitos tem três emissores de cada, e o quarto só apagaria um dos primeiros
 var _pos := 0
+var _perto := {}                       # só durante o quadro: disparo de chumbo -> os animais que os bagos dele alcançam
 static var _anda := {}                 # munição -> metros já andados em cada PASSO dos primeiros 3 s de voo
 
 class Voo extends RefCounted:
@@ -57,11 +59,20 @@ func _alinhar(w: Voo) -> void:
 	var d := w.v.normalized(); w.no.global_transform = Transform3D(Basis.looking_at(d, Vector3.UP if absf(d.y) < 0.98 else Vector3.RIGHT), w.p)
 
 func _physics_process(dt: float) -> void:
-	_lascas = 0; _pos = 0
+	_lascas = 0; _pos = 0; _separar(dt)
 	for i in range(voos.size() - 1, -1, -1):
 		var w: Voo = voos[i]
 		if _voar(w, dt):
 			voos.remove_at(i)
+	_perto.clear()
+
+## Cada bago confere só os animais que o disparo dele alcança neste quadro, e não todos os desenhados. A lista é refeita a cada quadro, de onde os bagos e os
+## animais estão agora: enquanto o chumbo voa eles andam e viram, e o bago que atravessa um deles fica para trás e muda de rumo.
+func _separar(dt: float) -> void:
+	if fauna._na_tela.is_empty(): return
+	var cx := {}
+	for w: Voo in voos: if w.mata: cx[w.tiro] = (cx.get(w.tiro, AABB(w.p, Vector3.ZERO)) as AABB).expand(w.p).expand(w.p + w.v * (dt + PASSO))
+	for n: int in cx: _perto[n] = fauna.na_caixa((cx[n] as AABB).grow(FOLGA))
 
 func _voar(w: Voo, dt: float) -> bool:
 	var a := w.p; var vw := ceu.vento(); var ven := Vector3(vw.x, 0, vw.y) * 9.0; w.resto += dt; var v0 := w.v
@@ -86,7 +97,7 @@ func _voar(w: Voo, dt: float) -> bool:
 	if e:
 		var pr := PhysicsRayQueryParameters3D.create(a, b, 4 | 8); var h := e.intersect_ray(pr)
 		if not h.is_empty(): var th := a.distance_to(h.position) / L; if th < t: t = th; que = "madeira" if (h.collider as CollisionObject3D).collision_layer & 4 else "metal"
-	var hb := fauna.raio(a, a.lerp(b, minf(t, 1.0)))
+	var hb := fauna.raio(a, a.lerp(b, minf(t, 1.0)), _perto.get(w.tiro, fauna._na_tela))
 	if not hb.is_empty() and not w.furou.has(hb.b.id):
 		var bi: Bicho = hb.b; var p: Vector3 = hb.p; var dist := w.o.distance_to(p); var vel := w.v.length(); var dir := seg / L; w.furou[bi.id] = true
 		if fx: fx.sangue(p, -dir * 0.6 + Vector3(0, 0.5, 0), 0.8 if w.bago else 1.2)
