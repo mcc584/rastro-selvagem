@@ -41,7 +41,7 @@ Jogo de caça em primeira pessoa para Windows, feito em Godot 4.6.3 (Forward+, J
 
 ## Onde está cada coisa
 - `scenes/main.tscn` e `scripts/main.gd`: abertura, carregamento e fechamento.
-- `scripts/jogo.gd`: a caçada. `cacador.gd` jogador, `fauna.gd` e `bicho.gd` animais, `species.gd` dados das espécies, `balistica.gd` tiro, `rastro.gd` pegadas e sangue, `veiculo.gd` carros, `lugares.gd` casas e torres, `ceu.gd` hora e clima, `land.gd` relevo, `flora.gd` e `relva.gd` vegetação, `rede.gd` amigos (`compasso.gd` alisa o movimento deles na internet), `perfil.gd` progresso, `contratos.gd` missões, `armas.gd` preços e dados da loja, `cfg.gd` opções e qualidades gráficas, `hud.gd` painel, `telas.gd` e `tela_*.gd` menus.
+- `scripts/jogo.gd`: a caçada. `cacador.gd` jogador, `fauna.gd` e `bicho.gd` animais, `species.gd` dados das espécies, `balistica.gd` tiro, `rastro.gd` pegadas e sangue, `veiculo.gd` carros, `lugares.gd` casas e torres, `ceu.gd` hora e clima, `land.gd` relevo, `flora.gd` e `relva.gd` vegetação, `rede.gd` amigos (`compasso.gd` alisa o movimento deles na internet, `porta.gd` é a conexão do anfitrião), `perfil.gd` progresso, `contratos.gd` missões, `armas.gd` preços e dados da loja, `cfg.gd` opções e qualidades gráficas, `hud.gd` painel, `telas.gd` e `tela_*.gd` menus.
 - `shaders/`, `assets/` prontos, `tools/` geradores em Python que criam modelos, texturas, mapas e sons.
 
 ## Armadilhas já conhecidas

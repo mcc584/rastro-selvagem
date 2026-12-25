@@ -10,11 +10,13 @@ T={f:open(f).read() for f in fs}; tudo='\n'.join(T.values())+open(RAIZ+'/scenes/
 sem=re.sub(r'(?m)#.*$','',tudo); onde=collections.defaultdict(list)      # onde cada palavra aparece, em uma leitura só
 for m in re.finditer(r'\w+',sem): onde[m.group()].append(m)
 motor={'_ready','_process','_physics_process','_input','_unhandled_input','_notification','_draw','_integrate_forces','_enter_tree','_exit_tree','_gui_input','_init','_unhandled_key_input','_shortcut_input','_static_init'}
+# quem chama é o motor, e só em quem estende MultiplayerPeerExtension
+conexao={'_poll','_close','_disconnect_peer','_is_server','_is_server_relay_supported','_get_unique_id','_get_connection_status','_get_packet_script','_put_packet_script','_get_available_packet_count','_get_max_packet_size','_get_packet_peer','_get_packet_channel','_get_packet_mode','_set_target_peer','_set_transfer_mode','_get_transfer_mode','_set_transfer_channel','_get_transfer_channel'}
 print('== funções que ninguém chama')
 for f in fs:
     for m in re.finditer(r'(?m)^(?:static )?func (\w+)\(',T[f]):
         n=m.group(1)
-        if n in motor: continue
+        if n in motor or n in conexao and 'extends MultiplayerPeerExtension' in T[f]: continue
         k=len(onde[n])
         if k<=1: diz(f.split('/')[-1],n)
 print('== variáveis de classe citadas uma vez só')

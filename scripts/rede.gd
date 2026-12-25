@@ -34,7 +34,7 @@ var _fios := {}                        # procuras do roteador em andamento: núm
 var _vez := 0
 var _upnp: UPNP
 var _entrando := false
-var _adeus: ENetMultiplayerPeer        # conexão que já acabou, esperando os outros confirmarem a despedida
+var _adeus: MultiplayerPeer        # conexão que já acabou, esperando os outros confirmarem a despedida
 var _adeus_ate := 0                    # hora de desistir, em ms: a rede anda no tempo do relógio, não no do jogo
 # porteiro: o que ele sabe de cada remetente
 var recusadas := {}                    # id -> mensagens ignoradas; quem joga direito fica em zero
@@ -81,7 +81,7 @@ static func _linha(v: Variant, n: int) -> String: return (v as String).left(n).r
 # ------------------------------------------------------------------ sala
 func hospedar(bioma: String, semente: int) -> String:
 	sair(); if _adeus and _adeus.get_unique_id() == 1: _adeus.close()      # a sala anterior ainda segura a porta
-	var p := ENetMultiplayerPeer.new()
+	var p := PortaSala.new()
 	if p.create_server(PORTA, MAX - 1 + NA_PORTA) != OK: return "Não consegui abrir a porta %d (UDP). Já existe uma sala aberta neste computador?" % PORTA
 	multiplayer.multiplayer_peer = p; online = true; jogadores = {1: _eu()}; sala = {"bioma": bioma, "semente": semente}; _farol = PacketPeerUDP.new(); _farol.set_broadcast_enabled(true); _farol.set_dest_address("255.255.255.255", PORTA_LAN); upnp = "abrindo"; _vez += 1; _fios[_vez] = Thread.new(); _fios[_vez].start(_abrir_porta.bind(_vez)); if jogo and is_instance_valid(jogo) and jogo.pronto: _chegaram[1] = true
 	mudou.emit(); return ""
@@ -105,13 +105,13 @@ func sair() -> void:
 	_farol = null; _fechar_porta(); upnp = ""; ip_fora = ""; mudou.emit()
 
 ## close() avisa a saída uma vez só: se o pacote se perde, os outros veem a pessoa parada por até 30 s. Aqui o aviso se repete até confirmarem.
-## Quem bate enquanto a sala fecha é desligado no close(). Não use refuse_new_connections aqui.
+## Quem bate enquanto a sala fecha é desligado e lê que a caçada acabou.
 func _despedir() -> void:
-	var p := multiplayer.multiplayer_peer as ENetMultiplayerPeer
-	if p == null: return
+	var p := multiplayer.multiplayer_peer
+	if p == null or p is OfflineMultiplayerPeer: return
 	if p.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED: p.close(); return
 	if _adeus: _adeus.close()
-	_adeus = p; _adeus_ate = Time.get_ticks_msec() + 4000
+	_adeus = p; _adeus_ate = Time.get_ticks_msec() + 4000; if p is PortaSala: p.fechando = true
 	for i: int in multiplayer.get_peers(): if i == 1 or p.get_unique_id() == 1: p.disconnect_peer(i)
 
 func _notification(q: int) -> void:
@@ -279,8 +279,8 @@ func _bateu(i: int) -> void:
 ## A pessoa lê que a sala está cheia e volta ao menu. O desligamento só segue depois que ela confirma o recado: indo junto, um terço das pessoas não leria nada.
 ## Para quem está na sala ela some neste instante: ninguém lê aviso nem manda nada para ela.
 func _barra(i: int) -> void:
-	var p := multiplayer.multiplayer_peer as ENetMultiplayerPeer; var q := p.get_peer(i)
-	_recusa.rpc_id(i, CHEIA); q.peer_disconnect_later(); _barrados[q] = Time.get_ticks_msec(); p.peer_disconnected.emit(i)
+	var p := multiplayer.multiplayer_peer as PortaSala; var q := p.get_peer(i)
+	_recusa.rpc_id(i, CHEIA); q.peer_disconnect_later(); _barrados[q] = Time.get_ticks_msec(); p.larga(i)
 
 ## A cada quadro, no anfitrião: quem conecta e não se apresenta, ou é barrado e não vai embora, não pode tomar a vez de um amigo.
 func _porta() -> void:
@@ -290,14 +290,11 @@ func _porta() -> void:
 		elif t - int(_novos[i]) > prazo: _desliga(i)
 	for q: ENetPacketPeer in _barrados.keys():
 		if not q.is_active(): _barrados.erase(q)
-		elif t - int(_barrados[q]) > LEITURA: _solta(q)
-
-## Desliga e devolve a vaga em um instante. Não troque por peer_disconnect_now().
-static func _solta(q: ENetPacketPeer) -> void: q.set_timeout(1, 1, 1); q.peer_disconnect()
+		elif t - int(_barrados[q]) > LEITURA: PortaSala.solta(q)
 
 func _desliga(i: int) -> void:
 	_saiu(i)
-	if i in multiplayer.get_peers(): _solta((multiplayer.multiplayer_peer as ENetMultiplayerPeer).get_peer(i)); (multiplayer as SceneMultiplayer).disconnect_peer(i)      # sai da lista na hora
+	if i in multiplayer.get_peers(): PortaSala.solta((multiplayer.multiplayer_peer as PortaSala).get_peer(i)); (multiplayer as SceneMultiplayer).disconnect_peer(i)      # sai da lista na hora
 
 ## O ponto fica perto de onde o jogador está? O anfitrião pode agir em qualquer lugar; quem ainda não disse onde está só passa fora do anfitrião.
 func _perto(i: int, p: Vector3, d: float) -> bool: return i == 1 or (p.distance_to(_onde[i]) < d if _onde.has(i) else not multiplayer.is_server())

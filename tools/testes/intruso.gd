@@ -63,7 +63,7 @@ func roda() -> void:
 # ------------------------------------------------------------------ o anfitrião de verdade, atacado
 func anfitriao(m: String) -> void:
 	if not await abre(m, 9.0): ok(false, "mapa não abriu"); return
-	var p := ENetMultiplayerPeer.new(); ok(p.create_server(porta, 7) == OK, "abrir a sala na porta %d" % porta); root.multiplayer.multiplayer_peer = p; R.online = true; R.jogadores = {1: R._eu()}; R.sala = {"bioma": m, "semente": j.semente}; R._chegaram[1] = true
+	var p := PortaSala.new(); ok(p.create_server(porta, 7) == OK, "abrir a sala na porta %d" % porta); root.multiplayer.multiplayer_peer = p; R.online = true; R.jogadores = {1: R._eu()}; R.sala = {"bioma": m, "semente": j.semente}; R._chegaram[1] = true
 	var pid := OS.create_process(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"), "-s", ProjectSettings.globalize_path(get_script().resource_path), "--", "--janela", "--teste", "--perfil=ci_intruso_%s_amigo" % m, "--papel=amigo", "--mapa=" + m])
 	ok(await ate(func() -> bool: return j.bonecos.size() == 1 and FileAccess.file_exists(D + "pronto"), 40.0), "o amigo entrou"); if j.bonecos.is_empty(): OS.kill(pid); return
 	var am: int = j.bonecos.keys()[0]; sem_erro("entrada do amigo")

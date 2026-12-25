@@ -50,7 +50,7 @@ func dispara(o: Vector3, d: Vector3, mun: String, semente: int, ms: int) -> void
 # ------------------------------------------------------------------ anfitrião
 func anfitriao(m: String) -> void:
 	if not await abre(m, 9.0): ok(false, "mapa não abriu"); return
-	var p := ENetMultiplayerPeer.new(); ok(p.create_server(porta, 7) == OK, "abrir a sala na porta %d" % porta); root.multiplayer.multiplayer_peer = p; R.online = true; R.jogadores = {1: R._eu()}; R.sala = {"bioma": m, "semente": j.semente}; R._chegaram[1] = true; so_caca()
+	var p := PortaSala.new(); ok(p.create_server(porta, 7) == OK, "abrir a sala na porta %d" % porta); root.multiplayer.multiplayer_peer = p; R.online = true; R.jogadores = {1: R._eu()}; R.sala = {"bioma": m, "semente": j.semente}; R._chegaram[1] = true; so_caca()
 	var pasta := arg("outro", ProjectSettings.globalize_path("res://")); var pid := OS.create_process(OS.get_executable_path(), ["--headless", "--path", pasta, "-s", pasta.path_join("tools/testes/chumbo.gd"), "--", "--janela", "--teste", "--perfil=ci_chumbo_%s_amigo" % m, "--papel=amigo", "--mapa=" + m, "--via=" + arg("via", str(porta))])
 	if await ate(func() -> bool: return j.bonecos.size() == 1 and FileAccess.file_exists(D + "pronto"), 40.0): await medir(p); await colheitas(); await salvas()
 	else: ok(false, "o amigo não entrou")
@@ -58,7 +58,7 @@ func anfitriao(m: String) -> void:
 	if OS.is_process_running(pid): OS.kill(pid)
 	R._saiu(am); var l: Variant = j.fauna.get("disparos"); ok(l == null or l.is_empty(), "o amigo saiu e os tiros dele ficaram guardados: %s" % str(l)); sem_erro("anfitrião"); R.sair()
 
-func medir(p: ENetMultiplayerPeer) -> void:
+func medir(p: PortaSala) -> void:
 	am = j.bonecos.keys()[0]
 	var alvos: Array = j.fauna.todos.filter(func(b: RefCounted) -> bool: return j.land.depth(b.pos.x, b.pos.z) < 0.05 and j.land.slope(b.pos.x, b.pos.z) < 0.25); alvos.sort_custom(func(a: RefCounted, b: RefCounted) -> bool: return a.id < b.id if a.e.cl == b.e.cl else int(a.e.cl) > int(b.e.cl))      # na savana, búfalos
 	var onde: Vector3 = alvos[0].pos; for b: RefCounted in j.fauna.bandos[alvos[0].bando].m: b.pos += Vector3(0, 0, 250)
