@@ -2,9 +2,11 @@
 
 Gerada por `node tools/equipe/fila.mjs`; não edite aqui. Cada tarefa inteira está em `equipe/tarefas/`. O passo a passo da rodada está em `.claude/skills/rodada/SKILL.md`.
 
-## PENDENTE
+## EM EXECUÇÃO
 - **T-0013** Sala cheia: o nono amigo lê que ninguém respondeu (média, `rede`)
 - **T-0015** Cada bago de chumbo conta como um tiro na colheita (média, `programador`, depois de T-0010)
+
+## PENDENTE
 - **T-0012** Pacote que nem o Godot entende enche o registro do anfitrião (baixa, `seguranca`)
 - **T-0014** Barraca e torre que o amigo já tinha guardadas não aparecem para os outros (baixa, `rede`)
 - **T-0016** Quem acaba de entrar e fere um bicho bravo causa erro no registro do anfitrião (baixa, `animais`)
@@ -15,6 +17,7 @@ Gerada por `node tools/equipe/fila.mjs`; não edite aqui. Cada tarefa inteira es
 - **T-0021** Bandos que param no mesmo lugar ficam um dentro do outro por alguns segundos (baixa, `animais`)
 - **T-0022** O teste chumbo falha por pressa quando a máquina está ocupada (baixa, `rede`)
 - **T-0023** Quem larga o ataque porque o caçador entrou no carro anda para a frente, por cima dele (baixa, `animais`)
+- **T-0026** O gancho diz "Teste registrado" a quem só leu o arquivo da bateria (baixa, `codigo`)
 
 ## CONCLUÍDA (13)
 - **T-0024** O jogo reserva espaço para 64 reflexos na placa de vídeo e usa 7 (alta, `otimizacao`): A reserva de reflexos na placa de vídeo caiu de 64 para 8 lugares; cada mapa usa 7. Só isso tirou 420 MB (Médio, serra, 3D ligado, 640x360: de 1716 para 1296 MB). Por dentro da sede, do salão e de um posto a imagem é a m

@@ -6,14 +6,16 @@
 	"agente": "rede",
 	"depende": [],
 	"reserva": [
-		"scripts/rede.gd"
+		"scripts/rede.gd",
+		"tools/testes/cheia.gd",
+		"tools/testes/lotada.gd"
 	],
 	"origem": "teste",
 	"chave": "sala-cheia:-o-nono-amigo-le-que-ninguem-respondeu",
 	"criada": "2026-12-24T07:43:25Z",
-	"atualizada": "2026-12-24T07:43:25Z",
-	"status": "PENDENTE",
-	"pulso": null,
+	"atualizada": "2026-12-25T01:47:55Z",
+	"status": "EM EXECUÇÃO",
+	"pulso": "2026-12-25T01:47:55Z",
 	"agente_id": null,
 	"arquivos": [],
 	"resultado": "",
@@ -25,6 +27,26 @@
 			"quando": "2026-12-24T07:43:25Z",
 			"por": "teste",
 			"oque": "criada"
+		},
+		{
+			"quando": "2026-12-25T01:44:47Z",
+			"por": "gerente",
+			"oque": "Aceitar se: 1) com oito na sala, quem tenta entrar lê em até 2 s (hoje 9 s) um recado com a palavra \"cheia\", de até 200 letras, e volta ao menu sem abrir o mapa: 10 de 10 tentativas; por atraso.py com 140 ms e 2% de perda, 10 de 10 em até 4 s (o recado não pode se perder porque o anfitrião desligou cedo demais); 2) nunca mais de 8 em Rede.jogadores: com sete na sala e dois batendo juntos, um entra e o outro lê \"cheia\"; quando alguém sai, o próximo entra; 3) duas conexões caladas nas vagas a mais, ou recusadas que não desligam, caem em até 21 s, e o próximo volta a ler \"cheia\"; 4) quem está na sala não lê aviso de chegada nem de saída do recusado, e o registro do anfitrião fica sem erro."
+		},
+		{
+			"quando": "2026-12-25T01:44:47Z",
+			"por": "gerente",
+			"oque": "Compatibilidade: VERSAO continua 1 e nenhuma função @rpc é criada, tirada, renomeada ou muda de valores. Quem tem a 1.1.1 ou a 1.1.2 e bate em anfitrião novo lê o recado novo: rodar uma das duas de verdade basta, o trecho da recusa é igual nas duas. Amigo 1.1.2 dentro da sala cheia continua vendo os sete amigos quando o nono bate. Jogo novo batendo em anfitrião antigo continua esperando 9 s, mas o recado passa a dizer que a sala também pode estar cheia. Arquivos: scripts/rede.gd, tools/testes/cheia.gd e tools/testes/lotada.gd (novo: passa por Rede.hospedar e usa a conexão crua de intruso.gd sem mudar esse arquivo, porque chumbo.gd depende dele). Testes: lotada, intruso e saida; redes e cheia.sh (11 GB) uma vez só, no fim, com a T-0015 já entregue, porque usam a porta 24690 e a máquina livre."
+		},
+		{
+			"quando": "2026-12-25T01:47:29Z",
+			"por": "gerente",
+			"oque": "lotada.gd: a porta de Rede.hospedar é fixa e a bateria roda três testes juntos. Espere a porta como abre_sala() faz em tools/testes/saida.gd, senão um teste derruba o outro."
+		},
+		{
+			"quando": "2026-12-25T01:47:55Z",
+			"por": "rede",
+			"oque": "PENDENTE → EM EXECUÇÃO"
 		}
 	]
 }

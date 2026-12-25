@@ -9,7 +9,7 @@
 	"origem": "rede",
 	"chave": "no-mapa-a-barraca-de-um-amigo-aparece-como-sua-barraca",
 	"criada": "2026-12-24T14:47:25Z",
-	"atualizada": "2026-12-24T14:47:25Z",
+	"atualizada": "2026-12-25T01:44:47Z",
 	"status": "PENDENTE",
 	"pulso": null,
 	"agente_id": null,
@@ -23,6 +23,11 @@
 			"quando": "2026-12-24T14:47:25Z",
 			"por": "rede",
 			"oque": "criada"
+		},
+		{
+			"quando": "2026-12-25T01:44:47Z",
+			"por": "gerente",
+			"oque": "Aceitar se: 1) no mapa, barraca com a chave `de` mostra \"Barraca de um amigo\", sem nome (para quem chegou depois, `de` é o nome do anfitrião), e a própria continua \"Sua barraca\"; 2) \"Viajar para cá\" funciona igual nas duas; 3) a conferência entra em tools/testes/t8.gd, que já arma uma barraca: clica nas duas pelo mapa e lê o título; falha no código de hoje e passa no novo, nos três mapas. Compatibilidade: não mexe na rede; quem põe a marca é este jogo ao receber a obra, venha de que versão vier. Arquivos: scripts/tela_mapa.gd e tools/testes/t8.gd. Testes: t8 e t5."
 		}
 	]
 }

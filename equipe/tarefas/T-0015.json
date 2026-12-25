@@ -7,13 +7,19 @@
 	"depende": [
 		"T-0010"
 	],
-	"reserva": [],
+	"reserva": [
+		"scripts/jogo.gd",
+		"scripts/fauna.gd",
+		"scripts/balistica.gd",
+		"tools/testes/chumbo.gd",
+		"tools/testes/bagos.gd"
+	],
 	"origem": "gerente",
 	"chave": "cada-bago-de-chumbo-conta-como-um-tiro-na-colheita",
 	"criada": "2026-12-24T07:48:09Z",
-	"atualizada": "2026-12-24T07:48:22Z",
-	"status": "PENDENTE",
-	"pulso": null,
+	"atualizada": "2026-12-25T01:47:55Z",
+	"status": "EM EXECUÇÃO",
+	"pulso": "2026-12-25T01:47:55Z",
 	"agente_id": null,
 	"arquivos": [],
 	"resultado": "",
@@ -30,6 +36,21 @@
 			"quando": "2026-12-24T07:48:22Z",
 			"por": "equipe",
 			"oque": "Aberta como T-0013 por engano de numeração: outra sessão usou o mesmo número ao mesmo tempo."
+		},
+		{
+			"quando": "2026-12-25T01:44:47Z",
+			"por": "gerente",
+			"oque": "Aceitar se: 1) um disparo de 12_chumbo ou 12_chumbao que acerta 6 bagos ou mais e mata dá tiros = 1 na conta, a linha \"Um só tiro\", +1 em stats.limpos e cumpre contrato de um só tiro; 2) dois disparos dão 2 e três dão 3, nunca o número de bagos; um disparo de cada caçador dá 2; bala comum paga o mesmo de hoje com 1, 2 e 6 feridas; 3) vale sozinho, com o anfitrião atirando e com o amigo atirando; 4) o teste novo falha no código de hoje e passa no novo; chumbo mantém os limites da T-0010 e só muda o número de tiros esperado; fauna e t4 passam; 5) preço e porcentagem não mudam."
+		},
+		{
+			"quando": "2026-12-25T01:44:47Z",
+			"por": "gerente",
+			"oque": "Compatibilidade: VERSAO continua 1, nenhuma mensagem nova nem valor a mais. Amigo 1.1.2 em sala de anfitrião novo recebe pela conta certa (partida misturada com chumbo.gd --outro=pasta; na 1.1.1 as mensagens e a conta são as mesmas). Amigo novo em sala de anfitrião 1.1.1 ou 1.1.2 joga sem erro e fica com a conta antiga, porque a lista de feridas vem do anfitrião: dizer isso na entrega. Arquivos: scripts/jogo.gd, scripts/fauna.gd, tools/testes/chumbo.gd e tools/testes/bagos.gd (novo, caçador sozinho); scripts/balistica.gd só se precisar. Não tocar em scripts/rede.gd, que está com a T-0013. Pista, por leitura, sem rodar: o anfitrião recebe `tiro` antes de cada `feriu`, os dois confiáveis e no mesmo canal, também nas versões antigas; juntar em Fauna.ferir os bagos do mesmo disparo em uma ferida só atende os três casos sem mudar perfil.gd nem contratos.gd."
+		},
+		{
+			"quando": "2026-12-25T01:47:55Z",
+			"por": "programador",
+			"oque": "PENDENTE → EM EXECUÇÃO"
 		}
 	]
 }
