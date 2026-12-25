@@ -1,5 +1,6 @@
 extends "mp.gd"
-## Sala cheia (cheia.sh): anfitrião e sete amigos, jogos de verdade, todos andando e atirando ao mesmo tempo, e um nono que bate na porta.
+## Sala cheia (cheia.sh): anfitrião e sete amigos, jogos de verdade, todos andando e atirando ao mesmo tempo, e um nono que bate na porta dez vezes no meio disso.
+## A porta em si, com estranhos, internet ruim e vaga que abre, é com lotada.gd, que é leve.
 func roda() -> void:
 	papel = arg("papel", "host"); D = arg("pasta", D); pf = root.get_node("Perfil"); R = root.get_node("Rede"); root.get_node("Cfg").nome = papel; R.falou.connect(func(n: String, m: String) -> void: falas.append(n + "|" + m))
 	pf.d = pf.novo(); pf.d.armas = ["serrana"]; pf.d.equip[0] = "serrana"; pf.d.mun["3006_sp"] = 60; pf.d.usa_mun["serrana"] = "3006_sp"; pf.d.carreg["serrana"] = 5
@@ -31,11 +32,13 @@ func joga() -> void:
 	# todos param: cada um tem de estar, na tela dos outros, onde diz que está
 	await seg(2.5); marca("pos_" + papel, tx(e.global_position))
 	for id: int in j.bonecos: var n: String = R.nome(id); var d: float = j.bonecos[id].global_position.distance_to(v3(await aguarda("pos_" + n, 20.0))); ok(d < 0.6, "%s fora do lugar: %.2f m" % [n, d])
-	var oi := falas.filter(func(s: String) -> bool: return "oi de" in s).size(); ok(oi >= 7, "ouvi %d amigos na conversa" % oi); marca("ok_" + papel)
+	var oi := falas.filter(func(s: String) -> bool: return "oi de" in s).size(); ok(oi >= 7, "ouvi %d amigos na conversa" % oi); ok(not falas.any(func(s: String) -> bool: return "nono" in s), "li aviso de quem ficou de fora"); marca("ok_" + papel)
 	if papel != "host": await aguarda("fim", 80.0); return
 	for i in range(1, 8): await aguarda("ok_v%d" % i, 30.0)
 	var rec := 0; for i: int in R.recusadas: rec += R.recusadas[i]
 	ok(rec == 0, "o anfitrião recusou %d mensagens de quem joga direito" % rec); await aguarda("nono", 40.0); ok(R.jogadores.size() == 8 and j.bonecos.size() == 7, "depois do nono há %d na sala" % R.jogadores.size()); marca("fim")
 func nono() -> void:
-	await aguarda("cheia", 150.0); await seg(3.0); var t0 := Time.get_ticks_msec(); var m := [""]; R.falhou.connect(func(s: String) -> void: m[0] = s); var e: String = R.entrar("127.0.0.1"); ok(e == "", e); await ate(func() -> bool: return m[0] != "" or main.jogo != null, 45.0)
-	print("o nono esperou %.1f s e leu: %s" % [(Time.get_ticks_msec() - t0) / 1000.0, m[0]]); ok(main.jogo == null and m[0] != "", "o nono entrou ou ficou sem resposta"); marca("nono")
+	await aguarda("cheia", 150.0); await seg(3.0); var m := [""]; var bom := 0; var pior := 0; var n := 0; R.falhou.connect(func(s: String) -> void: m[0] = s)
+	while n < 10 and pior < 5000:
+		m[0] = ""; n += 1; var t0 := Time.get_ticks_msec(); var e: String = R.entrar("127.0.0.1"); ok(e == "", e); await ate(func() -> bool: return m[0] != "" or main.jogo != null, 12.0); var ms := Time.get_ticks_msec() - t0; pior = maxi(pior, ms); bom += int("sala está cheia" in m[0] and ms <= 2000 and main.jogo == null); await seg(1.0)
+	print("o nono bateu %d vezes e leu %d vezes que a sala está cheia, a mais demorada em %d ms: %s" % [n, bom, pior, m[0]]); ok(bom == 10 and main.jogo == null and not R.online, "o nono leu %d de 10 vezes em até 2 s que a sala está cheia" % bom); marca("nono")

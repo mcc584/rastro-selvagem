@@ -22,7 +22,7 @@ rede() {      # três jogos conversando pela rede; precisa da máquina livre. Co
 export -f um
 case "${1:-rapido}" in
 	rapido) L=$(for t in t1 t2 t8; do for m in $MAPAS; do echo "$t $m"; done; done; echo "t9 serra"; echo "vig serra"; echo "lente serra"; echo "trocas serra"; echo "ronco serra"; echo "partes serra"; echo "maos_veic serra"; echo "quedas serra"; echo "perfil serra"; echo "juntos savana"; echo "suave savana"; echo "saida savana"; echo "texturas serra");;
-	tudo) L=$(for t in t1 t2 t3 t3b t4 t5 t6 t7 t8 t10 fauna juntos quedas perfil trocas texturas; do for m in $MAPAS; do echo "$t $m"; done; done; for t in t9 vig sol lente ronco partes maos_veic intruso; do echo "$t serra"; done; echo "suave savana"; echo "saida savana"; echo "chumbo savana");;
+	tudo) L=$(for t in t1 t2 t3 t3b t4 t5 t6 t7 t8 t10 fauna juntos quedas perfil trocas texturas bagos; do for m in $MAPAS; do echo "$t $m"; done; done; for t in t9 vig sol lente ronco partes maos_veic intruso; do echo "$t serra"; done; echo "suave savana"; echo "saida savana"; echo "chumbo savana"; echo "lotada savana");;
 	redes) L="";;
 	*) for t in "$@"; do [ -f "$AQUI/$t.gd" ] || { echo "Não existe o teste \"$t\". Existem: $(cd "$AQUI" && ls *.gd | sed 's/\.gd$//' | grep -vx 'base\|mp\|todos\|solta' | tr '\n' ' ')e as listas rapido, tudo e redes." >&2; exit 2; }; done
 		L=$(for t in "$@"; do for m in $MAPAS; do echo "$t $m"; done; done);;

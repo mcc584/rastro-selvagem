@@ -11,6 +11,8 @@ const VERSAO := 1
 const PORTA := 24690
 const PORTA_LAN := 24691
 const MAX := 8
+const NA_PORTA := 4                    # conexões além das da sala: ninguém joga nelas, só lê CHEIA.
+const CHEIA := "A sala está cheia: já tem %d caçadores. Tente de novo quando alguém sair." % MAX
 const B31 := "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
 const SONS_LIVRES := ["ch_bramido", "ch_pio", "ch_grunhido", "ch_presa", "assobio"]
 const ORGAOS := ["cerebro", "coluna", "coracao", "pulmao", "figado", "estomago", "pescoco"]
@@ -39,6 +41,7 @@ var recusadas := {}                    # id -> mensagens ignoradas; quem joga di
 var _fichas := {}                      # id -> {mensagem: [quantas ainda cabem, hora da última]}
 var _excesso := {}                     # id -> [peso do que foi ignorado neste segundo, segundos seguidos de abuso]
 var _novos := {}                       # id -> hora em que conectou, até ser aceito
+var _barrados := {}                    # conexão de quem está lendo que a sala está cheia -> desde quando
 var _onde := {}                        # id -> último lugar que ele mandou
 var _mao := {}                         # id -> arma e luneta na mão
 var _obras := {}                       # id -> barracas e torres que montou nesta caçada, como estão em Lugares
@@ -48,7 +51,7 @@ var _vigia_t := 0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	multiplayer.peer_disconnected.connect(_saiu); multiplayer.peer_connected.connect(func(i: int) -> void: if multiplayer.is_server(): _novos[i] = Time.get_ticks_msec())
+	multiplayer.peer_disconnected.connect(_saiu); multiplayer.peer_connected.connect(_bateu)
 	multiplayer.connected_to_server.connect(func() -> void: _oi.rpc_id(1, VERSAO, _eu()))
 	multiplayer.connection_failed.connect(func() -> void: sair(); falhou.emit("Não consegui conectar. Confira o código e se a porta %d (UDP) está liberada no anfitrião." % PORTA))
 	multiplayer.server_disconnected.connect(func() -> void: sair(); caiu.emit("O anfitrião encerrou a caçada."))
@@ -79,7 +82,7 @@ static func _linha(v: Variant, n: int) -> String: return (v as String).left(n).r
 func hospedar(bioma: String, semente: int) -> String:
 	sair(); if _adeus and _adeus.get_unique_id() == 1: _adeus.close()      # a sala anterior ainda segura a porta
 	var p := ENetMultiplayerPeer.new()
-	if p.create_server(PORTA, MAX - 1) != OK: return "Não consegui abrir a porta %d (UDP). Já existe uma sala aberta neste computador?" % PORTA
+	if p.create_server(PORTA, MAX - 1 + NA_PORTA) != OK: return "Não consegui abrir a porta %d (UDP). Já existe uma sala aberta neste computador?" % PORTA
 	multiplayer.multiplayer_peer = p; online = true; jogadores = {1: _eu()}; sala = {"bioma": bioma, "semente": semente}; _farol = PacketPeerUDP.new(); _farol.set_broadcast_enabled(true); _farol.set_dest_address("255.255.255.255", PORTA_LAN); upnp = "abrindo"; _vez += 1; _fios[_vez] = Thread.new(); _fios[_vez].start(_abrir_porta.bind(_vez)); if jogo and is_instance_valid(jogo) and jogo.pronto: _chegaram[1] = true
 	mudou.emit(); return ""
 
@@ -93,21 +96,22 @@ func entrar(onde: String) -> String:
 	var p := ENetMultiplayerPeer.new()
 	if p.create_client(ip, porta) != OK: return "Endereço inválido: %s" % onde
 	multiplayer.multiplayer_peer = p; online = true; _entrando = true
-	get_tree().create_timer(9.0).timeout.connect(func() -> void: if _entrando and multiplayer.multiplayer_peer == p: sair(); falhou.emit("Ninguém respondeu nesse endereço. Veja no LEIA-ME as formas de conectar pela internet."))
+	get_tree().create_timer(9.0).timeout.connect(func() -> void: if _entrando and multiplayer.multiplayer_peer == p: sair(); falhou.emit("Ninguém respondeu: a sala pode estar cheia ou ter fechado. O LEIA-ME explica como conectar pela internet."))
 	return ""
 
 func sair() -> void:
 	_entrando = false; _despedir()
-	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new(); online = false; jogadores = {}; sala = {}; _chegaram = {}; for q: Dictionary in [recusadas, _fichas, _excesso, _novos, _onde, _mao, _obras, _foram, _volante]: q.clear()
+	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new(); online = false; jogadores = {}; sala = {}; _chegaram = {}; for q: Dictionary in [recusadas, _fichas, _excesso, _novos, _barrados, _onde, _mao, _obras, _foram, _volante]: q.clear()
 	_farol = null; _fechar_porta(); upnp = ""; ip_fora = ""; mudou.emit()
 
 ## close() avisa a saída uma vez só: se o pacote se perde, os outros veem a pessoa parada por até 30 s. Aqui o aviso se repete até confirmarem.
+## Quem bate enquanto a sala fecha é desligado no close(). Não use refuse_new_connections aqui.
 func _despedir() -> void:
 	var p := multiplayer.multiplayer_peer as ENetMultiplayerPeer
 	if p == null: return
 	if p.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED: p.close(); return
 	if _adeus: _adeus.close()
-	_adeus = p; _adeus_ate = Time.get_ticks_msec() + 4000; p.refuse_new_connections = true
+	_adeus = p; _adeus_ate = Time.get_ticks_msec() + 4000
 	for i: int in multiplayer.get_peers(): if i == 1 or p.get_unique_id() == 1: p.disconnect_peer(i)
 
 func _notification(q: int) -> void:
@@ -190,7 +194,8 @@ func _process(dt: float) -> void:
 		if ch: mudou.emit()
 	if online and not multiplayer.is_server() and jogadores.has(id()):
 		_ping_t -= dt; if _ping_t <= 0.0: _ping_t = 2.0; _ping.rpc_id(1, Time.get_ticks_msec())
-	if online and multiplayer.is_server() and Time.get_ticks_msec() - _vigia_t >= 1000: _vigia_t = Time.get_ticks_msec(); _vigia()
+	if online and multiplayer.is_server():
+		_porta(); if Time.get_ticks_msec() - _vigia_t >= 1000: _vigia_t = Time.get_ticks_msec(); _vigia()
 
 # ------------------------------------------------------------------ porteiro
 ## Toda mensagem da rede passa por aqui antes de mexer em qualquer coisa: quem mandou, quantas por segundo e se cada valor é do tipo certo e cabe.
@@ -209,6 +214,8 @@ const MSG := {
 const ABUSO := 100                     # peso ignorado em um segundo que já é abuso claro
 const INSISTE := 5                     # segundos seguidos de abuso até ser desligado
 const ESPERA := 20000                  # ms para quem conectou se apresentar
+const PRESSA := 1200                   # o mesmo, com mais gente na porta do que lugar na sala. O jogo se apresenta no pacote em que conecta; se ele se perde, leva perto de 1 s
+const LEITURA := 2500                  # ms para quem foi barrado confirmar que leu o recado
 const FERIDAS := 400                   # por animal, no que chega da rede; Fauna.ferir não passa de 300
 const OBRAS := 60                      # barracas e torres de cada amigo no mapa dos outros; e, somadas, as de todos os que já foram embora
 
@@ -257,19 +264,40 @@ func _ignora(i: int, x := []) -> void:
 	for v: Variant in x: if v is String or v is PackedByteArray or v is Array or v is Dictionary: peso += (v.length() if v is String else v.size()) / 1000
 	recusadas[i] = int(recusadas.get(i, 0)) + 1; var q: Array = _excesso.get(i, [0, 0]); q[0] = int(q[0]) + peso; _excesso[i] = q
 
-## Uma vez por segundo, no anfitrião: desliga quem abusa por vários segundos seguidos e quem conectou e não se apresentou.
+## Uma vez por segundo, no anfitrião: desliga quem abusa por vários segundos seguidos.
 func _vigia() -> void:
 	for i: int in _excesso.keys():
 		var q: Array = _excesso[i]; q[1] = int(q[1]) + 1 if int(q[0]) >= ABUSO else 0; q[0] = 0
 		if q[1] >= INSISTE: _desliga(i)
 		elif q[1] == 0: _excesso.erase(i)
+
+## Alguém conectou. Com a sala cheia já é barrado aqui, e nada do que mandar chega a ser lido.
+func _bateu(i: int) -> void:
+	if not multiplayer.is_server(): return
+	_novos[i] = Time.get_ticks_msec(); if jogadores.size() >= MAX: _barra(i)
+
+## A pessoa lê que a sala está cheia e volta ao menu. O desligamento só segue depois que ela confirma o recado: indo junto, um terço das pessoas não leria nada.
+## Para quem está na sala ela some neste instante: ninguém lê aviso nem manda nada para ela.
+func _barra(i: int) -> void:
+	var p := multiplayer.multiplayer_peer as ENetMultiplayerPeer; var q := p.get_peer(i)
+	_recusa.rpc_id(i, CHEIA); q.peer_disconnect_later(); _barrados[q] = Time.get_ticks_msec(); p.peer_disconnected.emit(i)
+
+## A cada quadro, no anfitrião: quem conecta e não se apresenta, ou é barrado e não vai embora, não pode tomar a vez de um amigo.
+func _porta() -> void:
+	var t := Time.get_ticks_msec(); var cabem := MAX - jogadores.size(); var prazo := PRESSA if _novos.size() > cabem else ESPERA
 	for i: int in _novos.keys():
-		if jogadores.has(i): _novos.erase(i)
-		elif Time.get_ticks_msec() - int(_novos[i]) > ESPERA: _desliga(i)
+		if cabem <= 0: _barra(i)
+		elif t - int(_novos[i]) > prazo: _desliga(i)
+	for q: ENetPacketPeer in _barrados.keys():
+		if not q.is_active(): _barrados.erase(q)
+		elif t - int(_barrados[q]) > LEITURA: _solta(q)
+
+## Desliga e devolve a vaga em um instante. Não troque por peer_disconnect_now().
+static func _solta(q: ENetPacketPeer) -> void: q.set_timeout(1, 1, 1); q.peer_disconnect()
 
 func _desliga(i: int) -> void:
 	_saiu(i)
-	if i in multiplayer.get_peers(): (multiplayer as SceneMultiplayer).disconnect_peer(i)      # sai da lista na hora, mesmo que o outro lado não responda
+	if i in multiplayer.get_peers(): _solta((multiplayer.multiplayer_peer as ENetMultiplayerPeer).get_peer(i)); (multiplayer as SceneMultiplayer).disconnect_peer(i)      # sai da lista na hora
 
 ## O ponto fica perto de onde o jogador está? O anfitrião pode agir em qualquer lugar; quem ainda não disse onde está só passa fora do anfitrião.
 func _perto(i: int, p: Vector3, d: float) -> bool: return i == 1 or (p.distance_to(_onde[i]) < d if _onde.has(i) else not multiplayer.is_server())
@@ -321,8 +349,9 @@ func _oi(...x: Array) -> void:
 	var i := _q(); var outra: bool = not x.is_empty() and x[0] is int and x[0] != VERSAO
 	if not multiplayer.is_server(): return
 	if jogadores.has(i) or not _cabe(i, "_oi") or not outra and not _forma(x, "id"): _ignora(i, x); return
+	if jogadores.size() >= MAX: return      # dois bateram juntos e o outro chegou primeiro: _porta() responde ainda neste quadro
 	if outra or not jogo or not jogo.pronto: _recusa.rpc_id(i, "Versões diferentes do jogo. Todos precisam da mesma versão." if outra else "O anfitrião ainda está carregando o mapa. Tente de novo em instantes."); return
-	jogadores[i] = limpo(x[1]); jogadores[i].ping = 0; sala.hora = jogo.ceu.hora; sala.clima = jogo.ceu.clima; sala.vento = jogo.ceu.vento_dir; sala.sorte = jogo.fauna.sorte; sala.agora = jogo.rastro.agora; _sala.rpc_id(i, sala, jogadores); _lista.rpc(jogadores); mudou.emit(); fala_sistema.rpc("%s está chegando." % jogadores[i].nome)
+	_novos.erase(i); jogadores[i] = limpo(x[1]); jogadores[i].ping = 0; sala.hora = jogo.ceu.hora; sala.clima = jogo.ceu.clima; sala.vento = jogo.ceu.vento_dir; sala.sorte = jogo.fauna.sorte; sala.agora = jogo.rastro.agora; _sala.rpc_id(i, sala, jogadores); _lista.rpc(jogadores); mudou.emit(); fala_sistema.rpc("%s está chegando." % jogadores[i].nome)
 
 @rpc("any_peer", "call_remote", "reliable")
 func _recusa(...x: Array) -> void: if _entrando and _serve("_recusa", x): _nao_entra(_linha(x[0], 200))
