@@ -5,6 +5,7 @@ extends Node3D
 signal acertou(q: Dictionary)          # {b, r, mun, dist, p, dir, quem, tiro}: só dos tiros deste jogador
 signal impacto(tipo: String, p: Vector3)
 const PASSO := 1.0 / 240.0
+const DESVIO := 0.03                   # rad: até quanto o projétil muda de rumo ao atravessar um animal
 var land: Land
 var flora: Flora
 var ceu: Ceu
@@ -13,6 +14,8 @@ var fx: Efeitos
 var voos: Array = []
 var flechas: Array = []                # flechas fincadas que dá para pegar de volta: {no, mun}
 var tiros := 0                         # disparos desta caçada, os meus e os dos amigos: cada um tem o seu número
+var _lascas := 0                       # impactos em tronco e em pedra neste quadro: Efeitos tem três emissores de cada, e o quarto só apagaria um dos primeiros
+var _pos := 0
 static var _anda := {}                 # munição -> metros já andados em cada PASSO dos primeiros 3 s de voo
 
 class Voo extends RefCounted:
@@ -29,14 +32,15 @@ class Voo extends RefCounted:
 	var no: Node3D
 	var bago := false
 	var tiro := 0
+	var mata: Flora.Mata             # chumbo: as plantas em volta da linha do disparo, a mesma lista para todos os bagos dele
 
 func setup(l: Land, fl: Flora, c: Ceu, fa: Fauna, e: Efeitos) -> void: land = l; flora = fl; ceu = c; fauna = fa; fx = e
 
 ## Dispara e devolve o número do tiro. dir já inclui a elevação do cano. meu=false desenha o tiro de outro jogador sem ferir.
 func disparar(o: Vector3, dir: Vector3, mun: String, quem: int, meu: bool, disp := 0.0, semente := 0, forca := 1.0) -> int:
-	var q: Dictionary = Armas.MUN[mun]; var n := int(q.get("bagos", 1)); var r := RandomNumberGenerator.new(); r.seed = semente if semente != 0 else randi(); var lado := dir.cross(Vector3.UP).normalized() if absf(dir.y) < 0.98 else Vector3.RIGHT; var cima := lado.cross(dir); tiros += 1
+	var q: Dictionary = Armas.MUN[mun]; var n := int(q.get("bagos", 1)); var r := RandomNumberGenerator.new(); r.seed = semente if semente != 0 else randi(); var lado := dir.cross(Vector3.UP).normalized() if absf(dir.y) < 0.98 else Vector3.RIGHT; var cima := lado.cross(dir); tiros += 1; var mata := Flora.Mata.new(o, dir, deg_to_rad(float(q.abre)) + DESVIO) if n > 1 else null
 	for i in n:
-		var ab := deg_to_rad(float(q.get("abre", 0.0))) if n > 1 else deg_to_rad(disp); var a := r.randf() * TAU; var k := sqrt(r.randf()) * ab; var w := Voo.new(); w.o = o; w.p = o; w.v = (dir + (lado * cos(a) + cima * sin(a)) * tan(k)).normalized() * float(q.v0) * forca * r.randfn(1.0, 0.004); w.mun = mun; w.cb = q.cb; w.quem = quem; w.meu = meu; w.bago = n > 1 and i > 0; w.tiro = tiros
+		var ab := deg_to_rad(float(q.get("abre", 0.0))) if n > 1 else deg_to_rad(disp); var a := r.randf() * TAU; var k := sqrt(r.randf()) * ab; var w := Voo.new(); w.o = o; w.p = o; w.v = (dir + (lado * cos(a) + cima * sin(a)) * tan(k)).normalized() * float(q.v0) * forca * r.randfn(1.0, 0.004); w.mun = mun; w.cb = q.cb; w.quem = quem; w.meu = meu; w.bago = n > 1 and i > 0; w.tiro = tiros; w.mata = mata
 		if q.has("flecha"): w.no = ArmaLib.make("flecha"); add_child(w.no); w.no.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; _alinhar(w)
 		voos.append(w)
 	return tiros
@@ -53,6 +57,7 @@ func _alinhar(w: Voo) -> void:
 	var d := w.v.normalized(); w.no.global_transform = Transform3D(Basis.looking_at(d, Vector3.UP if absf(d.y) < 0.98 else Vector3.RIGHT), w.p)
 
 func _physics_process(dt: float) -> void:
+	_lascas = 0; _pos = 0
 	for i in range(voos.size() - 1, -1, -1):
 		var w: Voo = voos[i]
 		if _voar(w, dt):
@@ -71,7 +76,10 @@ func _voar(w: Voo, dt: float) -> bool:
 		if nb > -900.0 and b.y < nb and (na < -900.0 or a.y >= na):
 			var tw := clampf((a.y - nb) / maxf(a.y - b.y, 0.0001), 0.0, 1.0)
 			if tw < t: t = tw; que = "agua"
-	if not w.bago:
+	if w.mata:
+		var x := flora.ray_bago(w.mata, a, b)
+		if x < t: t = x; que = w.mata.que
+	else:
 		var fl := flora.ray(a, b)
 		if not fl.is_empty() and fl.t < t: t = fl.t; que = "pedra" if (flora.kinds[fl.kind] as Dictionary).g == "pedra" else "tronco"
 	var e := get_world_3d().direct_space_state if is_inside_tree() else null
@@ -86,7 +94,7 @@ func _voar(w: Voo, dt: float) -> bool:
 		if w.meu: acertou.emit({"b": bi, "r": r, "mun": w.mun, "dist": dist, "p": p, "dir": dir, "quem": w.quem, "osso": hb.osso, "tiro": w.tiro})
 		var larg: float = float(hb.sai) - float(hb.t)
 		if Armas.MUN[w.mun].has("flecha") or r.prof < larg - 0.01: _fim(w); return true
-		w.p = p + dir * (larg + 0.05); w.v = w.v * clampf(1.0 - larg / maxf(r.prof / 0.75, 0.05), 0.25, 0.8); w.v = w.v.rotated(Vector3.UP, randf_range(-0.03, 0.03))
+		w.p = p + dir * (larg + 0.05); w.v = w.v * clampf(1.0 - larg / maxf(r.prof / 0.75, 0.05), 0.25, 0.8); w.v = w.v.rotated(Vector3.UP, randf_range(-DESVIO, DESVIO))
 		if fx: fx.solta("sangue", p + dir * larg, dir, 1.1)
 		return false
 	if t <= 1.0:
@@ -94,8 +102,8 @@ func _voar(w: Voo, dt: float) -> bool:
 		match que:
 			"chao": if fx: fx.chao(p, 0.5 if w.bago else 1.0)
 			"agua": if fx: fx.agua(p, 0.5 if w.bago else 1.0)
-			"tronco": if fx: fx.solta("lasca", p, -dir)
-			"pedra": if fx: fx.solta("pedra", p, -dir)
+			"tronco": _lascas += 1; if fx and _lascas <= 3: fx.solta("lasca", p, -dir)
+			"pedra": _pos += 1; if fx and _pos <= 3: fx.solta("pedra", p, -dir)
 			"madeira": if fx: fx.solta("lasca", p, -dir)
 			"metal": if fx: fx.solta("pedra", p, -dir)
 		if not w.bago: impacto.emit(que, p)

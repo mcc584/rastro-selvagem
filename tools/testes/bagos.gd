@@ -1,12 +1,15 @@
 extends "t4.gd"
 ## um disparo de chumbo é um tiro só na colheita, no contrato e no diário, por mais bagos que acerte; dois são dois; o que fere dois animais é um em cada.
-## Caçador sozinho, do gatilho ao pagamento. Em rede quem confere é chumbo.gd. Precisa falhar na 1.1.2.
+## E o bago para no tronco e na pedra, como a bala. Caçador sozinho, do gatilho ao pagamento. Em rede quem confere é chumbo.gd. Precisa falhar na 1.1.2.
 const PEDIDO := 100000                # o que paga o contrato de um só tiro: grande, para aparecer no dinheiro
+const ATRAS := 1.3                    # metros da casca da planta ao animal e ao cano: com um tronco comum, tiro a 5,6 m
+const FRENTE := 3.7
 const CASOS := [["taquari", "12_chumbao", 1], ["taquari", "12_chumbo", 1], ["taquari", "12_chumbao", 2], ["taquari", "12_chumbo", 3], ["prea", "22_cp", 1], ["prea", "22_cp", 2], ["prea", "22_cp", 6]]
 var e: Node3D
 var chao := Vector3.INF               # lugar plano e sem tronco, onde o animal espera o tiro
 var acertos := {}                     # animal -> projéteis que o acertaram
 var usados := {}
+var sons := []                        # impactos que fizeram som no último disparo, fora os no corpo do animal
 
 func roda() -> void:
 	ok(await abre(arg("mapa", "serra"), 9.0), "carregar"); pf = root.get_node("Perfil"); e = j.eu; pf.d.nivel = pf.NIVEL_MAX; pf.d.conquistas = load("res://scripts/conquistas.gd").L.keys(); pf.mapa(j.bioma).fase = 99      # só a caçada e o contrato pagam
@@ -15,15 +18,15 @@ func roda() -> void:
 	ok(chao != Vector3.INF, "achar lugar limpo"); if chao == Vector3.INF: return
 	j.bal.acertou.connect(func(q: Dictionary) -> void: acertos[q.b.id] = int(acertos.get(q.b.id, 0)) + 1); e.colocar(Transform3D(Basis.IDENTITY, chao + Vector3(8, 0, 0)))
 	for q: Array in CASOS: await caso(q[0], q[1], q[2])
-	await juntos(); await dois_animais(); ciclo()
+	await juntos(); await dois_animais(); await barrados(); await livres(); await mata_fechada(); ciclo()
 
 func limpo(p: Vector3) -> bool:
 	for x: float in [-6.0, 0.0, 8.0]: if not j.land.inside(p.x + x, p.z, 60.0) or j.land.depth(p.x + x, p.z) > -0.3 or j.land.slope(p.x + x, p.z) > 0.05: return false
 	return j.flora.trunks(p, 14.0).is_empty()
 
-## O maior animal manso que ainda não foi usado, de lado para o caçador e sem o bando em volta.
-func traz(em: Vector3) -> RefCounted:
-	var l: Array = j.fauna.todos.filter(func(a: RefCounted) -> bool: return not usados.has(a.id) and int(a.e.peri) == 0 and not a.morto() and not a.sumido); l.sort_custom(func(a: RefCounted, b: RefCounted) -> bool: return a.alt > b.alt or a.alt == b.alt and a.id < b.id)
+## O maior animal manso que ainda não foi usado, até `porte` de altura, de lado para o caçador e sem o bando em volta.
+func traz(em: Vector3, porte := INF) -> RefCounted:
+	var l: Array = j.fauna.todos.filter(func(a: RefCounted) -> bool: return a.alt <= porte and not usados.has(a.id) and int(a.e.peri) == 0 and not a.morto() and not a.sumido); l.sort_custom(func(a: RefCounted, b: RefCounted) -> bool: return a.alt > b.alt or a.alt == b.alt and a.id < b.id)
 	for a: RefCounted in l:
 		usados[a.id] = true; for m: RefCounted in j.fauna.bandos[a.bando].m: if not usados.has(m.id) and m.pos.distance_to(chao) < 200.0: m.pos += Vector3(0, 0, 250)
 		poe(a, em); var n := 0
@@ -85,3 +88,97 @@ func dois_animais() -> void:
 		poe(b, Vector3(chao.x - 3.0, 0, o.z + (p.z - o.z) * 11.0 / 8.0 - (b.tras + b.nariz) * 0.5)); await fisica(20)
 		j.bal.disparar(o, (p - o).normalized(), mun, j.meu_id, true); await fisica(15); var n := 3 if mun == "12_chumbo" else 1
 		ok(int(acertos.get(a.id, 0)) >= n and int(acertos.get(b.id, 0)) >= n, "%s em dois animais: %d e %d acertos" % [mun, acertos.get(a.id, 0), acertos.get(b.id, 0)]); await recolhe(a, mun, 1); await recolhe(b, mun, 1)
+
+# ------------------------------------------------------------------ planta no caminho
+## O mesmo disparo duas vezes no mesmo quadro. O segundo não enxerga planta nenhuma: mostra quem acertaria com o caminho livre. Conferido bago a bago, porque
+## parte do tiro pode passar ao lado do tronco: fere quem Flora.ray deixa passar, e só ele. Devolve quantos [feriram, feririam sem planta, desses ela parou].
+func gemeos(a: RefCounted, em: Vector3, o: Vector3, p: Vector3, mun: String, sem: int, meu := false) -> Array:
+	var b: Node3D = j.bal; while not b.voos.is_empty(): await fisica(1)
+	sons.clear(); for k in 2: b.disparar(o, (p - o).normalized(), mun, j.meu_id if meu else 99, meu and k == 0, 0.0, sem)
+	var ws: Array = b.voos.duplicate(); var n := ws.size() / 2; var livre := {}; var para := {}; var fim := {}
+	var M: Variant = load("res://scripts/flora.gd").get_script_constant_map().get("Mata"); for w: RefCounted in ws.slice(n): w.bago = true; if M: w.mata = M.new(); w.mata.folga = INF; w.mata.ate = INF      # cego: faixa sem fim, já procurada e vazia
+	while fim.size() < n:
+		var de: Array = ws.slice(n).map(func(w: RefCounted) -> Vector3: return w.p); poe(a, em); await fisica(1)
+		for i in n:
+			var w: RefCounted = ws[n + i]; if fim.has(i): continue
+			var h: Dictionary = a.raio(de[i], w.p) if w.furou.has(a.id) else {}; var r: Dictionary = j.flora.ray(de[i], w.p); if not r.is_empty() and float(r.t) * de[i].distance_to(w.p) < float(h.get("t", INF)): para[i] = true
+			if w.furou.has(a.id): livre[i] = true
+			if livre.has(i) or not b.voos.has(w) or w.p.distance_to(o) > p.distance_to(o) + 3.0: fim[i] = true
+	var v := [0, livre.size(), 0]; var passou := 0; var sumiu := 0
+	for i in n: var fere: bool = ws[i].furou.has(a.id); var deve: bool = livre.has(i) and not para.has(i); v[0] += int(fere); v[2] += int(livre.has(i) and para.has(i)); passou += int(fere and not deve); sumiu += int(deve and not fere)
+	var s := "%s a %.1f m, semente %d, %s" % [mun, o.distance_to(p), sem, "meu" if meu else "de um amigo"]
+	ok(passou == 0, "%s: %d de %d atravessaram a planta e feriram" % [s, passou, n]); ok(sumiu == 0, "%s: %d tinham o caminho livre e não feriram" % [s, sumiu]); ok(sons.size() <= 1, "%s: o disparo fez %d sons de impacto: %s" % [s, sons.size(), sons]); return v
+
+## Tronco de grossura comum, ou pedra, que tape a linha a `alto` metros do chão, com lugar seco e sem barranco para o animal logo atrás e nada mais no caminho,
+## nem no de quem atira rente a ela. Devolve [pé, raio, direção do animal para o cano, espécie] ou [].
+func obstaculo(pedra: bool, alto: float) -> Array:
+	var f: Node3D = j.flora; var la: Node3D = j.land; var cima := Vector3(0, alto, 0)
+	for k: String in f.kinds:
+		var d: Dictionary = f.kinds[k]; if k == "tronco" or (d.g == "pedra") != pedra or not pedra and float(d.raio) <= 0.0: continue
+		for i in int(d.n):
+			var q: int = d.off + i * 12; var c := Vector3(f.bin[q + 3], f.bin[q + 7], f.bin[q + 11]); var h := Vector3(f.bin[q + 1], f.bin[q + 5], f.bin[q + 9]).length(); var r: float = h * (0.8 if pedra else float(d.raio))
+			if r < 0.25 or r > (4.0 if pedra else 0.6) or pedra and c.y + h * 0.62 < la.height(c.x, c.z) + alto + 0.25 or not la.inside(c.x, c.z, 80.0): continue
+			for v in 8:
+				var u := Vector3(cos(v * PI / 4.0), 0, sin(v * PI / 4.0)); var em: Vector3 = la.at(c - u * (r + ATRAS)); var l := 2.0 * r + ATRAS + FRENTE; var o: Vector3 = la.at(em + u * l); var x: Vector3 = la.at(em + u.rotated(Vector3.UP, asin((r + 0.25) / (r + ATRAS))) * l)
+				if la.slope(em.x, em.z) > 0.2 or [em, o, x].any(func(w: Vector3) -> bool: return la.depth(w.x, w.z) > -0.3 or la.ray(w + cima * 0.6, em + cima * 0.6, 0.5) != INF): continue
+				var t: Dictionary = f.ray(o + cima, em + cima); if not t.is_empty() and absf(float(t.t) * o.distance_to(em) - r - FRENTE) < 0.2 and f.ray(x + cima, em + cima).is_empty(): return [c, r, u, k]
+	return []
+
+## O que a bala não atravessa, o bago também não, nem o de um amigo: ele só aparece aqui, sem ferir. Rente à planta, parte do tiro para nela e o resto segue.
+func barrados() -> void:
+	j.bal.impacto.connect(func(t: String, _p: Vector3) -> void: if t != "carne": sons.append(t))
+	for pedra: bool in [false, true]:
+		var alto := 0.6 if pedra else 0.9; var q := obstaculo(pedra, alto); if q.is_empty(): alto = 0.4; q = obstaculo(pedra, alto)      # no Pantanal nenhuma pedra passa de 1,2 m
+		ok(not q.is_empty(), "achar %s com lugar para o animal atrás" % ("pedra" if pedra else "tronco")); if q.is_empty(): continue
+		var c: Vector3 = q[0]; var r: float = q[1]; var u: Vector3 = q[2]; var em: Vector3 = j.land.at(c - u * (r + ATRAS)); e.colocar(Transform3D(Basis.IDENTITY, em - u * 7.0))
+		var a: RefCounted = await traz(em, alto / 0.72 if pedra else INF); if a == null: return
+		sozinho(a, em); await fisica(3); var p := pulmao(a); u = Vector3(c.x - p.x, 0, c.z - p.z).normalized(); var cano := func(g: float) -> Vector3: return j.land.at(em + u.rotated(Vector3.UP, g) * (2.0 * r + ATRAS + FRENTE), p.y - j.land.height(em.x, em.z))
+		var g := 0.0; while not j.flora.ray(cano.call(g), p).is_empty() and g < 1.2: g += 0.002
+		for mun: String in ["12_chumbao", "12_chumbo", "3006_sp"]:
+			var meio := [0, 0, 0]; var rente := [0, 0, 0]
+			for meu: bool in [false, true]: var v: Array = await gemeos(a, em, cano.call(0.0), p, mun, 5, meu); for i in 3: meio[i] += v[i]
+			for sem in 3: var v: Array = await gemeos(a, em, cano.call(g), p, mun, sem + 1); for i in 3: rente[i] += v[i]
+			print("%s de %.2f m de raio entre o cano e %s, %s: %d de %d feriram; rente a ela, %d de %d, e %d pararam nela" % [q[3], r, a.f.sp, mun, meio[0], meio[1], rente[0], rente[1], rente[2]])
+			ok(meio[1] > 0 and meio[0] == 0, "%s atrás de %s: %d de %d feriram" % [mun, q[3], meio[0], meio[1]]); ok(rente[0] > 0 and (rente[2] > 0 or mun == "3006_sp"), "%s rente a %s: %s" % [mun, q[3], rente])
+
+## Mais nenhum animal por perto.
+func sozinho(a: RefCounted, em: Vector3) -> void: for m: RefCounted in j.fauna.todos: if m != a and m.pos.distance_to(em) < 90.0: m.pos += Vector3(0, 0, 250)
+
+## Sem planta no caminho nada muda: cada bago acerta onde acertaria se não conferisse a mata.
+func livres() -> void:
+	var c := Vector3.INF
+	for x in range(-1800, 1801, 40):
+		for z in range(-1800, 1801, 40): if c == Vector3.INF and limpo(Vector3(x, 0, z)) and campo(j.land.at(Vector3(x, 0, z))): c = j.land.at(Vector3(x, 0, z))
+	ok(c != Vector3.INF, "achar 40 m de campo aberto"); if c == Vector3.INF: return
+	e.colocar(Transform3D(Basis.IDENTITY, c + Vector3(-5, 0, 6))); var a: RefCounted = await traz(c); if a == null: return
+	sozinho(a, c)
+	for d: float in [8.0, 20.0, 40.0]:
+		for mun: String in ["12_chumbao", "12_chumbo"]:
+			var t := [0, 0, 0]; for sem in 4: var v: Array = await gemeos(a, c, pulmao(a) + Vector3(d, 0, 0), pulmao(a), mun, sem + 1); for i in 3: t[i] += v[i]
+			print("campo aberto, %s a %d m: %d bagos feriram, o mesmo que sem conferir a mata" % [mun, d, t[0]]); ok(t[0] > 0 and t[0] == t[1] and t[2] == 0, "%s a %d m em campo aberto: %s" % [mun, d, t])
+
+func campo(p: Vector3) -> bool:
+	for x in range(0, 45, 4): if absf(j.land.height(p.x + x, p.z) - p.y) > 0.5 or j.land.depth(p.x + x, p.z) > -0.3 or not j.flora.trunks(p + Vector3(x, 0, 0), 5.0).is_empty(): return false
+	for z in range(-6, 7): if not j.flora.ray(p + Vector3(44, 0.9, z * 0.3), p + Vector3(-3, 0.9, z * 0.3)).is_empty(): return false
+	return true
+
+## A busca cobre a maior planta do mapa, e o que ela custa na célula mais fechada: o pior dos dois primeiros quadros de voo, contra os mesmos bagos cegos. O limite é
+## folgado porque a bateria roda testes lado a lado: medido na serra, 0,3 ms com 60 bagos e 2 com 480. Se cada bago conferisse a mata em volta, seriam 18 e 150.
+func mata_fechada() -> void:
+	var f: Node3D = j.flora; var M: Variant = f.get_script().get_script_constant_map().get("Mata"); ok(M != null, "o chumbo não confere a mata"); if not M: return
+	var r := 0.0; var alto := 0.0; var cel := 0; var mais := -1
+	for id in 4096: var n := 0; for k: String in f.kinds: n += (f.kinds[k].cel[id + 1] - f.kinds[k].cel[id]) * int(f.kinds[k].tiro > 0.0); if n > mais: mais = n; cel = id
+	for k: String in f.kinds: var d: Dictionary = f.kinds[k]; if d.tiro > 0.0: for i in int(d.n): var q: int = d.off + i * 12; var h := Vector3(f.bin[q + 1], f.bin[q + 5], f.bin[q + 9]).length(); r = maxf(r, h * d.tiro); alto = maxf(alto, h * (0.62 if d.g == "pedra" else 0.7))
+	print("a planta mais larga que para tiro tem %.2f m de raio, e a mais alta conta até %.1f m" % [r, alto]); ok(r < f.MAIOR and alto < f.COPA - 8.0, "a busca do chumbo não cobre uma planta de %.1f m de raio ou %.1f m de altura" % [r, alto])
+	var c: Vector3 = j.land.at(Vector3(-2016.0 + cel % 64 * 64.0, 0, -2016.0 + cel / 64 * 64.0)); while not j.bal.voos.is_empty(): await fisica(1)
+	j.bal.set_physics_process(false)
+	for n: int in [1, 8]:
+		var l := [[], []]
+		for v in 15:
+			for cego in 2:
+				for i in n: var u := Vector3.RIGHT.rotated(Vector3.UP, v * 2.4 + i * 0.8); j.bal.disparar(j.land.at(c + u * (i * 3.0), 1.6), u, "12_chumbo", 99, false, 0.0, v * 8 + i + 1)
+				if cego: for w: RefCounted in j.bal.voos: w.mata = M.new(); w.mata.folga = INF; w.mata.ate = INF
+				var pior := 0; for q in 2: var t := Time.get_ticks_usec(); j.bal._physics_process(1.0 / 60.0); pior = maxi(pior, Time.get_ticks_usec() - t)
+				l[cego].append(pior); j.bal.voos.clear()
+		l[0].sort(); l[1].sort(); var a: float = l[0][7] / 1000.0; var b: float = l[1][7] / 1000.0; print("%d bagos na mata mais fechada (%d plantas em 64 m): %.2f ms no pior quadro, %.2f ms sem conferir a mata" % [n * 60, mais, a, b]); ok(a - b < 2.0 + n, "conferir a mata custa %.1f ms com %d bagos" % [a - b, n * 60])
+	j.bal.set_physics_process(true)

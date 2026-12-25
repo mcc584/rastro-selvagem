@@ -5,6 +5,9 @@ extends Node3D
 const CELL := 64.0
 const H0 := -2048.0
 const NEAR := {"arvore": 30.0, "moita": 22.0, "rasteira": 16.0, "pedra": 38.0}
+const TRECHO := 56.0          # chumbo: metros de mata em cada busca; até 40 m do cano basta uma
+const MAIOR := 8.0            # nenhuma planta para tiro a mais que isto do pé dela: a maior pedra, na savana, tem 7 m de raio
+const COPA := 30.0            # nem a esta altura do chão: o tronco mais alto conta até 20 m, e o resto é folga para barranco
 
 var land: Land
 var bin: PackedFloat32Array
@@ -27,6 +30,22 @@ var _shapes := {}
 var _solid_cell := Vector2i(999, 999)
 var _hull := {}
 
+## A faixa de mata em volta de um disparo de chumbo: a lista curta de troncos e pedras que os bagos dele conferem, a mesma para todos. Quem enche é ray_bago().
+class Mata extends RefCounted:
+	var o: Vector3                       # de onde o tiro saiu
+	var u: Vector3                       # para onde foi, no plano do chão, e o lado disso
+	var lado: Vector3
+	var folga: float                     # meia largura da faixa no cano, em metros, e quanto ela cresce por metro. Só mudam o custo: ray_bago() confere cada bago
+	var abre: float
+	var de := -MAIOR                     # de onde até onde já foi procurada, em metros à frente do cano
+	var ate := -MAIOR
+	var l := PackedVector4Array()        # [metros à frente do cano, começo da planta em bin, raio no pé, espécie], do cano para longe
+	var grossa := 0.0                    # raio da maior da lista
+	var que := ""                        # em que o último bago que bateu bateu: tronco ou pedra
+
+	func _init(boca := Vector3.ZERO, dir := Vector3.FORWARD, angulo := 0.0) -> void:
+		o = boca; u = Vector3(dir.x, 0, dir.z).normalized() if absf(dir.y) < 0.999 else Vector3.RIGHT; lado = Vector3(-u.z, 0, u.x); folga = 0.3 + dir.y * dir.y; abre = tan(angulo) / maxf(Vector2(dir.x, dir.z).length(), 0.2)      # a prumo, o chumbo abre todo para os lados
+
 func setup(l: Land) -> void:
 	land = l; Plants.bioma = l.bioma; Plants.cache.clear()
 	bin = FileAccess.get_file_as_bytes(l.dir + "plantas.bin").to_float32_array()
@@ -34,7 +53,7 @@ func setup(l: Land) -> void:
 	for k: String in js:
 		var q: Dictionary = Plants.LOOK[k]; var ms := Plants.meshes(k); var g: String = q.g; var nr: float = NEAR[g]; var tree := g == "arvore"
 		var r: float = q.get("r", 0.0)
-		var d := {"off": int(js[k].off) / 4, "n": int(js[k].n), "cel": FileAccess.get_file_as_bytes(l.dir + "cel_%s.bin" % k).to_int32_array(), "g": g, "r": r, "near": nr, "raio": q.get("raio", 0.0),
+		var d := {"off": int(js[k].off) / 4, "n": int(js[k].n), "cel": FileAccess.get_file_as_bytes(l.dir + "cel_%s.bin" % k).to_int32_array(), "g": g, "r": r, "near": nr, "raio": q.get("raio", 0.0), "tiro": 0.0 if k == "tronco" else (0.8 if g == "pedra" else q.get("raio", 0.0)),
 			"lod0": Plants.dress(ms[0], k, -10.0, nr), "lod1": Plants.dress(ms[1], k, nr, r, tree), "tiles": {}, "t": 1 if tree or r <= 170.0 else 2, "aabb": ms[0].get_aabb()}
 		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = d.lod0; var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.name = "perto_" + k; mi.custom_aabb = AABB(Vector3(-60, -60, -60), Vector3(120, 160, 120))
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if tree or k in ["aguape", "vitoria", "flor_branca", "flor_amarela"] else GeometryInstance3D.SHADOW_CASTING_SETTING_ON; mi.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
@@ -189,6 +208,12 @@ func solids(p: Vector3) -> void:
 					else: b.shape_owner_add_shape(ob, _capsule(sc * float(d.raio))); b.shape_owner_set_transform(ob, Transform3D(Basis(), po + Vector3(0, 2.6, 0)))
 			b.remove_shape_owner(ow); add_child(b); _solid[q] = b
 
+## A forma que para bala e chumbo: o tronco afina e conta até 70% da altura; a pedra é reta e conta até 62%. O raio no pé é `tiro` vezes a altura, e 0 não para nada, como
+## o tronco caído. A planta começa em e de bin; a linha do tiro passa a pe metros do pé dela e y metros acima.
+func _bate(kd: Dictionary, e: int, pe: float, y: float) -> bool:
+	var h := Vector3(bin[e + 1], bin[e + 5], bin[e + 9]).length(); var r: float = h * kd.tiro
+	return y >= -0.5 and (y <= h * 0.62 and pe < r if kd.g == "pedra" else y <= h * 0.7 and pe < r * minf(1.0 - y / h, 1.0))
+
 ## Primeiro tronco ou pedra no caminho a→b; devolve {t, kind} ou {}.
 func ray(a: Vector3, b: Vector3) -> Dictionary:
 	var d := Vector2(b.x - a.x, b.z - a.z); var l := d.length(); var best := INF; var bk := ""
@@ -202,18 +227,62 @@ func ray(a: Vector3, b: Vector3) -> Dictionary:
 				if seen.has(q) or q.x < 0 or q.y < 0 or q.x > 63 or q.y > 63: continue
 				seen[q] = true; var id := q.y * 64 + q.x
 				for k: String in kinds:
-					var kd: Dictionary = kinds[k]; var rock: bool = kd.g == "pedra"
-					if kd.raio <= 0.0 and not rock: continue
+					var kd: Dictionary = kinds[k]
+					if kd.tiro <= 0.0: continue
 					var c: PackedInt32Array = kd.cel; var o: int = kd.off
 					for i in range(c[id], c[id + 1]):
 						var e := o + i * 12; var rx := bin[e + 3] - a.x; var rz := bin[e + 11] - a.z; var al := rx * u.x + rz * u.y
 						if al < 0.0 or al > l: continue
-						var pe := absf(rx * u.y - rz * u.x); var h := Vector3(bin[e + 1], bin[e + 5], bin[e + 9]).length(); var rd: float = h * (0.8 if rock else float(kd.raio))
-						if k == "tronco": rd = 0.0
-						if pe > rd: continue
-						var t := al / l; var y := lerpf(a.y, b.y, t) - bin[e + 7]
-						if y < -0.5 or y > h * (0.62 if rock else 0.7): continue
-						if not rock: rd *= 1.0 - y / h
-						if pe < rd and t < best: best = t; bk = k
+						var pe := absf(rx * u.y - rz * u.x); var t := al / l
+						if pe > Vector3(bin[e + 1], bin[e + 5], bin[e + 9]).length() * float(kd.tiro): continue
+						if t < best and _bate(kd, e, pe, lerpf(a.y, b.y, t) - bin[e + 7]): best = t; bk = k
 		if best < INF and st > best * l + CELL * 2.0: break
 	return {} if best == INF else {"t": best, "kind": bk}
+
+## O mesmo que ray, para um bago: confere só as plantas da faixa do disparo dele. O primeiro bago que sai do pedaço já procurado procura o seguinte, para todos.
+## Devolve onde ele bate, de 0 a 1 no caminho a→b, ou INF, e deixa em m.que no que bateu: sem montar dicionário, porque são centenas de bagos por quadro.
+func ray_bago(m: Mata, a: Vector3, b: Vector3) -> float:
+	var r := b - m.o; var sb := r.dot(m.u); var sa := (a - m.o).dot(m.u); var tras := minf(sa, sb); var fora := absf(r.dot(m.lado)); var larga := m.folga + m.abre * absf(sb)
+	if sb > m.ate - MAIOR or fora > larga or tras < m.de:
+		if minf(a.y, b.y) > maxf(land.height(a.x, a.z), land.height(b.x, b.z)) + COPA: return INF
+		if tras < m.de: return _ray_atrasado(m, a, b)
+		if fora > larga or sb > m.ate + TRECHO: m.de = tras - TRECHO; m.ate = m.de - MAIOR; m.l.clear()      # o vento o levou para fora, ou ele desce longe: a faixa recomeça aqui
+		while fora > m.folga + m.abre * absf(sb): m.folga *= 2.0; m.abre *= 2.0
+		while sb > m.ate - MAIOR: _procura(m)
+	var q := m.l; var i := q.bsearch(Vector4(tras - m.grossa, 0, 0, 0)); var fim := maxf(sa, sb) + m.grossa
+	if i >= q.size() or q[i].x > fim: return INF
+	var d := Vector2(b.x - a.x, b.z - a.z); var l := d.length(); var best := INF
+	if l < 0.01: return INF
+	var u := d / l
+	while i < q.size() and q[i].x <= fim:
+		var v := q[i]; var e := int(v.y); var rx := bin[e + 3] - a.x; var rz := bin[e + 11] - a.z; var pe := absf(rx * u.y - rz * u.x); i += 1
+		if pe > v.z: continue
+		var al := rx * u.x + rz * u.y; var t := al / l
+		if al < 0.0 or al > l or t >= best: continue
+		var kd: Dictionary = kinds[_order[int(v.w)]]
+		if _bate(kd, e, pe, lerpf(a.y, b.y, t) - bin[e + 7]): best = t; m.que = "pedra" if kd.g == "pedra" else "tronco"
+	return best
+
+## Bago que atravessou um animal e ficou muito atrás dos outros, onde a faixa já não vale: confere a mata toda em volta, como a bala.
+func _ray_atrasado(m: Mata, a: Vector3, b: Vector3) -> float:
+	var x := ray(a, b)
+	if x.is_empty(): return INF
+	m.que = "pedra" if kinds[x.kind].g == "pedra" else "tronco"; return x.t
+
+## Põe na lista o próximo trecho da faixa.
+func _procura(m: Mata) -> void:
+	var s0 := m.ate; var s1 := s0 + TRECHO; m.ate = s1; var g := m.folga + m.abre * maxf(absf(s0), absf(s1)) + MAIOR; var p := m.o + m.u * s0; var q := m.o + m.u * s1; var novas := PackedVector4Array()
+	for iz in range(clampi(floori((minf(p.z, q.z) - g - H0) / CELL), 0, 63), clampi(floori((maxf(p.z, q.z) + g - H0) / CELL), 0, 63) + 1):
+		for ix in range(clampi(floori((minf(p.x, q.x) - g - H0) / CELL), 0, 63), clampi(floori((maxf(p.x, q.x) + g - H0) / CELL), 0, 63) + 1):
+			for n in _order.size():
+				var kd: Dictionary = kinds[_order[n]]; var k: float = kd.tiro
+				if k <= 0.0: continue
+				var c: PackedInt32Array = kd.cel; var o: int = kd.off
+				for i in range(c[iz * 64 + ix], c[iz * 64 + ix + 1]):
+					var e := o + i * 12; var rx := bin[e + 3] - m.o.x; var rz := bin[e + 11] - m.o.z; var s := rx * m.u.x + rz * m.u.z
+					if s < s0 or s >= s1: continue
+					var pe := absf(rx * m.lado.x + rz * m.lado.z) - m.folga - m.abre * absf(s)
+					if pe > MAIOR: continue
+					var r := Vector3(bin[e + 1], bin[e + 5], bin[e + 9]).length() * k
+					if pe < r: novas.append(Vector4(s, e, r, n)); m.grossa = maxf(m.grossa, r)
+	novas.sort(); m.l.append_array(novas)
