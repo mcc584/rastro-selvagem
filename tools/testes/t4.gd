@@ -47,13 +47,13 @@ func roda() -> void:
 	pf.d.equip[0] = "serrana"; pf.d.lunetas.append("luneta_media"); pf.montar("serrana", "luneta_media"); pf.d.mun["3006_sp"] = 40; pf.d.usa_mun["serrana"] = "3006_sp"; pf.d.carreg["serrana"] = 5; e.reequipar(); e.sacar(0, true); var f: Node = j.fauna; var alvo: RefCounted = null
 	var po := Vector3.ZERO
 	for b: RefCounted in f.todos:
-		if not b.f.sp in ["cervo", "pantaneiro", "cudo"] or b.morto() or b.sumido: continue
+		if not b.f.sp in ["cervo", "pantaneiro", "cudo"] or b.morto() or b.sumido or j.land.slope(b.pos.x, b.pos.z) > 0.15: continue      # em barranco, a bala no pulmão bate antes no chão
 		alvo = b
 		for k in 48:
 			var an := k * TAU / 24.0; var q := Vector3(alvo.pos.x + cos(an) * (85.0 if k < 24 else 62.0), 0, alvo.pos.z + sin(an) * (85.0 if k < 24 else 62.0)); q.y = j.land.height(q.x, q.z)
-			# a linha do tiro, e não só a da vista, precisa estar sem tronco nem pedra, com folga de um palmo para cada lado; e o chão, abaixo dela até o pulmão de um bicho deitado: uma lombada no meio parava a bala
+			# a linha do tiro, e não só a da vista, precisa estar sem tronco nem pedra, com folga para cada lado, de palmo em palmo: tronco fino cabia entre três linhas; e o chão, abaixo dela até o pulmão de um bicho deitado: uma lombada no meio parava a bala
 			var peito: Vector3 = alvo.pos + Vector3(0, alvo.alt * 0.72, 0); var folga := Vector3(-sin(an), 0, cos(an)) * 0.4; var livre := true
-			for s: float in [-1.0, 0.0, 1.0]: if not j.flora.ray(q + Vector3(0, 1.6, 0), peito + folga * s).is_empty(): livre = false
+			for s in range(-4, 5): if not j.flora.ray(q + Vector3(0, 1.6, 0), peito + folga * s * 0.25).is_empty(): livre = false
 			if livre and j.land.ray(q + Vector3(0, 1.45, 0), alvo.pos + Vector3(0, alvo.alt * 0.33, 0), 0.5) == INF and not na_frente(f.todos, alvo, q) and j.land.depth(q.x, q.z) < -0.3 and j._a_vista(q + Vector3(0, 1.6, 0), alvo.pos + Vector3(0, alvo.alt * 0.8, 0)): po = q; break
 		if po != Vector3.ZERO: break
 	ok(alvo != null, "achar o alvo"); if alvo == null: return
