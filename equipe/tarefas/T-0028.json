@@ -9,9 +9,9 @@
 	"origem": "programador",
 	"chave": "a-conta-de-tiros-certos-do-diario-soma-duas-vezes-um-disparo-de-chumbo",
 	"criada": "2026-12-25T02:30:00Z",
-	"atualizada": "2026-12-25T02:30:00Z",
-	"status": "PENDENTE",
-	"pulso": null,
+	"atualizada": "2026-12-25T19:48:25Z",
+	"status": "EM EXECUÇÃO",
+	"pulso": "2026-12-25T19:48:25Z",
 	"agente_id": null,
 	"arquivos": [],
 	"resultado": "",
@@ -23,6 +23,21 @@
 			"quando": "2026-12-25T02:30:00Z",
 			"por": "programador",
 			"oque": "criada"
+		},
+		{
+			"quando": "2026-12-25T19:47:44Z",
+			"por": "gerente",
+			"oque": "Critérios de aceite. 1) Caso novo no bagos, sem sorteio, repetindo o sinal acertou da balística: o mesmo número de tiro em dois quadros de física soma 1 em stats.acertos; dois números no mesmo quadro somam 2; os dois misturados em dois quadros somam 2. Os dois primeiros têm de falhar no código de hoje. 2) Com voo de verdade, de 34 a 40 m, de 0,25 em 0,25 m, chumbo grosso e fino: sobe um por disparo que acertou. Um tiro que fere dois animais soma 1. 3) As 296 conferências de hoje continuam certas em cada mapa."
+		},
+		{
+			"quando": "2026-12-25T19:47:44Z",
+			"por": "gerente",
+			"oque": "Por que não basta repetir a 40 m: pela conta de voo, sem rodar o jogo, a essa distância o chumbo grosso chega em dois quadros em 2% a 70% dos disparos, conforme o animal, e o fino nunca. Feita junto com a T-0034, que leva a reserva das duas (scripts/jogo.gd, quedas.gd e bagos.gd): a fila recusa duas em andamento com o mesmo arquivo."
+		},
+		{
+			"quando": "2026-12-25T19:48:25Z",
+			"por": "programador",
+			"oque": "PENDENTE → EM EXECUÇÃO"
 		}
 	]
 }

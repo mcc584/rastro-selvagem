@@ -2,8 +2,12 @@
 
 Gerada por `node tools/equipe/fila.mjs`; não edite aqui. Cada tarefa inteira está em `equipe/tarefas/`. O passo a passo da rodada está em `.claude/skills/rodada/SKILL.md`.
 
-## PENDENTE
+## EM EXECUÇÃO
 - **T-0035** Perto de um bando grande, cada bago de chumbo confere todos os animais desenhados e o quadro pesa (média, `fisica`)
+- **T-0028** A conta de tiros certos do diário soma duas vezes um disparo de chumbo (baixa, `programador`)
+- **T-0034** Quando o anfitrião desmaia, os animais que atacavam os amigos também desistem (baixa, `programador`)
+
+## PENDENTE
 - **T-0012** Pacote que nem o Godot entende enche o registro do anfitrião (baixa, `seguranca`)
 - **T-0014** Barraca e torre que o amigo já tinha guardadas não aparecem para os outros (baixa, `rede`)
 - **T-0017** Amigo aceito pode dizer que feriu mais do que a arma permite e ficar com o prêmio (baixa, `rede`)
@@ -11,12 +15,10 @@ Gerada por `node tools/equipe/fila.mjs`; não edite aqui. Cada tarefa inteira es
 - **T-0021** Bandos que param no mesmo lugar ficam um dentro do outro por alguns segundos (baixa, `animais`)
 - **T-0022** O teste chumbo falha por pressa quando a máquina está ocupada (baixa, `rede`)
 - **T-0026** O gancho diz "Teste registrado" a quem só leu o arquivo da bateria (baixa, `codigo`)
-- **T-0028** A conta de tiros certos do diário soma duas vezes um disparo de chumbo (baixa, `programador`)
 - **T-0029** No mapa, a torre que eu montei diz "Já mapeada." sem ter anotado zona nenhuma (baixa, `interface`)
 - **T-0030** Quem é desligado na porta antes de entrar lê que o anfitrião encerrou a caçada (baixa, `rede`)
 - **T-0032** Tronco caído não para bala nem chumbo (baixa, `fisica`)
 - **T-0033** Quem já mordeu e foge de um tiro às vezes ainda anda por cima do caçador (baixa, `animais`)
-- **T-0034** Quando o anfitrião desmaia, os animais que atacavam os amigos também desistem (baixa, `programador`)
 
 ## CONCLUÍDA (21)
 - **T-0016** Quem acaba de entrar e fere um bicho bravo causa erro no registro do anfitrião (baixa, `animais`): Quem acaba de entrar e fere um animal bravo não causa mais erro no anfitrião: o animal foge na hora e a ferida continua sendo de quem atirou. A pista estava certa: Jogo.entrou, só no anfitrião, agora põe o amigo na tabel

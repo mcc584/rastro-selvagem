@@ -5,13 +5,17 @@
 	"prioridade": "MÉDIA",
 	"agente": "fisica",
 	"depende": [],
-	"reserva": [],
+	"reserva": [
+		"scripts/balistica.gd",
+		"scripts/fauna.gd",
+		"tools/testes/t10.gd"
+	],
 	"origem": "fisica",
 	"chave": "perto-de-um-bando-grande-cada-bago-de-chumbo-confere-todos-os-animais-desenhados-e-o-quadr",
 	"criada": "2026-12-25T15:14:51Z",
-	"atualizada": "2026-12-25T15:14:51Z",
-	"status": "PENDENTE",
-	"pulso": null,
+	"atualizada": "2026-12-25T19:48:25Z",
+	"status": "EM EXECUÇÃO",
+	"pulso": "2026-12-25T19:48:25Z",
 	"agente_id": null,
 	"arquivos": [],
 	"resultado": "",
@@ -23,6 +27,21 @@
 			"quando": "2026-12-25T15:14:51Z",
 			"por": "fisica",
 			"oque": "criada"
+		},
+		{
+			"quando": "2026-12-25T19:47:44Z",
+			"por": "gerente",
+			"oque": "Critérios de aceite. 1) Custo: roteiro da descrição, código antigo e novo no mesmo processo, mediana de 5 ou mais. Serra e Pantanal, com 60 e com 480 bagos: no máximo 60% do tempo de hoje (3,2 e 25 ms; 3,1 e 26 ms). Savana: não piora mais de 5%. 2) Mesmo resultado: caso novo no t10, nos três mapas, 100 disparos ou mais por mapa: cada bago, em cada quadro, acerta o mesmo animal no mesmo ponto que Fauna.raio, com animal correndo, dois em fila e jacaré onde houver. Zero diferenças. 3) Fauna.raio(a, b) continua igual para hud.gd, jogo.gd e t4.gd; bagos, t4 e fauna passam nos três mapas sem serem editados."
+		},
+		{
+			"quando": "2026-12-25T19:47:44Z",
+			"por": "gerente",
+			"oque": "Cuidados, só da leitura do código. Os animais andam durante o voo, e o bago que atravessa um animal desvia até 0,03 rad: lista feita uma vez por disparo precisa de folga para os dois. O bagos.gd troca w.mata por uma vazia e espera que o bago ainda acerte: a lista de animais não pode ficar em Flora.Mata. Nesta rodada o bagos.gd está com a T-0034; o caso novo vai no t10, que já está na bateria tudo."
+		},
+		{
+			"quando": "2026-12-25T19:48:25Z",
+			"por": "fisica",
+			"oque": "PENDENTE → EM EXECUÇÃO"
 		}
 	]
 }

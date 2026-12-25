@@ -5,13 +5,17 @@
 	"prioridade": "BAIXA",
 	"agente": "programador",
 	"depende": [],
-	"reserva": [],
+	"reserva": [
+		"scripts/jogo.gd",
+		"tools/testes/quedas.gd",
+		"tools/testes/bagos.gd"
+	],
 	"origem": "animais",
 	"chave": "quando-o-anfitriao-desmaia-os-animais-que-atacavam-os-amigos-tambem-desistem",
 	"criada": "2026-12-25T14:22:18Z",
-	"atualizada": "2026-12-25T14:22:18Z",
-	"status": "PENDENTE",
-	"pulso": null,
+	"atualizada": "2026-12-25T19:48:25Z",
+	"status": "EM EXECUÇÃO",
+	"pulso": "2026-12-25T19:48:25Z",
 	"agente_id": null,
 	"arquivos": [],
 	"resultado": "",
@@ -23,6 +27,16 @@
 			"quando": "2026-12-25T14:22:18Z",
 			"por": "animais",
 			"oque": "criada"
+		},
+		{
+			"quando": "2026-12-25T19:47:44Z",
+			"por": "gerente",
+			"oque": "Critérios de aceite. 1) Caso novo no quedas, nos três mapas: amigo imitado em fauna.jogadores[2], vivo e a mais de 300 m, com um animal em ATAQUE sobre ele; outro animal ataca o anfitrião, que desmaia. Até 1 s depois de o anfitrião acordar, o animal do amigo segue em ATAQUE com presa 2; o do anfitrião largou antes de ele acordar. Tem de falhar no código de hoje. 2) As 157 conferências de hoje continuam certas em cada mapa. Cuidado: cai() e inteiro() do quedas chamam calma(), que tira todos do ataque; neste caso use e.levar direto. O amigo é imitado, sem rede: dizer isso na entrega. Esta tarefa leva a reserva da T-0028, feita na mesma entrega."
+		},
+		{
+			"quando": "2026-12-25T19:48:25Z",
+			"por": "programador",
+			"oque": "PENDENTE → EM EXECUÇÃO"
 		}
 	]
 }
