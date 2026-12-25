@@ -1,0 +1,71 @@
+{
+	"id": "T-0031",
+	"titulo": "O anfitrião confere quem bate antes de aceitar a conexão",
+	"descricao": "Pedido do dono, antes da próxima versão. A sala passa a usar uma porta própria (scripts/porta.gd) no lugar da do motor, só no anfitrião. Quem entra não muda: 1.1.1 e 1.1.2 continuam entrando, sem mensagem nova e com VERSAO 1. Aceitar se: redes, internet, intruso, lotada, saida, chumbo e cheia.sh passam; partida misturada com a 1.1.2 passa; o custo por quadro do anfitrião com sete amigos não piora mais de 5%.",
+	"prioridade": "ALTA",
+	"agente": "rede",
+	"depende": [],
+	"reserva": [
+		"scripts/porta.gd",
+		"scripts/rede.gd",
+		"tools/testes/chumbo.gd",
+		"tools/testes/intruso.gd",
+		"tools/testes/lotada.gd",
+		"tools/testes/porta.gd"
+	],
+	"origem": "dono",
+	"chave": "o-anfitriao-confere-quem-bate-antes-de-aceitar-a-conexao",
+	"criada": "2026-12-25T06:44:27Z",
+	"atualizada": "2026-12-25T07:40:45Z",
+	"status": "CONCLUÍDA",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [],
+	"resultado": "O anfitrião confere quem bate antes de aceitar a conexão. Nada muda para quem entra: 1.1.1 e 1.1.2 continuam entrando. Com gente batendo sem parar, a resposta para os amigos caiu de 50 para 16 ms.",
+	"testes": [
+		{
+			"quando": "2026-12-25T07:30:10Z",
+			"oque": "cheia.sh savana: PASSOU, 124 certos; partida misturada com a 1.1.2: lotada 40 e chumbo 109 certos, 0 errados; redes: passaram",
+			"ok": true
+		},
+		{
+			"quando": "2026-12-25T07:40:45Z",
+			"oque": "APROVADO: 70 testes passaram, 0 falharam (equipe/portao.sh tudo, 2026-12-25)",
+			"ok": true
+		}
+	],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2026-12-25T06:44:27Z",
+			"por": "dono",
+			"oque": "criada"
+		},
+		{
+			"quando": "2026-12-25T06:44:27Z",
+			"por": "rede",
+			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2026-12-25T07:30:10Z",
+			"por": "rede",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: O anfitrião confere quem bate antes de aceitar a conexão. Nada muda para quem entra: 1.1.1 e 1.1.2 continuam entrando. Com gente batendo sem parar, a resposta para os amigos caiu de 50 para 16 ms."
+		},
+		{
+			"quando": "2026-12-25T07:30:10Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2026-12-25T07:30:10Z",
+			"por": "equipe",
+			"oque": "seguranca aprovou na primeira revisão: comparada com a do motor mensagem por mensagem, em todos os modos e canais, até 3 MB."
+		},
+		{
+			"quando": "2026-12-25T07:40:45Z",
+			"por": "equipe",
+			"oque": "EM TESTES → CONCLUÍDA"
+		}
+	]
+}

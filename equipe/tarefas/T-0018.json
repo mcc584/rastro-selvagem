@@ -9,13 +9,24 @@
 	"origem": "seguranca",
 	"chave": "dois-que-saem-no-mesmo-quadro-deixam-linhas-de-erro-no-registro-do-anfitriao",
 	"criada": "2026-12-24T09:08:27Z",
-	"atualizada": "2026-12-24T09:08:27Z",
-	"status": "PENDENTE",
+	"atualizada": "2026-12-25T07:40:45Z",
+	"status": "CONCLUÍDA",
 	"pulso": null,
 	"agente_id": null,
 	"arquivos": [],
-	"resultado": "",
-	"testes": [],
+	"resultado": "Resolvida pela T-0031: nada mais é mandado a quem acabou de sair. Sete amigos saindo no mesmo instante deixam zero linhas de erro.",
+	"testes": [
+		{
+			"quando": "2026-12-25T07:40:45Z",
+			"oque": "lotada savana, conferência nova dos sete que saem juntos: 39 certos, 0 errados",
+			"ok": true
+		},
+		{
+			"quando": "2026-12-25T07:40:45Z",
+			"oque": "APROVADO: 70 testes passaram, 0 falharam (equipe/portao.sh tudo, 2026-12-25)",
+			"ok": true
+		}
+	],
 	"recusas": 0,
 	"vezes": 1,
 	"historico": [
@@ -23,6 +34,26 @@
 			"quando": "2026-12-24T09:08:27Z",
 			"por": "seguranca",
 			"oque": "criada"
+		},
+		{
+			"quando": "2026-12-25T07:40:45Z",
+			"por": "rede",
+			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2026-12-25T07:40:45Z",
+			"por": "rede",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: Resolvida pela T-0031: nada mais é mandado a quem acabou de sair. Sete amigos saindo no mesmo instante deixam zero linhas de erro."
+		},
+		{
+			"quando": "2026-12-25T07:40:45Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2026-12-25T07:40:45Z",
+			"por": "equipe",
+			"oque": "EM TESTES → CONCLUÍDA"
 		}
 	]
 }

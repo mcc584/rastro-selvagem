@@ -350,6 +350,7 @@
 					],
 					"arquivos": [
 						"scripts/rede.gd",
+						"scripts/porta.gd",
 						"scripts/compasso.gd"
 					],
 					"testes": [

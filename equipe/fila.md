@@ -8,7 +8,6 @@ Gerada por `node tools/equipe/fila.mjs`; não edite aqui. Cada tarefa inteira es
 - **T-0014** Barraca e torre que o amigo já tinha guardadas não aparecem para os outros (baixa, `rede`)
 - **T-0016** Quem acaba de entrar e fere um bicho bravo causa erro no registro do anfitrião (baixa, `animais`)
 - **T-0017** Amigo aceito pode dizer que feriu mais do que a arma permite e ficar com o prêmio (baixa, `rede`)
-- **T-0018** Dois que saem no mesmo quadro deixam linhas de erro no registro do anfitrião (baixa, `rede`)
 - **T-0020** O teste de três jogadores falha por pressa quando a internet imitada é ruim (baixa, `rede`)
 - **T-0021** Bandos que param no mesmo lugar ficam um dentro do outro por alguns segundos (baixa, `animais`)
 - **T-0022** O teste chumbo falha por pressa quando a máquina está ocupada (baixa, `rede`)
@@ -18,7 +17,9 @@ Gerada por `node tools/equipe/fila.mjs`; não edite aqui. Cada tarefa inteira es
 - **T-0029** No mapa, a torre que eu montei diz "Já mapeada." sem ter anotado zona nenhuma (baixa, `interface`)
 - **T-0030** Quem é desligado na porta antes de entrar lê que o anfitrião encerrou a caçada (baixa, `rede`)
 
-## CONCLUÍDA (16)
+## CONCLUÍDA (18)
+- **T-0018** Dois que saem no mesmo quadro deixam linhas de erro no registro do anfitrião (baixa, `rede`): Resolvida pela T-0031: nada mais é mandado a quem acabou de sair. Sete amigos saindo no mesmo instante deixam zero linhas de erro.
+- **T-0031** O anfitrião confere quem bate antes de aceitar a conexão (alta, `rede`): O anfitrião confere quem bate antes de aceitar a conexão. Nada muda para quem entra: 1.1.1 e 1.1.2 continuam entrando. Com gente batendo sem parar, a resposta para os amigos caiu de 50 para 16 ms.
 - **T-0013** Sala cheia: o nono amigo lê que ninguém respondeu (média, `rede`): Com oito na sala, quem tenta entrar lê na hora que ela está cheia e continua no menu; antes esperava 9 s e lia que ninguém respondeu. Quem tem a 1.1.1 ou a 1.1.2 lê o mesmo, se o anfitrião atualizou.
 - **T-0015** Cada bago de chumbo conta como um tiro na colheita (média, `programador`, depois de T-0010): Um disparo de chumbo conta como um tiro na colheita, por mais bagos que acerte: recebe os 15% e a experiência de um só tiro, entra em Abatidos com um só tiro e cumpre contrato de um só tiro. Dois disparos contam dois, tr
 - **T-0019** No mapa, a barraca de um amigo aparece como "Sua barraca" (baixa, `interface`): No mapa, a barraca que um amigo montou aparece como "Barraca de um amigo", sem nome; a própria continua "Sua barraca". A torre de um amigo aparece como "Torre de um amigo" e não diz mais "Já mapeada."; a própria e as do 
@@ -32,5 +33,3 @@ Gerada por `node tools/equipe/fila.mjs`; não edite aqui. Cada tarefa inteira es
 - **T-0008** Jogo com amigos com atraso de internet de verdade (alta, `principal`): Pela internet, amigos, veículos e animais andam lisos: a hora de quem manda vai no fim de três mensagens que já existiam e scripts/compasso.gd desconta o balanço. Quem sai some logo, mesmo com pacote perdido; quem entra 
 - **T-0009** O teste do disco cheio não roda na máquina do GitHub (alta, `principal`): O teste tenta dois jeitos de simular o disco cheio e, se o sistema não deixar nenhum, diz que não conferiu em vez de acusar o jogo. O aviso do vigia se encerra sozinho quando volta a passar.
 - **T-0001** O progresso não se perde nem impede o jogo de abrir (crítica, `seguranca`): Três cópias do progresso (a principal, a anterior e a de quando o jogo abriu), arquivo danificado guardado à parte com aviso no menu, nova tentativa sozinha com o disco cheio, e a saída só diz que guardou quando guardou.
-- **T-0002** Desmaiar, dormir, viajar, escada e veículo, um no meio do outro (alta, `testes`): Ninguém mais fica preso na tela escura, sentado em nada ou puxado de volta para a torre; não dá para levar embora o veículo com um amigo dentro nem dormir com uma fera atacando.
-- **T-0003** Animais do mesmo bando ficam um dentro do outro (alta, `bugs`): Sobreposição dentro do bando caiu de 1 a 5% para 0,02 a 0,7% das medidas, e perto do caçador de 30 a 38% para 3 a 8%, sem custar mais por quadro. O jacaré tinha ficado lento para morder e foi corrigido na conferência.

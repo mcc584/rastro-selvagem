@@ -261,6 +261,7 @@
 		"area": "Jogo com até 8 amigos: conexão, sincronização e quem decide o quê",
 		"arquivos": [
 			"scripts/rede.gd",
+			"scripts/porta.gd",
 			"tools/testes/mp.gd",
 			"scripts/compasso.gd",
 			"tools/testes/atraso.py",

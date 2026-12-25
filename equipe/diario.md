@@ -60,3 +60,8 @@
   - T-0013, `rede`: quem bate em sala cheia lê na hora que ela está cheia; antes esperava 9 s e lia que ninguém respondeu. Recusada uma vez por `seguranca`, só pelos textos dos comentários; o código não mudou. Teste novo `lotada`.
   - T-0019, `interface`: no mapa, a barraca e a torre de um amigo aparecem com o nome certo. Aceita na primeira revisão.
   - Abertas: T-0026 a T-0030. Não verificado: dois computadores em casas diferentes e o .exe.
+- 2026-12-25 07:30 UTC, APROVADO (tudo): T-0031: o anfitrião confere quem bate antes de aceitar a conexão. 70 passaram, 0 falharam.
+- 2026-12-25, pedido do dono, terminado no lugar da rodada das 07:37 UTC.
+  - T-0031, sessão da equipe com revisão de `seguranca`: o anfitrião confere quem bate antes de aceitar a conexão (`scripts/porta.gd`). Nada muda para quem entra; partida misturada com a 1.1.2 passou. Aceita na primeira revisão. O portão parou uma vez na auditoria: o verificador de código solto não conhecia as funções que o motor chama na conexão; agora conhece.
+  - T-0018 resolvida junto: vários saindo ao mesmo tempo não enchem mais o registro de erros.
+  - Não verificado: Windows e dois computadores em casas diferentes.
