@@ -2,20 +2,23 @@
 
 Gerada por `node tools/equipe/fila.mjs`; não edite aqui. Cada tarefa inteira está em `equipe/tarefas/`. O passo a passo da rodada está em `.claude/skills/rodada/SKILL.md`.
 
-## PENDENTE
+## EM EXECUÇÃO
 - **T-0027** Chumbo atravessa tronco e pedra: só o primeiro bago para (média, `fisica`)
+- **T-0016** Quem acaba de entrar e fere um bicho bravo causa erro no registro do anfitrião (baixa, `animais`)
+- **T-0023** Quem larga o ataque porque o caçador entrou no carro anda para a frente, por cima dele (baixa, `animais`)
+
+## PENDENTE
 - **T-0012** Pacote que nem o Godot entende enche o registro do anfitrião (baixa, `seguranca`)
 - **T-0014** Barraca e torre que o amigo já tinha guardadas não aparecem para os outros (baixa, `rede`)
-- **T-0016** Quem acaba de entrar e fere um bicho bravo causa erro no registro do anfitrião (baixa, `animais`)
 - **T-0017** Amigo aceito pode dizer que feriu mais do que a arma permite e ficar com o prêmio (baixa, `rede`)
 - **T-0020** O teste de três jogadores falha por pressa quando a internet imitada é ruim (baixa, `rede`)
 - **T-0021** Bandos que param no mesmo lugar ficam um dentro do outro por alguns segundos (baixa, `animais`)
 - **T-0022** O teste chumbo falha por pressa quando a máquina está ocupada (baixa, `rede`)
-- **T-0023** Quem larga o ataque porque o caçador entrou no carro anda para a frente, por cima dele (baixa, `animais`)
 - **T-0026** O gancho diz "Teste registrado" a quem só leu o arquivo da bateria (baixa, `codigo`)
 - **T-0028** A conta de tiros certos do diário soma duas vezes um disparo de chumbo (baixa, `programador`)
 - **T-0029** No mapa, a torre que eu montei diz "Já mapeada." sem ter anotado zona nenhuma (baixa, `interface`)
 - **T-0030** Quem é desligado na porta antes de entrar lê que o anfitrião encerrou a caçada (baixa, `rede`)
+- **T-0032** Tronco caído não para bala nem chumbo (baixa, `fisica`)
 
 ## CONCLUÍDA (18)
 - **T-0018** Dois que saem no mesmo quadro deixam linhas de erro no registro do anfitrião (baixa, `rede`): Resolvida pela T-0031: nada mais é mandado a quem acabou de sair. Sete amigos saindo no mesmo instante deixam zero linhas de erro.

@@ -9,9 +9,9 @@
 	"origem": "seguranca",
 	"chave": "quem-acaba-de-entrar-e-fere-um-bicho-bravo-causa-erro-no-registro-do-anfitriao",
 	"criada": "2026-12-24T08:31:11Z",
-	"atualizada": "2026-12-24T09:08:27Z",
-	"status": "PENDENTE",
-	"pulso": null,
+	"atualizada": "2026-12-25T13:48:02Z",
+	"status": "EM EXECUÇÃO",
+	"pulso": "2026-12-25T13:48:02Z",
 	"agente_id": null,
 	"arquivos": [],
 	"resultado": "",
@@ -28,6 +28,16 @@
 			"quando": "2026-12-24T09:08:27Z",
 			"por": "equipe",
 			"oque": "seguranca: mesma causa na T-0010. Quem fere antes de constar em fauna.jogadores (até 0,11 s depois de entrar) é tratado como quem já saiu em Fauna._abre_lugar e pode perder o lugar: 6 de 150 entradas de cinco em cinco, nenhuma esperando 0,25 s. Se Jogo.entrou já preencher fauna.jogadores, os dois somem."
+		},
+		{
+			"quando": "2026-12-25T13:47:01Z",
+			"por": "gerente",
+			"oque": "Critérios de aceite. 1) Caso novo no teste intruso: _oi, _cheguei, eu_estou junto do animal e feriu no mesmo quadro, 10 entradas, com animal de peri 1 e de peri 2 a menos de 75 m. Zero erros no registro do anfitrião, e o animal foge ou ataca nas 10. O caso tem de falhar no código de hoje (17 erros em 6 entradas). 2) Repetir a medida anotada em 24/12: 150 entradas de cinco em cinco, ferindo ao entrar, e ninguém perde o lugar (eram 6). 3) intruso, chumbo e fauna passam com os limites atuais, um teste de rede por vez e com a máquina livre. Conserto provável, lido e não rodado: Jogo.entrou, só no anfitrião, já preencher fauna.jogadores. Cobre o intervalo todo, porque feriu só é aceito depois de eu_estou, que exige o boneco criado ali; fauna.gd não precisa mudar. Reserva: nenhuma nesta tarefa. scripts/jogo.gd e tools/testes/intruso.gd ficam na T-0023: com reservas separadas o gancho recusa a edição do mesmo agente."
+		},
+		{
+			"quando": "2026-12-25T13:48:02Z",
+			"por": "animais",
+			"oque": "PENDENTE → EM EXECUÇÃO"
 		}
 	]
 }

@@ -1,0 +1,28 @@
+{
+	"id": "T-0032",
+	"titulo": "Tronco caído não para bala nem chumbo",
+	"descricao": "Por leitura, sem rodar: em scripts/flora.gd, a função ray zera o raio da planta \"tronco\" (o tronco caído), então nenhum projétil para nela; o caçador esbarra, porque solids dá colisão. São 3060 na serra, 1636 no Pantanal e 381 na savana. A conta de ray é por círculo, que não serve para um tronco deitado. Para repetir: animal parado atrás de um tronco caído, tiro na altura do tronco. Prova: bala e chumbo param no tronco, e tiro por cima dele passa.",
+	"prioridade": "BAIXA",
+	"agente": "fisica",
+	"depende": [],
+	"reserva": [],
+	"origem": "gerente",
+	"chave": "tronco-caido-nao-para-bala-nem-chumbo",
+	"criada": "2026-12-25T13:46:49Z",
+	"atualizada": "2026-12-25T13:46:49Z",
+	"status": "PENDENTE",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [],
+	"resultado": "",
+	"testes": [],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2026-12-25T13:46:49Z",
+			"por": "gerente",
+			"oque": "criada"
+		}
+	]
+}

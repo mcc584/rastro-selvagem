@@ -5,13 +5,18 @@
 	"prioridade": "BAIXA",
 	"agente": "animais",
 	"depende": [],
-	"reserva": [],
+	"reserva": [
+		"scripts/fauna.gd",
+		"scripts/jogo.gd",
+		"tools/testes/juntos.gd",
+		"tools/testes/intruso.gd"
+	],
 	"origem": "animais",
 	"chave": "quem-larga-o-ataque-porque-o-cacador-entrou-no-carro-anda-para-a-frente-por-cima-dele",
 	"criada": "2026-12-24T19:52:28Z",
-	"atualizada": "2026-12-24T19:52:35Z",
-	"status": "PENDENTE",
-	"pulso": null,
+	"atualizada": "2026-12-25T13:48:02Z",
+	"status": "EM EXECUÇÃO",
+	"pulso": "2026-12-25T13:48:02Z",
 	"agente_id": null,
 	"arquivos": [],
 	"resultado": "",
@@ -28,6 +33,16 @@
 			"quando": "2026-12-24T19:52:35Z",
 			"por": "animais",
 			"oque": "Correção da medida: foram 16 bandos (6 de búfalo, 5 de leão e 5 de facócero), e não 14; o código antigo comparado é o de antes da T-0007 (depois da T-0010), não o da 1.1.1."
+		},
+		{
+			"quando": "2026-12-25T13:47:01Z",
+			"por": "gerente",
+			"oque": "Critérios de aceite. 1) Caso novo no teste juntos: o caçador entra no carro com os animais já atacando de perto. Nos 5 s seguintes, o corpo de nenhum (a cápsula do juntos) cobre o ponto do caçador, com pelo menos 120 animais largando na savana: com 40, como na medida de 24/12 (2 em 40), zero ainda sairia por sorte 1 vez em 8. O caso tem de falhar no código de hoje. 2) Vale também para quem ainda não mordeu (_de_frente hoje exige golpes > 0) e para o caçador caído, que passa pela mesma linha de _atacar. 3) juntos, fauna e t4 passam nos três mapas com os limites atuais: passo de lado ou de ré até 2,0 m/s, presos depois de largar até 5%. Reserva: scripts/fauna.gd, tools/testes/juntos.gd e, para a T-0016 na mesma entrega, scripts/jogo.gd (de programador) e tools/testes/intruso.gd."
+		},
+		{
+			"quando": "2026-12-25T13:48:02Z",
+			"por": "animais",
+			"oque": "PENDENTE → EM EXECUÇÃO"
 		}
 	]
 }

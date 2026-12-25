@@ -5,13 +5,17 @@
 	"prioridade": "MÉDIA",
 	"agente": "fisica",
 	"depende": [],
-	"reserva": [],
+	"reserva": [
+		"scripts/balistica.gd",
+		"scripts/flora.gd",
+		"tools/testes/bagos.gd"
+	],
 	"origem": "programador",
 	"chave": "chumbo-atravessa-tronco-e-pedra:-so-o-primeiro-bago-para",
 	"criada": "2026-12-25T02:30:00Z",
-	"atualizada": "2026-12-25T02:30:00Z",
-	"status": "PENDENTE",
-	"pulso": null,
+	"atualizada": "2026-12-25T13:48:02Z",
+	"status": "EM EXECUÇÃO",
+	"pulso": "2026-12-25T13:48:02Z",
 	"agente_id": null,
 	"arquivos": [],
 	"resultado": "",
@@ -23,6 +27,21 @@
 			"quando": "2026-12-25T02:30:00Z",
 			"por": "programador",
 			"oque": "criada"
+		},
+		{
+			"quando": "2026-12-25T13:47:01Z",
+			"por": "gerente",
+			"oque": "Critérios de aceite. 1) Bago para onde a bala para, na forma de Flora.ray: caso novo no teste bagos, nos três mapas, com tronco de pé e com pedra entre o cano e o animal, chumbo grosso, chumbo fino e bala; nenhum projétil cuja linha bate no tronco ou na pedra fere o animal. O caso tem de falhar no código de hoje. 2) Sem planta no caminho nada muda: mesmas sementes, mesmos bagos no alvo antes e depois, a 8, 20 e 40 m. Bago que passa ao lado do tronco segue. Dano, abertura e número de bagos não mudam. 3) Custo de Balistica._physics_process no pior quadro, antes e depois, na mata mais fechada da serra, máquina livre, bagos batendo em tronco: até 1 ms a mais com 60 bagos e até 4 ms a mais com 480 (oito disparos juntos; o t10 já usa perto de 4 dos 8 ms). 4) No máximo um som de impacto por disparo, como hoje. Dizer na entrega quantos bagos chegam ao alvo na mata fechada, antes e depois, a 10, 20 e 40 m."
+		},
+		{
+			"quando": "2026-12-25T13:47:01Z",
+			"por": "gerente",
+			"oque": "Custo: chamar Flora.ray por bago não serve. Contado nos dados da serra, sem rodar o jogo, cada chamada percorre 744 plantas (mediana; até 1426): 60 bagos dão 45 mil por quadro e 480 dão 357 mil. A até 1,5 m da linha do tiro, na mata fechada, há em média 1 e no máximo 4. Uma busca por disparo basta, e cada bago confere só essas. Tronco caído fica fora: hoje não para nem a bala (T-0032). Reserva: scripts/balistica.gd, scripts/flora.gd (de mundo, só a busca por disparo) e tools/testes/bagos.gd."
+		},
+		{
+			"quando": "2026-12-25T13:48:02Z",
+			"por": "fisica",
+			"oque": "PENDENTE → EM EXECUÇÃO"
 		}
 	]
 }
