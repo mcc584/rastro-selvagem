@@ -8,8 +8,9 @@ signal ataque(jogador: int, dano: float, b: Bicho)
 signal mudou(b: Bicho)                        # morte, ferimento ou renascimento (para a rede)
 const VER := 640.0
 const LONGE := 780.0
-const BAGOS := 120                            # feridas em um animal a partir das quais o bago só soma na última igual: cada tiro de chumbo fino são 60
+const BAGOS := 120                            # feridas em um animal a partir das quais outra só soma na última igual
 const FERIRAM := 9                            # números de jogador guardados por animal: os oito da sala e o 0, que junta quem já saiu. Com 20 munições, no máximo 120 + 9 x 20 feridas
+const CICLO := 0.4                            # segundos: nenhuma espingarda atira duas vezes em menos tempo, nem com todas as habilidades
 const AVISO := 0.2                            # segundos entre dois avisos de ferida do mesmo animal
 const AVISOS := 250.0                         # avisos de ferida por segundo, somando todos os animais
 const NA_RODA := 12.0                         # metros do jogador: daqui para dentro quem ataca, ou acabou de atacar, não passa por dentro de ninguém do bando
@@ -25,6 +26,7 @@ var todos: Array[Bicho] = []
 var bandos: Array = []
 var jogadores := {}                           # id -> {pos, vis, som, cheiro, chao, vivo, agua, nivel}
 var meu_id := 1
+var disparos := {}                            # amigo -> os últimos tiros de chumbo dele, do mais novo ao mais velho: [número, munição, hora em ms]
 var rastro: Node = null
 var sorte := 0.0
 var _na_tela: Array[Bicho] = []
@@ -525,12 +527,13 @@ static func ferimento(a: Bicho, h: Dictionary, mun: String, v: float) -> Diction
 ## Conta aos amigos agora. Morte, colheita e renascimento vêm direto aqui; ferida espera a vez em _avisos, junto com as outras do mesmo animal.
 func _avisa(a: Bicho) -> void: _avisos[a.id] = [maxf(AVISO, _avisos.size() / AVISOS), false]; mudou.emit(a)
 
-## Guarda uma ferida. Com `ate` ou mais na lista, soma na última do mesmo jogador com a mesma munição: ficam os órgãos e a maior distância, que é o que a colheita e o sangue no chão usam.
+## Guarda uma ferida. Os bagos do mesmo tiro são uma só: a colheita conta feridas, e cada uma vale um tiro. Com `ate` ou mais na lista, qualquer uma soma na
+## última do mesmo jogador com a mesma munição. Ficam os órgãos e a maior distância, que é o que a colheita e o sangue no chão usam.
 static func _junta(l: Array, w: Dictionary, ate: int) -> void:
-	var i := l.size() - 1 if l.size() >= ate else -1
-	while i >= 0 and (l[i].quem != w.quem or l[i].mun != w.mun): i -= 1
+	var i := l.size() - 1; var cheia := l.size() >= ate
+	while i >= 0 and (l[i].quem != w.quem or l[i].mun != w.mun or not cheia and (l[i].tiro != w.tiro or w.tiro == 0)): i -= 1
 	if i < 0: l.append(w); return
-	var v: Dictionary = l.pop_at(i); var o: Dictionary = v.o.duplicate(); o.merge(w.o); l.append({"o": o, "mun": w.mun, "dist": maxf(v.dist, w.dist), "quem": w.quem})
+	var v: Dictionary = l.pop_at(i); var o: Dictionary = v.o.duplicate(); o.merge(w.o); l.append({"o": o, "mun": w.mun, "dist": maxf(v.dist, w.dist), "quem": w.quem, "tiro": w.tiro})
 
 ## Abre lugar para mais um número de jogador. Quem sai e volta ganha outro: sem isto as listas crescem a cada entrada. O que era de quem já saiu passa ao 0,
 ## com o maior dano entre eles e não a soma, senão dois que saíram tirariam o animal de quem ficou e fez mais que cada um.
@@ -538,13 +541,28 @@ func _abre_lugar(a: Bicho) -> void:
 	var sai := 0; var m := INF
 	for j: int in a.danos: var v := float(a.danos[j]) + (1e6 if jogadores.has(j) else 0.0); if j != 0 and v < m: m = v; sai = j
 	a.danos[0] = maxf(a.danos.get(0, 0.0), a.danos[sai]); a.danos.erase(sai); var dele := a.feridas.filter(func(w: Dictionary) -> bool: return w.quem == sai); a.feridas = a.feridas.filter(func(w: Dictionary) -> bool: return w.quem != sai)
-	for w: Dictionary in dele: _junta(a.feridas, {"o": w.o, "mun": w.mun, "dist": w.dist, "quem": 0}, BAGOS)
+	for w: Dictionary in dele: _junta(a.feridas, {"o": w.o, "mun": w.mun, "dist": w.dist, "quem": 0, "tiro": w.tiro}, BAGOS)
 
-## Aplica o ferimento (só no anfitrião).
-func ferir(a: Bicho, r: Dictionary, mun: String, quem: int, de: Vector3, dist: float) -> void:
+## Um amigo atirou chumbo. Cada bago dele que acertar vem depois, em uma mensagem que não diz de qual tiro é: quem descobre é _tiro_de().
+func disparou(quem: int, mun: String, n: int) -> void:
+	if not Armas.MUN[mun].has("bagos"): return
+	var l: Array = disparos.get_or_add(quem, []); l.push_front([n, mun, Time.get_ticks_msec()]); if l.size() > 8: l.pop_back()
+
+## Número do tiro de onde veio a ferida que um amigo mandou; 0 para bala, que já é uma ferida só. As mensagens chegam na ordem em que saíram, então o bago é
+## do último tiro. Só de muito longe, quando ele voa por mais tempo que o ciclo da arma, pode ser de um anterior: vale o que chegou mais perto da hora em
+## que o bago saiu do cano.
+func _tiro_de(quem: int, mun: String, dist: float) -> int:
+	var l: Array = disparos.get(quem, []).filter(func(q: Array) -> bool: return q[1] == mun); if l.is_empty(): return 0
+	var voo := Balistica.demora(mun, dist); var saiu := Time.get_ticks_msec() - voo * 1000.0; var i := 0
+	for k in range(1, mini(l.size(), int(voo / CICLO) + 1)): if absf(l[k][2] - saiu) < absf(l[i][2] - saiu): i = k
+	return l[i][0]
+
+## Aplica o ferimento (só no anfitrião). `tiro` é o número do disparo; de um amigo ele não vem.
+func ferir(a: Bicho, r: Dictionary, mun: String, quem: int, de: Vector3, dist: float, tiro := 0) -> void:
 	if a.morto() or a.sumido: return
+	if tiro == 0: tiro = _tiro_de(quem, mun, dist)
 	while not a.danos.has(quem) and a.danos.size() >= (FERIRAM if a.danos.has(0) else FERIRAM - 1): _abre_lugar(a)
-	_junta(a.feridas, {"o": r.orgaos, "mun": mun, "dist": dist, "quem": quem}, BAGOS); a.hemo += r.hemo; a.danos[quem] = float(a.danos.get(quem, 0.0)) + float(r.hemo) + (1.0 if r.morte else 0.0); a.dono = quem; a.ameaca = de; a.alerta = 1.6
+	_junta(a.feridas, {"o": r.orgaos, "mun": mun, "dist": dist, "quem": quem, "tiro": tiro}, BAGOS); a.hemo += r.hemo; a.danos[quem] = float(a.danos.get(quem, 0.0)) + float(r.hemo) + (1.0 if r.morte else 0.0); a.dono = quem; a.ameaca = de; a.alerta = 1.6
 	if a.t_ferido < 0.0: a.t_ferido = 0.0
 	if r.morte: _morrer(a)
 	else:

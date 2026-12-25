@@ -2,7 +2,7 @@ class_name Balistica
 extends Node3D
 ## Projéteis em voo: arrasto, gravidade e vento, e tudo o que eles podem acertar.
 
-signal acertou(q: Dictionary)          # {b, r, mun, dist, p, dir, quem}: só dos tiros deste jogador
+signal acertou(q: Dictionary)          # {b, r, mun, dist, p, dir, quem, tiro}: só dos tiros deste jogador
 signal impacto(tipo: String, p: Vector3)
 const PASSO := 1.0 / 240.0
 var land: Land
@@ -12,6 +12,8 @@ var fauna: Fauna
 var fx: Efeitos
 var voos: Array = []
 var flechas: Array = []                # flechas fincadas que dá para pegar de volta: {no, mun}
+var tiros := 0                         # disparos desta caçada, os meus e os dos amigos: cada um tem o seu número
+static var _anda := {}                 # munição -> metros já andados em cada PASSO dos primeiros 3 s de voo
 
 class Voo extends RefCounted:
 	var p: Vector3
@@ -26,16 +28,26 @@ class Voo extends RefCounted:
 	var furou := {}
 	var no: Node3D
 	var bago := false
+	var tiro := 0
 
 func setup(l: Land, fl: Flora, c: Ceu, fa: Fauna, e: Efeitos) -> void: land = l; flora = fl; ceu = c; fauna = fa; fx = e
 
-## Dispara. dir já inclui a elevação do cano. meu=false desenha o tiro de outro jogador sem ferir.
-func disparar(o: Vector3, dir: Vector3, mun: String, quem: int, meu: bool, disp := 0.0, semente := 0, forca := 1.0) -> void:
-	var q: Dictionary = Armas.MUN[mun]; var n := int(q.get("bagos", 1)); var r := RandomNumberGenerator.new(); r.seed = semente if semente != 0 else randi(); var lado := dir.cross(Vector3.UP).normalized() if absf(dir.y) < 0.98 else Vector3.RIGHT; var cima := lado.cross(dir)
+## Dispara e devolve o número do tiro. dir já inclui a elevação do cano. meu=false desenha o tiro de outro jogador sem ferir.
+func disparar(o: Vector3, dir: Vector3, mun: String, quem: int, meu: bool, disp := 0.0, semente := 0, forca := 1.0) -> int:
+	var q: Dictionary = Armas.MUN[mun]; var n := int(q.get("bagos", 1)); var r := RandomNumberGenerator.new(); r.seed = semente if semente != 0 else randi(); var lado := dir.cross(Vector3.UP).normalized() if absf(dir.y) < 0.98 else Vector3.RIGHT; var cima := lado.cross(dir); tiros += 1
 	for i in n:
-		var ab := deg_to_rad(float(q.get("abre", 0.0))) if n > 1 else deg_to_rad(disp); var a := r.randf() * TAU; var k := sqrt(r.randf()) * ab; var w := Voo.new(); w.o = o; w.p = o; w.v = (dir + (lado * cos(a) + cima * sin(a)) * tan(k)).normalized() * float(q.v0) * forca * r.randfn(1.0, 0.004); w.mun = mun; w.cb = q.cb; w.quem = quem; w.meu = meu; w.bago = n > 1 and i > 0
+		var ab := deg_to_rad(float(q.get("abre", 0.0))) if n > 1 else deg_to_rad(disp); var a := r.randf() * TAU; var k := sqrt(r.randf()) * ab; var w := Voo.new(); w.o = o; w.p = o; w.v = (dir + (lado * cos(a) + cima * sin(a)) * tan(k)).normalized() * float(q.v0) * forca * r.randfn(1.0, 0.004); w.mun = mun; w.cb = q.cb; w.quem = quem; w.meu = meu; w.bago = n > 1 and i > 0; w.tiro = tiros
 		if q.has("flecha"): w.no = ArmaLib.make("flecha"); add_child(w.no); w.no.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; _alinhar(w)
 		voos.append(w)
+	return tiros
+
+## Segundos que o bago leva para chegar a essa distância, sem vento.
+static func demora(mun: String, dist: float) -> float:
+	if not _anda.has(mun):
+		var l := PackedFloat32Array(); var p := Vector3.ZERO; var v := Vector3(0, 0, -float(Armas.MUN[mun].v0))
+		while l.size() < 720: l.append(p.length()); var n := Armas.passo(p, v, Vector3.ZERO, Armas.MUN[mun].cb, PASSO); p = n[0]; v = n[1]
+		_anda[mun] = l
+	return (_anda[mun] as PackedFloat32Array).bsearch(dist) * PASSO
 
 func _alinhar(w: Voo) -> void:
 	var d := w.v.normalized(); w.no.global_transform = Transform3D(Basis.looking_at(d, Vector3.UP if absf(d.y) < 0.98 else Vector3.RIGHT), w.p)
@@ -71,7 +83,7 @@ func _voar(w: Voo, dt: float) -> bool:
 		var bi: Bicho = hb.b; var p: Vector3 = hb.p; var dist := w.o.distance_to(p); var vel := w.v.length(); var dir := seg / L; w.furou[bi.id] = true
 		if fx: fx.sangue(p, -dir * 0.6 + Vector3(0, 0.5, 0), 0.8 if w.bago else 1.2)
 		impacto.emit("carne", p); var r := Fauna.ferimento(bi, hb, w.mun, vel)
-		if w.meu: acertou.emit({"b": bi, "r": r, "mun": w.mun, "dist": dist, "p": p, "dir": dir, "quem": w.quem, "osso": hb.osso})
+		if w.meu: acertou.emit({"b": bi, "r": r, "mun": w.mun, "dist": dist, "p": p, "dir": dir, "quem": w.quem, "osso": hb.osso, "tiro": w.tiro})
 		var larg: float = float(hb.sai) - float(hb.t)
 		if Armas.MUN[w.mun].has("flecha") or r.prof < larg - 0.01: _fim(w); return true
 		w.p = p + dir * (larg + 0.05); w.v = w.v * clampf(1.0 - larg / maxf(r.prof / 0.75, 0.05), 0.25, 0.8); w.v = w.v.rotated(Vector3.UP, randf_range(-0.03, 0.03))

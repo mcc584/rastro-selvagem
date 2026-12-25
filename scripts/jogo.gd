@@ -188,15 +188,15 @@ func rede_tiro(o: Vector3, dir: Vector3, mun: String, arma: String, sem: int, fo
 
 ## Tiro de outro jogador: desenha, faz barulho e (no anfitrião) assusta os bichos.
 func tiro_de(id: int, o: Vector3, dir: Vector3, mun: String, arma: String, sem: int, forca: float, disp: float, abafa: bool) -> void:
-	bal.disparar(o, dir, mun, id, false, disp, sem, forca); var q: Dictionary = Armas.ARMAS[arma]; var p := o
+	var n := bal.disparar(o, dir, mun, id, false, disp, sem, forca); var q: Dictionary = Armas.ARMAS[arma]; var p := o
 	if bonecos.has(id): p = bonecos[id].boca()
 	if q.tipo != "arco": fx.tiro(p, dir, 1.0)
-	Som.tiro(arma, abafa, o, false); if chefe: fauna.barulho(o, float(q.som) * (0.5 if abafa else 1.0), id)
+	Som.tiro(arma, abafa, o, false); if chefe: fauna.disparou(id, mun, n); fauna.barulho(o, float(q.som) * (0.5 if abafa else 1.0), id)
 
 func _acertou(q: Dictionary) -> void:
 	var b: Bicho = q.b; var r: Dictionary = q.r; Perfil.d.stats.acertos = int(Perfil.d.stats.acertos) + (0 if alvo_tiro.get("tq", -1) == Engine.get_physics_frames() else 1); alvo_tiro = {"p": q.p, "t": 600.0, "sp": b.f.sp, "id": b.id, "ger": b.ger, "tq": Engine.get_physics_frames()}; rastro.seguindo = b.id
 	var o: Dictionary = r.orgaos; hud.acerto(b, float(q.dist), not o.is_empty()); Som.tocar_em("carne", q.p, 0.0, 180.0)
-	if chefe: fauna.ferir(b, r, q.mun, meu_id, eu.global_position, q.dist)
+	if chefe: fauna.ferir(b, r, q.mun, meu_id, eu.global_position, q.dist, q.tiro)
 	else: Rede.feriu.rpc_id(1, b.id, b.ger, {"orgaos": o, "hemo": r.hemo, "morte": r.morte}, q.mun, float(q.dist), eu.global_position)
 
 func _impacto(tipo: String, p: Vector3) -> void: Som.impacto(tipo, p, eu.cam.global_position)
@@ -303,7 +303,8 @@ func _colher(b: Bicho) -> void:
 func colheita_de(i: int, quem: int) -> void:
 	var b := fauna.todos[i]
 	if not b.morto() or b.sumido: return
-	var dados := {"id": i, "f": b.f, "fe": b.feridas.duplicate(true), "seg": 0.0 if b.t_ferido < 0.0 else b.t_ferido, "dono": b.dono, "quem": quem, "danos": b.danos.duplicate(), "p": b.pos, "lados": b.clip}
+	var fe := b.feridas.map(func(w: Dictionary) -> Dictionary: return {"o": w.o, "mun": w.mun, "dist": w.dist, "quem": w.quem})      # sem o número do tiro, que só vale aqui: a mensagem é a de sempre
+	var dados := {"id": i, "f": b.f, "fe": fe, "seg": 0.0 if b.t_ferido < 0.0 else b.t_ferido, "dono": b.dono, "quem": quem, "danos": b.danos.duplicate(), "p": b.pos, "lados": b.clip}
 	fauna.colher(i)
 	if Rede.online: Rede.colheita.rpc(dados)
 	else: colheita(dados)
@@ -536,6 +537,7 @@ func saiu(id: int) -> void:
 		for s: int in v.ocupa.keys(): if v.ocupa[s] == id: banco_ok(k, -1, id); if chefe: v.assumir(true)
 		if v.dono == id and v.motorista == 0 and v.ocupa.is_empty(): tirar_veiculo(k)
 	if bonecos.has(id): bonecos[id].queue_free(); bonecos.erase(id); fauna.jogadores.erase(id)
+	fauna.disparos.erase(id)
 
 func encerrar() -> void:
 	if not land: return
