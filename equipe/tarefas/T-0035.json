@@ -13,13 +13,28 @@
 	"origem": "fisica",
 	"chave": "perto-de-um-bando-grande-cada-bago-de-chumbo-confere-todos-os-animais-desenhados-e-o-quadr",
 	"criada": "2026-12-25T15:14:51Z",
-	"atualizada": "2026-12-25T19:48:25Z",
-	"status": "EM EXECUÇÃO",
-	"pulso": "2026-12-25T19:48:25Z",
-	"agente_id": null,
-	"arquivos": [],
-	"resultado": "",
-	"testes": [],
+	"atualizada": "2026-12-25T20:52:05Z",
+	"status": "CONCLUÍDA",
+	"pulso": null,
+	"agente_id": "a6298aefc0314ac46",
+	"arquivos": [
+		"scripts/balistica.gd",
+		"scripts/fauna.gd",
+		"tools/testes/t10.gd"
+	],
+	"resultado": "Atirar de espingarda perto de um bando grande pesa bem menos enquanto o chumbo voa: com 60 bagos, o quadro cai de 3,6 para 1,1 ms na serra, de 3,2 para 1,1 no Pantanal e de 1,6 para 0,9 na savana. O que o tiro acerta não muda: mesmos animais, mesmos pontos, mesmo ferimento. A travada do quadro em que o chumbo chega ao animal continua (T-0037). Por dentro: a cada quadro, cada disparo separa os animais que os bagos dele alcançam, e Fauna.raio ganhou um terceiro parâmetro, opcional, com essa lista.",
+	"testes": [
+		{
+			"quando": "2026-12-25T20:31:54Z",
+			"oque": "tools/testes/rodar.sh t10, N=2, no último commit mais os três arquivos: PASSOU t10 serra, pantanal e savana (9 certos, 0 errados em cada). Caso novo: 456 disparos, 80.552 buscas de bago, 0 diferentes de Fauna.raio entre todos os desenhados; cada bago conferiu em média de 0,4 a 1,0 animal, em vez de 16 a 37",
+			"ok": true
+		},
+		{
+			"quando": "2026-12-25T20:52:05Z",
+			"oque": "APROVADO: 70 testes passaram, 0 falharam (equipe/portao.sh tudo, 2026-12-25)",
+			"ok": true
+		}
+	],
 	"recusas": 0,
 	"vezes": 1,
 	"historico": [
@@ -42,6 +57,36 @@
 			"quando": "2026-12-25T19:48:25Z",
 			"por": "fisica",
 			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2026-12-25T20:31:54Z",
+			"por": "fisica",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: Atirar de espingarda perto de um bando grande pesa bem menos enquanto o chumbo voa: com 60 bagos, o quadro cai de 3,6 para 1,1 ms na serra, de 3,2 para 1,1 no Pantanal e de 1,6 para 0,9 na savana. O q"
+		},
+		{
+			"quando": "2026-12-25T20:31:54Z",
+			"por": "equipe",
+			"oque": "Outros testes, no último commit mais os três arquivos, sem editar nenhum deles: PASSOU bagos serra, pantanal e savana (296 certos, 0 errados em cada); PASSOU fauna serra (2236, 0), pantanal (2304, 0) e savana (2436, 0). t4: na primeira rodada FALHOU na serra (90 certos, 1 errado: acertou o bicho) e passou nos outros dois; na segunda PASSOU nos três (105 certos, 0 errados em cada). Repetido oito vezes na serra, falhou mais uma, na mesma conferência; no código antigo, 0 em 16 nela. É tiro de bala, e a bala não mudou: 1.200 balas com as mesmas sementes, 0 diferentes, e nos dois lugares da falha o código antigo e o novo erram os mesmos 4 tiros de 16. Está na T-0038."
+		},
+		{
+			"quando": "2026-12-25T20:31:54Z",
+			"por": "equipe",
+			"oque": "Custo de Balistica._physics_process(1/60), antigo e novo no mesmo processo, máquina sem outro jogo rodando, mediana de 15, no roteiro da descrição. 60 bagos: serra 3,57 para 1,09 ms (31%), Pantanal 3,24 para 1,11 (34%), savana 1,61 para 0,86 (53%). 480 bagos: serra 28,81 para 8,67 (30%), Pantanal 25,46 para 8,25 (32%), savana 16,32 para 8,46 (52%). Sem nenhum animal desenhado fica de 1% a 3% mais caro (até 0,03 ms por disparo)."
+		},
+		{
+			"quando": "2026-12-25T20:31:54Z",
+			"por": "equipe",
+			"oque": "Mesmo resultado, código antigo contra novo, mesmas sementes e mesmos animais andando: 630 disparos nos três mapas, 19.950 bagos comparados quadro a quadro em posição, velocidade e quem furou, 8.163 acertos comparados em animal, ponto, osso e ferimento, 0 diferentes. Fauna.raio(a, b) de dois argumentos: 24.000 retas de 3 a 1.200 m na serra e no Pantanal, 0 diferentes. O caso novo do t10 falha quando deve: com a balística antiga (conferiu 35 de 35), com a lista feita uma vez por disparo (866 a 1.182 perdidos), sem o avanço do quadro (1.235), só com o primeiro bago (1), com o alcance pela metade (58) e com o jacaré medido como os outros (9 a 21)."
+		},
+		{
+			"quando": "2026-12-25T20:32:22Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2026-12-25T20:52:05Z",
+			"por": "equipe",
+			"oque": "EM TESTES → CONCLUÍDA"
 		}
 	]
 }

@@ -9,13 +9,27 @@
 	"origem": "programador",
 	"chave": "a-conta-de-tiros-certos-do-diario-soma-duas-vezes-um-disparo-de-chumbo",
 	"criada": "2026-12-25T02:30:00Z",
-	"atualizada": "2026-12-25T19:48:25Z",
-	"status": "EM EXECUÇÃO",
-	"pulso": "2026-12-25T19:48:25Z",
+	"atualizada": "2026-12-25T20:52:05Z",
+	"status": "CONCLUÍDA",
+	"pulso": null,
 	"agente_id": null,
-	"arquivos": [],
-	"resultado": "",
-	"testes": [],
+	"arquivos": [
+		"scripts/jogo.gd",
+		"tools/testes/bagos.gd"
+	],
+	"resultado": "Em Tiros certos, no diário, cada disparo que acerta soma um, em qualquer distância e ordem de chegada, também quando fere dois animais. A bala que só fere um continua somando um; a que atravessa e fere dois somava dois e agora soma um. No código, Jogo._acertou guarda os números dos disparos que já contaram, em vez de comparar o quadro de física.",
+	"testes": [
+		{
+			"quando": "2026-12-25T20:09:03Z",
+			"oque": "N=2 rodar.sh quedas bagos t4 t5, em cópia parada (último commit mais jogo.gd, quedas.gd e bagos.gd): bagos 314 certos, 0 errados nos três mapas (as 296 de antes e 18 novas); t4 105 certos, 0 errados nos três. O mesmo bagos com o jogo.gd de antes falha nas novas, nos três mapas: um disparo em dois quadros soma 2, dois no mesmo quadro somam 1, a bala que fere dois soma 2, e de 34 a 40 m de 2 a 4 em 25 disparos somam 2",
+			"ok": true
+		},
+		{
+			"quando": "2026-12-25T20:52:05Z",
+			"oque": "APROVADO: 70 testes passaram, 0 falharam (equipe/portao.sh tudo, 2026-12-25)",
+			"ok": true
+		}
+	],
 	"recusas": 0,
 	"vezes": 1,
 	"historico": [
@@ -38,6 +52,26 @@
 			"quando": "2026-12-25T19:48:25Z",
 			"por": "programador",
 			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2026-12-25T20:09:03Z",
+			"por": "programador",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: Em Tiros certos, no diário, cada disparo que acerta soma um, em qualquer distância e ordem de chegada, também quando fere dois animais. A bala que só fere um continua somando um; a que atravessa e fer"
+		},
+		{
+			"quando": "2026-12-25T20:09:03Z",
+			"por": "programador",
+			"oque": "Os dois números misturados em dois quadros já davam 2 no código de antes, por acaso (um por quadro): esse caso protege a correção, não prova o erro. Prova de rascunho com dois jogos de verdade na savana, no diário do amigo, 25 disparos de cada chumbo: agora +25 e +25; com o código de antes, +27 e +29. A conta já gravada nos perfis não muda. O bagos tem uma falha ocasional antiga, a bala rente ao tronco: T-0036."
+		},
+		{
+			"quando": "2026-12-25T20:09:39Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2026-12-25T20:52:05Z",
+			"por": "equipe",
+			"oque": "EM TESTES → CONCLUÍDA"
 		}
 	]
 }

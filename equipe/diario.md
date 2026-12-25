@@ -71,3 +71,11 @@
   - T-0023, `animais`: quem larga o ataque porque o caçador entrou no carro ou caiu recua sem passar por cima dele (de 50 em 1.138 para 0 em 1.130, nos três mapas). Aceita na primeira revisão.
   - T-0016, `animais`: ferir um animal bravo no instante em que se entra na sala não dá mais erro no anfitrião. Aceita na primeira revisão.
   - Abertas: T-0032 a T-0035. Não verificado: nada foi visto na tela, nem no Windows.
+- 2026-12-25 20:40 UTC, APROVADO (tudo): T-0035: chumbo mais leve perto de bando; T-0034: desmaio do anfitrião não salva o amigo; T-0028: tiros certos, um por disparo; T-0036 e T-0038: dois testes que falhavam por sorteio. 70 passaram, 0 falharam.
+- 2026-12-25, rodada das 19:37 UTC.
+  - T-0035, `fisica`: chumbo no ar perto de um bando custa um terço por quadro na serra e no Pantanal (28,8 para 8,7 ms e 25,5 para 8,3 ms com oito disparos) e metade na savana, com os mesmos acertos. Aceita na primeira revisão. O quadro em que os bagos chegam ao bando continua pesado (T-0037).
+  - T-0034, `programador`: o desmaio do anfitrião não faz mais desistir os animais que atacam os amigos. Aceita na primeira revisão.
+  - T-0028, `programador`: "Tiros certos" soma um por disparo que acerta, mesmo quando fere dois animais. Aceita na primeira revisão.
+  - T-0036, sessão da equipe: o `bagos` falhava por sorteio, com a bala raspando no tronco; 0 de 180 depois.
+  - T-0038, sessão da equipe: o `t4` falhava por sorteio, por barranco e por tronco fino na linha. Devolvida uma vez: a primeira entrega tinha o número errado (27 de 27, quando foram 26) e uma causa por achar. Depois, 40 de 40.
+  - Aberta: T-0037. Não verificado: nada foi visto na tela, nem no Windows.

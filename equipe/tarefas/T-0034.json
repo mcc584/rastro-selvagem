@@ -13,13 +13,27 @@
 	"origem": "animais",
 	"chave": "quando-o-anfitriao-desmaia-os-animais-que-atacavam-os-amigos-tambem-desistem",
 	"criada": "2026-12-25T14:22:18Z",
-	"atualizada": "2026-12-25T19:48:25Z",
-	"status": "EM EXECUÇÃO",
-	"pulso": "2026-12-25T19:48:25Z",
-	"agente_id": null,
-	"arquivos": [],
-	"resultado": "",
-	"testes": [],
+	"atualizada": "2026-12-25T20:52:05Z",
+	"status": "CONCLUÍDA",
+	"pulso": null,
+	"agente_id": "a4e9f7add576cf2ba",
+	"arquivos": [
+		"scripts/jogo.gd",
+		"tools/testes/quedas.gd"
+	],
+	"resultado": "Quando o anfitrião desmaia, só larga quem estava atrás dele. O animal que atacava ou espreitava um amigo continua atrás do amigo. No código, saiu de Jogo._desmaiou o laço que soltava todos: Fauna._atacar já larga quem caiu, no ataque e na espreita, em até 0,2 s, e o anfitrião só acorda depois de 1,9 s.",
+	"testes": [
+		{
+			"quando": "2026-12-25T20:09:03Z",
+			"oque": "N=2 rodar.sh quedas bagos t4 t5, em cópia parada (último commit mais jogo.gd, quedas.gd e bagos.gd): quedas 167 certos, 0 errados nos três mapas (as 157 de antes e 10 novas); t5, que também desmaia, 136 certos, 0 errados nos três. O mesmo quedas com o jogo.gd de antes: 165 certos, 2 errados em cada mapa, os dois animais do amigo largando quando o anfitrião acorda (1,93 s)",
+			"ok": true
+		},
+		{
+			"quando": "2026-12-25T20:52:05Z",
+			"oque": "APROVADO: 70 testes passaram, 0 falharam (equipe/portao.sh tudo, 2026-12-25)",
+			"ok": true
+		}
+	],
 	"recusas": 0,
 	"vezes": 1,
 	"historico": [
@@ -37,6 +51,26 @@
 			"quando": "2026-12-25T19:48:25Z",
 			"por": "programador",
 			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2026-12-25T20:09:03Z",
+			"por": "programador",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: Quando o anfitrião desmaia, só larga quem estava atrás dele. O animal que atacava ou espreitava um amigo continua atrás do amigo. No código, saiu de Jogo._desmaiou o laço que soltava todos: Fauna._ata"
+		},
+		{
+			"quando": "2026-12-25T20:09:03Z",
+			"por": "programador",
+			"oque": "O amigo do quedas é imitado (só a posição em fauna.jogadores[2], sem rede). Fora do projeto, uma prova de rascunho com dois jogos de verdade na savana, amigo a 1251 m: com o código novo o anfitrião acorda em 1,9 s e o leão morde o amigo em 13,2 s; com o de antes o leão larga o amigo em 1,9 s e não morde em 16 s. Só na savana, uma vez cada."
+		},
+		{
+			"quando": "2026-12-25T20:09:39Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2026-12-25T20:52:05Z",
+			"por": "equipe",
+			"oque": "EM TESTES → CONCLUÍDA"
 		}
 	]
 }

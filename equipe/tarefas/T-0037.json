@@ -1,0 +1,28 @@
+{
+	"id": "T-0037",
+	"titulo": "Quando o chumbo chega no animal, um quadro custa de 19 a 32 ms",
+	"descricao": "Medido na T-0035, sem tela, um disparo de 60 bagos de 12_chumbo no maior bando do mapa, mediana de 15: o quadro em que o tiro chega custa 31,5 ms na serra, 18,7 no Pantanal e 23,4 na savana; com oito disparos juntos, 213, 136 e 85 ms. Um quadro a 60 por segundo tem 16,7 ms. Antes da T-0035 era igual ou pouco pior (34,2, 19,4 e 24,5). Quase tudo é Bicho.raio, em scripts/bicho.gd: no quadro mais caro, 8,2 de 8,9 ms sem os efeitos. Ele gasta de 0,43 a 0,52 ms por reta nas 13 espécies medidas, porque testa os 401 a 407 elipsoides dos 30 ossos para cada bago que passa a até 2,3 vezes a altura do animal. Para repetir: desligar o _physics_process da balística, disparar 12_chumbo no bando a uns 40 m e cronometrar 12 quadros de 1/60. Caminho provável, não testado: uma esfera por osso antes dos elipsoides dele, calculada uma vez por modelo. Prova: a medida antes e depois, e o mesmo osso, ponto e órgãos para as mesmas retas.",
+	"prioridade": "MÉDIA",
+	"agente": "animais",
+	"depende": [],
+	"reserva": [],
+	"origem": "fisica",
+	"chave": "quando-o-chumbo-chega-no-animal-um-quadro-custa-de-19-a-32-ms",
+	"criada": "2026-12-25T20:31:29Z",
+	"atualizada": "2026-12-25T20:31:29Z",
+	"status": "PENDENTE",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [],
+	"resultado": "",
+	"testes": [],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2026-12-25T20:31:29Z",
+			"por": "fisica",
+			"oque": "criada"
+		}
+	]
+}

@@ -1,0 +1,64 @@
+{
+	"id": "T-0036",
+	"titulo": "O bagos falha às vezes: a bala rente ao tronco raspa nele",
+	"descricao": "Do teste, não do jogo. Em barrados() (tools/testes/bagos.gd), o ângulo rente ao tronco é o primeiro, de 0,002 em 0,002 rad, em que Flora.ray deixa passar. Quando sobra folga de menos de 0,03 mrad, o desvio do voo encosta a bala no tronco e falha uma conferência como \"3006_sp rente a abeto_a: [0, 3, 3]\". Medido na serra com o teste e o código do commit eb4ffaf, só variando a pose do animal: 3 de 60 vezes; folga mínima 0,003 e mediana 0,9 mrad. Apareceu também em 1 de 5 rodadas inteiras do bagos na serra, durante a T-0028. Caminho provável, não testado: somar 0,0005 rad ao ângulo achado. Prova: 60 poses seguidas sem falha, e o chumbo rente ainda com parte dos bagos parada no tronco.",
+	"prioridade": "BAIXA",
+	"agente": "programador",
+	"depende": [],
+	"reserva": [],
+	"origem": "programador",
+	"chave": "o-bagos-falha-as-vezes:-a-bala-rente-ao-tronco-raspa-nele",
+	"criada": "2026-12-25T20:08:49Z",
+	"atualizada": "2026-12-25T20:52:05Z",
+	"status": "CONCLUÍDA",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [],
+	"resultado": "O tiro rente à planta no teste bagos tem três milímetros de folga. O jogo não muda.",
+	"testes": [
+		{
+			"quando": "2026-12-25T20:10:16Z",
+			"oque": "60 poses por mapa: 0 falhas em 180, com o chumbo rente ainda parando em parte na planta; sem a folga, 3 de 60 na serra",
+			"ok": true
+		},
+		{
+			"quando": "2026-12-25T20:52:05Z",
+			"oque": "APROVADO: 70 testes passaram, 0 falharam (equipe/portao.sh tudo, 2026-12-25)",
+			"ok": true
+		}
+	],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2026-12-25T20:08:49Z",
+			"por": "programador",
+			"oque": "criada"
+		},
+		{
+			"quando": "2026-12-25T20:09:03Z",
+			"por": "programador",
+			"oque": "Correção: apareceu em 1 de 4 rodadas inteiras do bagos na serra, não em 1 de 5."
+		},
+		{
+			"quando": "2026-12-25T20:10:16Z",
+			"por": "programador",
+			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2026-12-25T20:10:16Z",
+			"por": "programador",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: O tiro rente à planta no teste bagos tem três milímetros de folga. O jogo não muda."
+		},
+		{
+			"quando": "2026-12-25T20:10:16Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2026-12-25T20:52:05Z",
+			"por": "equipe",
+			"oque": "EM TESTES → CONCLUÍDA"
+		}
+	]
+}
