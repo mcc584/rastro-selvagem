@@ -1,0 +1,28 @@
+{
+	"id": "T-0035",
+	"titulo": "Perto de um bando grande, cada bago de chumbo confere todos os animais desenhados e o quadro pesa",
+	"descricao": "Medido sem tela, junto do lugar com mais bichos de cada mapa, igual antes e depois da T-0027: um disparo de 60 bagos custa 3,2 ms por quadro na serra (30 animais desenhados a até 640 m), 3,1 no Pantanal (31) e 2,0 na savana (14); oito disparos juntos custam 25, 26 e 17 ms. Na serra e no Pantanal dois terços são Fauna.raio, que passa por todos os animais desenhados a cada bago e a cada quadro. Para repetir: desligar o _physics_process da balística, soltar 8 disparos de 12_chumbo junto do maior bando e cronometrar _physics_process(1/60). Caminho provável, não testado: separar uma vez por disparo os animais perto da linha, como Flora.ray_bago faz com as plantas. Prova: a medida antes e depois, e os mesmos bagos acertando os mesmos animais com as mesmas sementes.",
+	"prioridade": "MÉDIA",
+	"agente": "fisica",
+	"depende": [],
+	"reserva": [],
+	"origem": "fisica",
+	"chave": "perto-de-um-bando-grande-cada-bago-de-chumbo-confere-todos-os-animais-desenhados-e-o-quadr",
+	"criada": "2026-12-25T15:14:51Z",
+	"atualizada": "2026-12-25T15:14:51Z",
+	"status": "PENDENTE",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [],
+	"resultado": "",
+	"testes": [],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2026-12-25T15:14:51Z",
+			"por": "fisica",
+			"oque": "criada"
+		}
+	]
+}

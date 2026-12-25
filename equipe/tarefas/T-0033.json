@@ -1,0 +1,28 @@
+{
+	"id": "T-0033",
+	"titulo": "Quem já mordeu e foge de um tiro às vezes ainda anda por cima do caçador",
+	"descricao": "Em Fauna.fugir (scripts/fauna.gd), quem estava em ATAQUE volta a golpes 0 e por isso não recua (_de_frente): sai para a frente, virando. Medido sem tela, no código da T-0023, com o atacante posto para fugir logo depois de morder: 2 de 188 passaram por cima do ponto do caçador (savana 2 de 96, serra 0 de 92); a 3 m, antes de morder, 0 de 282. Conserto provável, não rodado: tratar ali quem estava em ATAQUE como quem larga (_larga). Cuidado: recuando ele fica mais tempo na mira. Prova: zero por cima com 120 ou mais em cada mapa, e juntos continua certo.",
+	"prioridade": "BAIXA",
+	"agente": "animais",
+	"depende": [],
+	"reserva": [],
+	"origem": "animais",
+	"chave": "quem-ja-mordeu-e-foge-de-um-tiro-as-vezes-ainda-anda-por-cima-do-cacador",
+	"criada": "2026-12-25T14:22:17Z",
+	"atualizada": "2026-12-25T14:22:17Z",
+	"status": "PENDENTE",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [],
+	"resultado": "",
+	"testes": [],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2026-12-25T14:22:17Z",
+			"por": "animais",
+			"oque": "criada"
+		}
+	]
+}

@@ -65,3 +65,9 @@
   - T-0031, sessão da equipe com revisão de `seguranca`: o anfitrião confere quem bate antes de aceitar a conexão (`scripts/porta.gd`). Nada muda para quem entra; partida misturada com a 1.1.2 passou. Aceita na primeira revisão. O portão parou uma vez na auditoria: o verificador de código solto não conhecia as funções que o motor chama na conexão; agora conhece.
   - T-0018 resolvida junto: vários saindo ao mesmo tempo não enchem mais o registro de erros.
   - Não verificado: Windows e dois computadores em casas diferentes.
+- 2026-12-25 15:44 UTC, APROVADO (tudo): T-0027: chumbo para em tronco e pedra; T-0023: animal não passa por cima de quem entrou no carro; T-0016: ferir logo na entrada não dá erro. 70 passaram, 0 falharam.
+- 2026-12-25, rodada das 13:37 UTC.
+  - T-0027, `fisica`: o chumbo para em tronco em pé e em pedra, como a bala. Na mata fechada da serra, a 40 m, chegam 1,9 de 9 bagos grossos (eram 3,5); em campo aberto nada muda. Uma busca por disparo, até 2 ms a mais com 480 bagos no ar na mediana. Aceita na primeira revisão.
+  - T-0023, `animais`: quem larga o ataque porque o caçador entrou no carro ou caiu recua sem passar por cima dele (de 50 em 1.138 para 0 em 1.130, nos três mapas). Aceita na primeira revisão.
+  - T-0016, `animais`: ferir um animal bravo no instante em que se entra na sala não dá mais erro no anfitrião. Aceita na primeira revisão.
+  - Abertas: T-0032 a T-0035. Não verificado: nada foi visto na tela, nem no Windows.

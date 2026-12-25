@@ -14,13 +14,27 @@
 	"origem": "animais",
 	"chave": "quem-larga-o-ataque-porque-o-cacador-entrou-no-carro-anda-para-a-frente-por-cima-dele",
 	"criada": "2026-12-24T19:52:28Z",
-	"atualizada": "2026-12-25T13:48:02Z",
-	"status": "EM EXECUÇÃO",
-	"pulso": "2026-12-25T13:48:02Z",
-	"agente_id": null,
-	"arquivos": [],
-	"resultado": "",
-	"testes": [],
+	"atualizada": "2026-12-25T15:54:52Z",
+	"status": "CONCLUÍDA",
+	"pulso": null,
+	"agente_id": "a345eb049c175e939",
+	"arquivos": [
+		"scripts/fauna.gd",
+		"tools/testes/juntos.gd"
+	],
+	"resultado": "Quando o caçador entra no carro ou cai no meio de um ataque, quem estava em volta recua de frente para ele, vira e vai embora, tenha mordido ou não. Ninguém mais passa por cima dele: 0 de 1.130 animais nos três mapas (antes 50 de 1.138) e 0 de 4.011 em outros sorteios. Largando todos juntos, também pararam de se atravessar (0,83 a 1,28% das medidas antes, 0,00% agora). Usa o _de_frente e o _recuar da T-0007: eles passam a valer também para quem sai andando, por uma função só (_larga). O que a T-0007 garantiu continua igual em nove combinações de mapa e sorteio, e longe da roda de ataque as posições são idênticas, número por número. Medido em números, não visto na tela.",
+	"testes": [
+		{
+			"quando": "2026-12-25T14:30:06Z",
+			"oque": "rodar.sh juntos fauna t4, N=2: juntos 32 certos e 0 errados nos 3 mapas; fauna 2189, 2308 e 2450 certos e 0 errados; t4 105 certos e 0 errados nos 3 mapas. O teste juntos novo no código de hoje reprova nos 3 mapas: por cima do caçador 15 de 391 na savana, 16 de 347 na serra, 19 de 400 no pantanal",
+			"ok": true
+		},
+		{
+			"quando": "2026-12-25T15:54:52Z",
+			"oque": "APROVADO: 70 testes passaram, 0 falharam (equipe/portao.sh tudo, 2026-12-25)",
+			"ok": true
+		}
+	],
 	"recusas": 0,
 	"vezes": 1,
 	"historico": [
@@ -43,6 +57,26 @@
 			"quando": "2026-12-25T13:48:02Z",
 			"por": "animais",
 			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2026-12-25T14:30:06Z",
+			"por": "animais",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: Quando o caçador entra no carro ou cai no meio de um ataque, quem estava em volta recua de frente para ele, vira e vai embora, tenha mordido ou não. Ninguém mais passa por cima dele: 0 de 1.130 animai"
+		},
+		{
+			"quando": "2026-12-25T14:30:07Z",
+			"por": "animais",
+			"oque": "Para quem revisar. 1) O caso novo do juntos tem régua própria para quem fica preso: menos de 1 m em 2,5 s ou, para quem sai mais devagar que isso, menos da metade do que andaria no próprio passo. Só muda para o jacaré, que vai embora a 0,3 a 0,45 m/s, como antes. Com a régua antiga o pantanal daria 52 de 519 (10%, todos jacarés), e já dava 26 de 519 antes. As fases antigas seguem com a régua antiga. 2) Bicho.golpes agora sai do ataque valendo pelo menos 1: é o sinal de que o animal saiu da roda. 3) Quem sai andando tem 5 s, e não 2,5, antes de poder passar espremido entre os outros. 4) Caçada real sem tela, entrando em um jipe: por cima do caçador 1 de 109 antes e 0 de 113 agora, amostra pequena. 5) Custo da lógica na savana cheia, 4 vezes cada, alternando: média das medianas 650 para 656 us por quadro. 6) Mordidas somadas nas nove combinações: 1.112 e 1.122."
+		},
+		{
+			"quando": "2026-12-25T14:30:44Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2026-12-25T15:54:52Z",
+			"por": "equipe",
+			"oque": "EM TESTES → CONCLUÍDA"
 		}
 	]
 }

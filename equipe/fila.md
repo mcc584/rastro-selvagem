@@ -2,12 +2,8 @@
 
 Gerada por `node tools/equipe/fila.mjs`; não edite aqui. Cada tarefa inteira está em `equipe/tarefas/`. O passo a passo da rodada está em `.claude/skills/rodada/SKILL.md`.
 
-## EM EXECUÇÃO
-- **T-0027** Chumbo atravessa tronco e pedra: só o primeiro bago para (média, `fisica`)
-- **T-0016** Quem acaba de entrar e fere um bicho bravo causa erro no registro do anfitrião (baixa, `animais`)
-- **T-0023** Quem larga o ataque porque o caçador entrou no carro anda para a frente, por cima dele (baixa, `animais`)
-
 ## PENDENTE
+- **T-0035** Perto de um bando grande, cada bago de chumbo confere todos os animais desenhados e o quadro pesa (média, `fisica`)
 - **T-0012** Pacote que nem o Godot entende enche o registro do anfitrião (baixa, `seguranca`)
 - **T-0014** Barraca e torre que o amigo já tinha guardadas não aparecem para os outros (baixa, `rede`)
 - **T-0017** Amigo aceito pode dizer que feriu mais do que a arma permite e ficar com o prêmio (baixa, `rede`)
@@ -19,8 +15,13 @@ Gerada por `node tools/equipe/fila.mjs`; não edite aqui. Cada tarefa inteira es
 - **T-0029** No mapa, a torre que eu montei diz "Já mapeada." sem ter anotado zona nenhuma (baixa, `interface`)
 - **T-0030** Quem é desligado na porta antes de entrar lê que o anfitrião encerrou a caçada (baixa, `rede`)
 - **T-0032** Tronco caído não para bala nem chumbo (baixa, `fisica`)
+- **T-0033** Quem já mordeu e foge de um tiro às vezes ainda anda por cima do caçador (baixa, `animais`)
+- **T-0034** Quando o anfitrião desmaia, os animais que atacavam os amigos também desistem (baixa, `programador`)
 
-## CONCLUÍDA (18)
+## CONCLUÍDA (21)
+- **T-0016** Quem acaba de entrar e fere um bicho bravo causa erro no registro do anfitrião (baixa, `animais`): Quem acaba de entrar e fere um animal bravo não causa mais erro no anfitrião: o animal foge na hora e a ferida continua sendo de quem atirou. A pista estava certa: Jogo.entrou, só no anfitrião, agora põe o amigo na tabel
+- **T-0023** Quem larga o ataque porque o caçador entrou no carro anda para a frente, por cima dele (baixa, `animais`): Quando o caçador entra no carro ou cai no meio de um ataque, quem estava em volta recua de frente para ele, vira e vai embora, tenha mordido ou não. Ninguém mais passa por cima dele: 0 de 1.130 animais nos três mapas (an
+- **T-0027** Chumbo atravessa tronco e pedra: só o primeiro bago para (média, `fisica`): O chumbo agora para no tronco em pé e na pedra, como a bala. Antes só o primeiro bago parava, e os outros feriam o animal através do tronco. Vale também para o disparo de um amigo. Quem atira rente a um tronco perde só o
 - **T-0018** Dois que saem no mesmo quadro deixam linhas de erro no registro do anfitrião (baixa, `rede`): Resolvida pela T-0031: nada mais é mandado a quem acabou de sair. Sete amigos saindo no mesmo instante deixam zero linhas de erro.
 - **T-0031** O anfitrião confere quem bate antes de aceitar a conexão (alta, `rede`): O anfitrião confere quem bate antes de aceitar a conexão. Nada muda para quem entra: 1.1.1 e 1.1.2 continuam entrando. Com gente batendo sem parar, a resposta para os amigos caiu de 50 para 16 ms.
 - **T-0013** Sala cheia: o nono amigo lê que ninguém respondeu (média, `rede`): Com oito na sala, quem tenta entrar lê na hora que ela está cheia e continua no menu; antes esperava 9 s e lia que ninguém respondeu. Quem tem a 1.1.1 ou a 1.1.2 lê o mesmo, se o anfitrião atualizou.
@@ -33,6 +34,3 @@ Gerada por `node tools/equipe/fila.mjs`; não edite aqui. Cada tarefa inteira es
 - **T-0010** Chumbo fino em bicho grande entope a rede (média, `rede`): Tiro de chumbo fino em bicho grande não entope mais a sala, e quem entra e sai trocando de número também não: cada animal guarda no máximo nove números de jogador (os oito da sala e um que junta quem saiu) e até 300 feri
 - **T-0005** Mensagem ruim que chega pela rede (alta, `seguranca`): Quem conecta e não foi aceito não mexe mais em nada da caçada. Mensagem com valor errado, fora da faixa, enorme ou em excesso é ignorada sem erro no registro, no anfitrião e no amigo. Quem abusa por 5 segundos seguidos é
 - **T-0006** Animal que sai do ataque dá um passo de lado rápido demais (média, `animais`): O animal que larga o ataque não escorrega mais de lado. Antes ele saía a 2,4 m/s de lado em quase toda saída e chegava a 7,6 m/s, porque acelerava para a fuga com o passo ainda aberto. Agora ninguém anda de lado nem de r
-- **T-0008** Jogo com amigos com atraso de internet de verdade (alta, `principal`): Pela internet, amigos, veículos e animais andam lisos: a hora de quem manda vai no fim de três mensagens que já existiam e scripts/compasso.gd desconta o balanço. Quem sai some logo, mesmo com pacote perdido; quem entra 
-- **T-0009** O teste do disco cheio não roda na máquina do GitHub (alta, `principal`): O teste tenta dois jeitos de simular o disco cheio e, se o sistema não deixar nenhum, diz que não conferiu em vez de acusar o jogo. O aviso do vigia se encerra sozinho quando volta a passar.
-- **T-0001** O progresso não se perde nem impede o jogo de abrir (crítica, `seguranca`): Três cópias do progresso (a principal, a anterior e a de quando o jogo abriu), arquivo danificado guardado à parte com aviso no menu, nova tentativa sozinha com o disco cheio, e a saída só diz que guardou quando guardou.

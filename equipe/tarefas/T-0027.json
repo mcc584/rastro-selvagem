@@ -13,13 +13,33 @@
 	"origem": "programador",
 	"chave": "chumbo-atravessa-tronco-e-pedra:-so-o-primeiro-bago-para",
 	"criada": "2026-12-25T02:30:00Z",
-	"atualizada": "2026-12-25T13:48:02Z",
-	"status": "EM EXECUÇÃO",
-	"pulso": "2026-12-25T13:48:02Z",
-	"agente_id": null,
-	"arquivos": [],
-	"resultado": "",
-	"testes": [],
+	"atualizada": "2026-12-25T15:54:52Z",
+	"status": "CONCLUÍDA",
+	"pulso": null,
+	"agente_id": "a78f1f2f9c8024f99",
+	"arquivos": [
+		"scripts/balistica.gd",
+		"scripts/flora.gd",
+		"tools/testes/bagos.gd"
+	],
+	"resultado": "O chumbo agora para no tronco em pé e na pedra, como a bala. Antes só o primeiro bago parava, e os outros feriam o animal através do tronco. Vale também para o disparo de um amigo. Quem atira rente a um tronco perde só os bagos que batem nele. Em campo aberto nada mudou: mesmos bagos, mesmo caminho, a 8, 20 e 40 m. Na mata fechada chegam menos bagos ao animal, em média por disparo na serra: chumbo grosso (9) 8,8 para 7,8 a 10 m, 7,8 para 6,4 a 20 m e 3,5 para 1,9 a 40 m; chumbo fino (60) 58,8 para 51,9, 35,5 para 27,9 e 14,6 para 5,9. Tronco caído continua sem parar nada (T-0032).",
+	"testes": [
+		{
+			"quando": "2026-12-25T15:14:51Z",
+			"oque": "tools/testes/rodar.sh bagos, no último commit mais os três arquivos: PASSOU bagos serra, pantanal e savana (296 certos, 0 errados em cada). O mesmo teste no código de antes: FALHOU nos três (268 certos, 25 errados em cada)",
+			"ok": true
+		},
+		{
+			"quando": "2026-12-25T15:43:53Z",
+			"oque": "tools/testes/rodar.sh bagos, no último commit mais os três arquivos: PASSOU bagos serra, pantanal e savana (296 certos, 0 errados em cada). O mesmo teste no código de antes: FALHOU nos três (268 certos, 25 errados em cada)",
+			"ok": true
+		},
+		{
+			"quando": "2026-12-25T15:54:52Z",
+			"oque": "APROVADO: 70 testes passaram, 0 falharam (equipe/portao.sh tudo, 2026-12-25)",
+			"ok": true
+		}
+	],
 	"recusas": 0,
 	"vezes": 1,
 	"historico": [
@@ -42,6 +62,56 @@
 			"quando": "2026-12-25T13:48:02Z",
 			"por": "fisica",
 			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2026-12-25T15:14:51Z",
+			"por": "fisica",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: O chumbo agora para no tronco em pé e na pedra, como a bala. Antes só o primeiro bago parava, e os outros feriam o animal através do tronco. Vale também para o disparo de um amigo. Quem atira rente a "
+		},
+		{
+			"quando": "2026-12-25T15:14:51Z",
+			"por": "fisica",
+			"oque": "Outros testes na versão final: PASSOU t4 serra, pantanal e savana (105 certos, 0 errados em cada); PASSOU fauna serra (2209, 0), pantanal (2310, 0) e savana (2444, 0); chumbo savana 109 certos, 0 errados no anfitrião e 67, 0 no amigo. bagos serra no projeto com as mudanças da T-0016 e da T-0023 juntas: 296 certos, 0 errados."
+		},
+		{
+			"quando": "2026-12-25T15:14:51Z",
+			"por": "fisica",
+			"oque": "Custo de Balistica._physics_process no pior quadro, mata mais fechada da serra, bagos batendo em tronco, mediana de cinco medidas alternadas: 60 bagos 1,27 para 1,38 ms; 480 bagos 8,75 para 10,46 ms (pares de +1,4 a +3,0; um par deu +6,5 com a máquina mais lenta em tudo). O voo inteiro de 480 bagos cai de 80 para 25 ms. Pantanal, 480 bagos: 14,9 para 17,9 ms. Se cada bago chamasse Flora.ray seriam 18 ms com 60 e 146 a 189 com 480. Força bruta na versão final: Flora.ray igual à antiga em 72.776 retas (2.468 com impacto); a lista curta achou a mesma planta que Flora.ray em 438.080 trechos de voo e em 3.108 impactos forçados, com vento fraco e temporal."
+		},
+		{
+			"quando": "2026-12-25T15:24:50Z",
+			"por": "fisica",
+			"oque": "AGUARDANDO REVISÃO → PENDENTE: Medida mais justa, antes e depois no mesmo processo, mostrou que com 480 bagos batendo juntos o quadro sobe 2,1 ms na serra (até 4,3 em 10% dos casos) e 4,9 na savana. Vou cortar o desperdício por bago antes da revisão."
+		},
+		{
+			"quando": "2026-12-25T15:25:07Z",
+			"por": "fisica",
+			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2026-12-25T15:43:53Z",
+			"por": "fisica",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: O chumbo agora para no tronco em pé e na pedra, como a bala. Antes só o primeiro bago parava, e os outros feriam o animal através do tronco. Vale também para o disparo de um amigo. Quem atira rente a "
+		},
+		{
+			"quando": "2026-12-25T15:43:53Z",
+			"por": "fisica",
+			"oque": "Segunda entrega: valem os números daqui, e não os de custo da primeira. Testes: PASSOU t4 serra, pantanal e savana (105 certos, 0 errados em cada); PASSOU fauna serra (2233, 0), pantanal (2307, 0) e savana (2437, 0); chumbo savana 109 certos, 0 errados no anfitrião e 67, 0 no amigo. bagos no projeto junto com as mudanças da T-0016 e da T-0023, pantanal: 296 certos, 0 errados."
+		},
+		{
+			"quando": "2026-12-25T15:43:53Z",
+			"por": "fisica",
+			"oque": "Custo do pior quadro com os bagos batendo juntos em tronco, na mata mais fechada, código antigo e novo no mesmo processo e nos mesmos tiros. Serra: 60 bagos 1,03 para 1,15 ms, 480 bagos 8,2 para 9,0 (diferença mediana 0,7; em 90% dos casos até 2,5). Savana: 0,90 para 1,10 e 7,3 para 9,4 (2,1; até 3,2). Pantanal: 1,87 para 2,06 e 14,8 para 16,7 (2,1; até 4,1, com 12 repetições). O voo inteiro de 480 bagos cai para um terço ou menos. Se cada bago chamasse Flora.ray seriam 18 ms com 60 e 146 a 189 com 480. Força bruta nesta versão: Flora.ray igual à antiga em 99.998 retas (3.441 com impacto); a lista curta achou o mesmo que Flora.ray em 513.871 trechos de voo em temporal e em 2.877 impactos forçados, com vento fraco e temporal."
+		},
+		{
+			"quando": "2026-12-25T15:44:20Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2026-12-25T15:54:52Z",
+			"por": "equipe",
+			"oque": "EM TESTES → CONCLUÍDA"
 		}
 	]
 }

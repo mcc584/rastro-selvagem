@@ -1,0 +1,28 @@
+{
+	"id": "T-0034",
+	"titulo": "Quando o anfitrião desmaia, os animais que atacavam os amigos também desistem",
+	"descricao": "Jogo._desmaiou (scripts/jogo.gd) põe em SAINDO todo animal em ATAQUE ou ESPREITA do mapa, sem olhar quem é a presa (Bicho.presa). Com amigos, o desmaio do anfitrião salva quem estava sendo atacado longe dali. Lido no código, não rodado. Fauna._atacar já larga quem caiu, então o laço parece sobrar. Como repetir: dois jogadores longe um do outro, um animal atacando o amigo, e o anfitrião desmaia. Prova: o animal do amigo continua atacando, e quem atacava o anfitrião larga.",
+	"prioridade": "BAIXA",
+	"agente": "programador",
+	"depende": [],
+	"reserva": [],
+	"origem": "animais",
+	"chave": "quando-o-anfitriao-desmaia-os-animais-que-atacavam-os-amigos-tambem-desistem",
+	"criada": "2026-12-25T14:22:18Z",
+	"atualizada": "2026-12-25T14:22:18Z",
+	"status": "PENDENTE",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [],
+	"resultado": "",
+	"testes": [],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2026-12-25T14:22:18Z",
+			"por": "animais",
+			"oque": "criada"
+		}
+	]
+}

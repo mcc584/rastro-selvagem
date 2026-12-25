@@ -9,13 +9,27 @@
 	"origem": "seguranca",
 	"chave": "quem-acaba-de-entrar-e-fere-um-bicho-bravo-causa-erro-no-registro-do-anfitriao",
 	"criada": "2026-12-24T08:31:11Z",
-	"atualizada": "2026-12-25T13:48:02Z",
-	"status": "EM EXECUÇÃO",
-	"pulso": "2026-12-25T13:48:02Z",
+	"atualizada": "2026-12-25T15:54:52Z",
+	"status": "CONCLUÍDA",
+	"pulso": null,
 	"agente_id": null,
-	"arquivos": [],
-	"resultado": "",
-	"testes": [],
+	"arquivos": [
+		"scripts/jogo.gd",
+		"tools/testes/intruso.gd"
+	],
+	"resultado": "Quem acaba de entrar e fere um animal bravo não causa mais erro no anfitrião: o animal foge na hora e a ferida continua sendo de quem atirou. A pista estava certa: Jogo.entrou, só no anfitrião, agora põe o amigo na tabela dos animais no momento em que ele entra (uma linha); rede.gd, porta.gd e fauna.gd não mudaram por causa disto. Limite: nesse primeiro instante (até 0,11 s) o animal sempre foge e nunca ataca, porque a posição de quem entrou só chega aos animais na passada seguinte.",
+	"testes": [
+		{
+			"quando": "2026-12-25T14:29:46Z",
+			"oque": "rodar.sh intruso, N=1: serra, pantanal e savana, 45 certos e 0 errados em cada. Caso novo: 10 de 10 entradas ferindo no mesmo quadro, 0 erros no registro, 10 de 10 animais reagem na hora, 0 de 20 perdem o lugar na lista. O mesmo teste no código de hoje: 3 erradas (10 erros, 0 de 10 reagem, 10 de 20 perdem o lugar)",
+			"ok": true
+		},
+		{
+			"quando": "2026-12-25T15:54:52Z",
+			"oque": "APROVADO: 70 testes passaram, 0 falharam (equipe/portao.sh tudo, 2026-12-25)",
+			"ok": true
+		}
+	],
 	"recusas": 0,
 	"vezes": 1,
 	"historico": [
@@ -38,6 +52,31 @@
 			"quando": "2026-12-25T13:48:02Z",
 			"por": "animais",
 			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2026-12-25T14:29:46Z",
+			"por": "animais",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: Quem acaba de entrar e fere um animal bravo não causa mais erro no anfitrião: o animal foge na hora e a ferida continua sendo de quem atirou. A pista estava certa: Jogo.entrou, só no anfitrião, agora "
+		},
+		{
+			"quando": "2026-12-25T14:29:46Z",
+			"por": "animais",
+			"oque": "Medida das 150 entradas de cinco em cinco, ferindo no quadro em que entram: antes 100 perdiam o lugar, agora 0. São 100 e não as 6 de 24/12 porque aqui as cinco ferem no mesmo quadro. chumbo savana, uma vez, depois das duas mudanças: 109 certos, 0 errados. Teste novo em tools/testes/intruso.gd: função recem()."
+		},
+		{
+			"quando": "2026-12-25T14:30:06Z",
+			"por": "animais",
+			"oque": "Correção da entrega: o animal fugiu nas 30 vezes medidas (10 por mapa) e não atacou em nenhuma. Até a passada seguinte ele calcula a distância de quem entrou a partir do meio do mapa, então só um animal que esteja perto do meio poderia atacar nesse instante; isto é leitura do código, não medida."
+		},
+		{
+			"quando": "2026-12-25T14:30:44Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2026-12-25T15:54:52Z",
+			"por": "equipe",
+			"oque": "EM TESTES → CONCLUÍDA"
 		}
 	]
 }
