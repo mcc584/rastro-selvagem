@@ -1,0 +1,28 @@
+{
+	"id": "T-0029",
+	"titulo": "No mapa, a torre que eu montei diz \"Já mapeada.\" sem ter anotado zona nenhuma",
+	"descricao": "Por leitura, sem rodar: torre montada por jogador nunca anota zona de caça (scripts/jogo.gd, _subir só conta as torres do mapa), mas a ficha da própria torre em scripts/tela_mapa.gd, no ramo \"torre\", diz \"Já mapeada.\". Na torre de um amigo essa linha já saiu na T-0019. Para repetir: montar uma torre, abrir o mapa e clicar nela. Conserto provável: não mostrar a linha quando a torre tem `obra`. O t8 já clica na torre própria pelo mapa e hoje só confere o título.",
+	"prioridade": "BAIXA",
+	"agente": "interface",
+	"depende": [],
+	"reserva": [],
+	"origem": "interface",
+	"chave": "no-mapa-a-torre-que-eu-montei-diz-ja-mapeada-sem-ter-anotado-zona-nenhuma",
+	"criada": "2026-12-25T03:04:23Z",
+	"atualizada": "2026-12-25T03:04:23Z",
+	"status": "PENDENTE",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [],
+	"resultado": "",
+	"testes": [],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2026-12-25T03:04:23Z",
+			"por": "interface",
+			"oque": "criada"
+		}
+	]
+}

@@ -30,3 +30,6 @@
 {"quando":"2026-12-25T00:32:02Z","mapa":"serra","codigo":0,"abrir_s":1.9,"quadro_ms":3.06,"memoria_mb":1046,"segundos":10,"nucleos":4,"erros":0}
 {"quando":"2026-12-25T00:32:13Z","mapa":"pantanal","codigo":0,"abrir_s":1.6,"quadro_ms":2.92,"memoria_mb":1000,"segundos":11,"nucleos":4,"erros":0}
 {"quando":"2026-12-25T00:32:24Z","mapa":"savana","codigo":0,"abrir_s":1.6,"quadro_ms":3.01,"memoria_mb":982,"segundos":11,"nucleos":4,"erros":0}
+{"quando":"2026-12-25T01:39:12Z","mapa":"serra","codigo":0,"abrir_s":1.2,"quadro_ms":2.04,"memoria_mb":855,"segundos":7,"nucleos":4,"erros":0}
+{"quando":"2026-12-25T01:39:19Z","mapa":"pantanal","codigo":0,"abrir_s":1.1,"quadro_ms":2.06,"memoria_mb":828,"segundos":7,"nucleos":4,"erros":0}
+{"quando":"2026-12-25T01:39:27Z","mapa":"savana","codigo":0,"abrir_s":1.1,"quadro_ms":1.83,"memoria_mb":809,"segundos":7,"nucleos":4,"erros":0}

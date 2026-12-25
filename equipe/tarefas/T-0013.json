@@ -13,14 +13,34 @@
 	"origem": "teste",
 	"chave": "sala-cheia:-o-nono-amigo-le-que-ninguem-respondeu",
 	"criada": "2026-12-24T07:43:25Z",
-	"atualizada": "2026-12-25T01:47:55Z",
-	"status": "EM EXECUÇÃO",
-	"pulso": "2026-12-25T01:47:55Z",
-	"agente_id": null,
-	"arquivos": [],
-	"resultado": "",
-	"testes": [],
-	"recusas": 0,
+	"atualizada": "2026-12-25T03:40:23Z",
+	"status": "CONCLUÍDA",
+	"pulso": null,
+	"agente_id": "a2a55c93c20ef95b0",
+	"arquivos": [
+		"tools/testes/lotada.gd",
+		"scripts/rede.gd",
+		"tools/testes/cheia.gd"
+	],
+	"resultado": "Com oito na sala, quem tenta entrar lê na hora que ela está cheia e continua no menu; antes esperava 9 s e lia que ninguém respondeu. Quem tem a 1.1.1 ou a 1.1.2 lê o mesmo, se o anfitrião atualizou.",
+	"testes": [
+		{
+			"quando": "2026-12-25T02:52:13Z",
+			"oque": "rodar.sh saida intruso lotada, código final, três mapas: lotada 37, saida 24 e intruso 39 certos, 0 errados em cada; redes: serra, pantanal, savana e internet pantanal passaram; cheia.sh savana: PASSOU, 124 certos, o nono leu 10 de 10, a mais demorada em 101 ms",
+			"ok": true
+		},
+		{
+			"quando": "2026-12-25T03:31:27Z",
+			"oque": "lotada, saida, intruso, redes e cheia.sh: passaram, 0 errados",
+			"ok": true
+		},
+		{
+			"quando": "2026-12-25T03:40:23Z",
+			"oque": "APROVADO: 70 testes passaram, 0 falharam (equipe/portao.sh tudo, 2026-12-25)",
+			"ok": true
+		}
+	],
+	"recusas": 1,
 	"vezes": 1,
 	"historico": [
 		{
@@ -47,6 +67,61 @@
 			"quando": "2026-12-25T01:47:55Z",
 			"por": "rede",
 			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2026-12-25T02:52:13Z",
+			"por": "rede",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: Com oito na sala, quem tenta entrar lê na hora \"A sala está cheia: já tem 8 caçadores. Tente de novo quando alguém sair.\" e continua no menu; antes esperava 9 s e lia que ninguém respondeu. Quem tem a"
+		},
+		{
+			"quando": "2026-12-25T02:52:23Z",
+			"por": "equipe",
+			"oque": "Antes, lotada savana no código da 1.1.2: 28 certos, 9 errados. A pessoa esperou 9,0 s e leu \"Ninguém respondeu nesse endereço\", direto e com internet imitada; com uma vaga aberta e seis estranhos calados na porta, o amigo não entrou. Depois, nos três mapas: direto 10 de 10, a mais demorada em 81 ms; 140 ms e 2% de perda, 10 de 10, a mais demorada nas rodadas em 2,2 s; dez batidas juntas em 1,6 s; com os seis estranhos, o amigo entrou em 3,7 s."
+		},
+		{
+			"quando": "2026-12-25T02:52:23Z",
+			"por": "equipe",
+			"oque": "Partida misturada, lotada savana --outro=pasta, com jogos de verdade: quem bate e um amigo de dentro na 1.1.2, 38 certos, 0 errados; na 1.1.1, 38 certos, 0 errados. O amigo antigo viu 7 no mapa e 8 na lista o tempo todo. Jogo novo batendo em anfitrião 1.1.2: 9,0 s e \"Ninguém respondeu: a sala pode estar cheia ou ter fechado. O LEIA-ME explica como conectar pela internet.\""
+		},
+		{
+			"quando": "2026-12-25T02:52:23Z",
+			"por": "equipe",
+			"oque": "Nenhuma mensagem nova nem mudada, VERSAO 1. A porta tem quatro conexões além das sete, em vez de uma ou duas. Cada batida custa ao anfitrião 568 bytes em 25 pacotes. 1.706 batidas em 41 s, de outro processo: memória do anfitrião igual, pior quadro 12 ms, de 18 para 59 KB/s de envio, ninguém de dentro soube."
+		},
+		{
+			"quando": "2026-12-25T02:52:23Z",
+			"por": "equipe",
+			"oque": "Mudança a mais, em Rede._despedir: quem bate com a sala fechando lê que a caçada acabou. Falta: lotada savana na lista tudo de rodar.sh (24 s, 1 GB) e em equipe/areas.json. Não verificado: Windows, dois computadores em casas diferentes, mais de 14 estranhos na porta (com 18 o amigo leu que ninguém respondeu). Precisa da revisão de seguranca."
+		},
+		{
+			"quando": "2026-12-25T02:52:49Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2026-12-25T03:31:14Z",
+			"por": "equipe",
+			"oque": "EM TESTES → EM EXECUÇÃO: recusada (1ª vez): Código aprovado; textos de comentário e notas a enxugar antes do envio."
+		},
+		{
+			"quando": "2026-12-25T03:31:27Z",
+			"por": "rede",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: Com oito na sala, quem tenta entrar lê na hora que ela está cheia e continua no menu; antes esperava 9 s e lia que ninguém respondeu. Quem tem a 1.1.1 ou a 1.1.2 lê o mesmo, se o anfitrião atualizou."
+		},
+		{
+			"quando": "2026-12-25T03:31:27Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2026-12-25T03:31:27Z",
+			"por": "equipe",
+			"oque": "Textos enxugados. seguranca aprovou o código: 12 rodadas de disputa por vaga, 32 trocas de saída e entrada e dois minutos de ações ao acaso, nunca mais de 8 na sala."
+		},
+		{
+			"quando": "2026-12-25T03:40:23Z",
+			"por": "equipe",
+			"oque": "EM TESTES → CONCLUÍDA"
 		}
 	]
 }

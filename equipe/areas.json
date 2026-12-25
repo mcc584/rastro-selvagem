@@ -31,12 +31,14 @@
 		"arquivos": [
 			"scripts/jogo.gd",
 			"scripts/main.gd",
-			"scenes/"
+			"scenes/",
+			"tools/testes/bagos.gd"
 		],
 		"testes": [
 			"t1",
 			"t5",
-			"quedas"
+			"quedas",
+			"bagos"
 		]
 	},
 	"caca": {
@@ -266,11 +268,13 @@
 			"tools/testes/saida.gd",
 			"tools/testes/cheia.gd",
 			"tools/testes/cheia.sh",
-			"tools/testes/chumbo.gd"
+			"tools/testes/chumbo.gd",
+			"tools/testes/lotada.gd"
 		],
 		"testes": [
 			"redes",
-			"chumbo"
+			"chumbo",
+			"lotada"
 		]
 	},
 	"dados": {

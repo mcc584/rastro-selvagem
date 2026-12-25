@@ -1,0 +1,28 @@
+{
+	"id": "T-0027",
+	"titulo": "Chumbo atravessa tronco e pedra: só o primeiro bago para",
+	"descricao": "Medido na serra, cervo parado 1,6 m atrás de um tronco de 0,30 a 0,34 m de raio, tiro a 5,6 m: 8 dos 9 bagos do chumbo grosso acertam o animal através do tronco, em 5 de 5 troncos; de 9 balas .30-06, nenhuma passa. Em scripts/balistica.gd, _voar só confere a mata quando o projétil não é bago (if not w.bago), e só o primeiro bago de cada tiro não é. Medir também o custo por quadro de 60 bagos conferindo a mata. Prova: teste com tronco entre o cano e o animal, chumbo e bala.",
+	"prioridade": "MÉDIA",
+	"agente": "fisica",
+	"depende": [],
+	"reserva": [],
+	"origem": "programador",
+	"chave": "chumbo-atravessa-tronco-e-pedra:-so-o-primeiro-bago-para",
+	"criada": "2026-12-25T02:30:00Z",
+	"atualizada": "2026-12-25T02:30:00Z",
+	"status": "PENDENTE",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [],
+	"resultado": "",
+	"testes": [],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2026-12-25T02:30:00Z",
+			"por": "programador",
+			"oque": "criada"
+		}
+	]
+}

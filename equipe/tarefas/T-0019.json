@@ -5,17 +5,34 @@
 	"prioridade": "BAIXA",
 	"agente": "interface",
 	"depende": [],
-	"reserva": [],
+	"reserva": [
+		"scripts/tela_mapa.gd",
+		"tools/testes/t8.gd"
+	],
 	"origem": "rede",
 	"chave": "no-mapa-a-barraca-de-um-amigo-aparece-como-sua-barraca",
 	"criada": "2026-12-24T14:47:25Z",
-	"atualizada": "2026-12-25T01:44:47Z",
-	"status": "PENDENTE",
+	"atualizada": "2026-12-25T03:40:23Z",
+	"status": "CONCLUÍDA",
 	"pulso": null,
-	"agente_id": null,
-	"arquivos": [],
-	"resultado": "",
-	"testes": [],
+	"agente_id": "a1b23ae298d019599",
+	"arquivos": [
+		"tools/testes/t8.gd",
+		"scripts/tela_mapa.gd"
+	],
+	"resultado": "No mapa, a barraca que um amigo montou aparece como \"Barraca de um amigo\", sem nome; a própria continua \"Sua barraca\". A torre de um amigo aparece como \"Torre de um amigo\" e não diz mais \"Já mapeada.\"; a própria e as do mapa ficam como estavam. \"Viajar para cá\" leva às duas barracas.",
+	"testes": [
+		{
+			"quando": "2026-12-25T03:04:23Z",
+			"oque": "tools/testes/rodar.sh t8: 37 certos, 0 errados em serra, pantanal e savana; repetido 20 vezes, 60 passaram e 0 falharam. O mesmo teste com a tela antiga: 35 certos, 2 errados em cada mapa, porque a ficha diz [\"Sua barraca\", \"Viajar para cá\"] na barraca do amigo e [\"Torre de caça\", \"Já mapeada.\"] na torre dele",
+			"ok": true
+		},
+		{
+			"quando": "2026-12-25T03:40:23Z",
+			"oque": "APROVADO: 70 testes passaram, 0 falharam (equipe/portao.sh tudo, 2026-12-25)",
+			"ok": true
+		}
+	],
 	"recusas": 0,
 	"vezes": 1,
 	"historico": [
@@ -28,6 +45,31 @@
 			"quando": "2026-12-25T01:44:47Z",
 			"por": "gerente",
 			"oque": "Aceitar se: 1) no mapa, barraca com a chave `de` mostra \"Barraca de um amigo\", sem nome (para quem chegou depois, `de` é o nome do anfitrião), e a própria continua \"Sua barraca\"; 2) \"Viajar para cá\" funciona igual nas duas; 3) a conferência entra em tools/testes/t8.gd, que já arma uma barraca: clica nas duas pelo mapa e lê o título; falha no código de hoje e passa no novo, nos três mapas. Compatibilidade: não mexe na rede; quem põe a marca é este jogo ao receber a obra, venha de que versão vier. Arquivos: scripts/tela_mapa.gd e tools/testes/t8.gd. Testes: t8 e t5."
+		},
+		{
+			"quando": "2026-12-25T02:43:10Z",
+			"por": "interface",
+			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2026-12-25T03:04:23Z",
+			"por": "interface",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: No mapa, a barraca que um amigo montou aparece como \"Barraca de um amigo\", sem nome; a própria continua \"Sua barraca\". A torre de um amigo aparece como \"Torre de um amigo\" e não diz mais \"Já mapeada.\""
+		},
+		{
+			"quando": "2026-12-25T03:04:24Z",
+			"por": "interface",
+			"oque": "Não conferido, porque a ordem foi rodar só o t8: t5 (pedido no aceite), t9 e lente; foto da tela; dois jogos ligados pela rede. A frase \"Torre de um amigo\" é minha, no molde da aprovada para a barraca: a narrativa ainda não viu."
+		},
+		{
+			"quando": "2026-12-25T03:04:44Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2026-12-25T03:40:23Z",
+			"por": "equipe",
+			"oque": "EM TESTES → CONCLUÍDA"
 		}
 	]
 }

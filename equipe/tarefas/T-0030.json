@@ -1,0 +1,28 @@
+{
+	"id": "T-0030",
+	"titulo": "Quem é desligado na porta antes de entrar lê que o anfitrião encerrou a caçada",
+	"descricao": "Visto na revisão da T-0013: com internet ruim e a porta ocupada, de vez em quando um amigo é desligado antes de entrar (4 de 400 batidas) e lê o motivo errado. Precisa ler que não deu para entrar e que pode tentar de novo. Sem mudar mensagem da rede.",
+	"prioridade": "BAIXA",
+	"agente": "rede",
+	"depende": [],
+	"reserva": [],
+	"origem": "equipe",
+	"chave": "quem-e-desligado-na-porta-antes-de-entrar-le-que-o-anfitriao-encerrou-a-cacada",
+	"criada": "2026-12-25T03:40:23Z",
+	"atualizada": "2026-12-25T03:40:23Z",
+	"status": "PENDENTE",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [],
+	"resultado": "",
+	"testes": [],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2026-12-25T03:40:23Z",
+			"por": "equipe",
+			"oque": "criada"
+		}
+	]
+}

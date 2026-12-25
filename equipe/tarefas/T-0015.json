@@ -12,18 +12,37 @@
 		"scripts/fauna.gd",
 		"scripts/balistica.gd",
 		"tools/testes/chumbo.gd",
-		"tools/testes/bagos.gd"
+		"tools/testes/bagos.gd",
+		"scripts/bicho.gd"
 	],
 	"origem": "gerente",
 	"chave": "cada-bago-de-chumbo-conta-como-um-tiro-na-colheita",
 	"criada": "2026-12-24T07:48:09Z",
-	"atualizada": "2026-12-25T01:47:55Z",
-	"status": "EM EXECUÇÃO",
-	"pulso": "2026-12-25T01:47:55Z",
-	"agente_id": null,
-	"arquivos": [],
-	"resultado": "",
-	"testes": [],
+	"atualizada": "2026-12-25T03:40:23Z",
+	"status": "CONCLUÍDA",
+	"pulso": null,
+	"agente_id": "a99fba991d57759d4",
+	"arquivos": [
+		"tools/testes/bagos.gd",
+		"scripts/jogo.gd",
+		"scripts/fauna.gd",
+		"scripts/balistica.gd",
+		"scripts/bicho.gd",
+		"tools/testes/chumbo.gd"
+	],
+	"resultado": "Um disparo de chumbo conta como um tiro na colheita, por mais bagos que acerte: recebe os 15% e a experiência de um só tiro, entra em Abatidos com um só tiro e cumpre contrato de um só tiro. Dois disparos contam dois, três contam três, um de cada caçador conta dois, e o tiro que fere dois animais conta um em cada. Vale sozinho, com o anfitrião atirando e com o amigo atirando, também com o amigo na 1.1.2. Em sala de anfitrião 1.1.1 ou 1.1.2 continua a conta antiga, porque a lista de feridas vem dele. Preços e porcentagens não mudaram.",
+	"testes": [
+		{
+			"quando": "2026-12-25T02:41:33Z",
+			"oque": "rodar.sh bagos chumbo fauna t4, nos três mapas: bagos 109 e chumbo 109 certos, 0 errados em cada; fauna 2164, 2302 e 2449 certos, 0 errados; t4 105 certos, 0 errados em cada",
+			"ok": true
+		},
+		{
+			"quando": "2026-12-25T03:40:23Z",
+			"oque": "APROVADO: 70 testes passaram, 0 falharam (equipe/portao.sh tudo, 2026-12-25)",
+			"ok": true
+		}
+	],
 	"recusas": 0,
 	"vezes": 1,
 	"historico": [
@@ -51,6 +70,56 @@
 			"quando": "2026-12-25T01:47:55Z",
 			"por": "programador",
 			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2026-12-25T02:00:16Z",
+			"por": "programador",
+			"oque": "reservou scripts/bicho.gd"
+		},
+		{
+			"quando": "2026-12-25T02:41:33Z",
+			"por": "programador",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: Um disparo de chumbo conta como um tiro na colheita, por mais bagos que acerte: recebe os 15% e a experiência de um só tiro, entra em Abatidos com um só tiro e cumpre contrato de um só tiro. Dois disp"
+		},
+		{
+			"quando": "2026-12-25T02:41:33Z",
+			"por": "equipe",
+			"oque": "Com scripts/rede.gd do main, sem a T-0013: rodar.sh t5 intruso t1 quedas, 136, 39, 13 e 157 certos em cada mapa, 0 errados; rodar.sh redes, uma vez: rede serra, pantanal e savana e internet pantanal passaram, 3 jogadores cada."
+		},
+		{
+			"quando": "2026-12-25T02:41:33Z",
+			"por": "equipe",
+			"oque": "Falha antes: na 1.1.2, bagos dá 82 certos e 27 errados em cada mapa, e chumbo 87 certos e 22 errados (serra). Um disparo de chumbo grosso em cervo, 9 bagos: 9 tiros, R$ 457 e 247 de experiência; agora 1 tiro, R$ 788 e 309. Bala .22 com 1, 2 e 6 feridas paga igual nos dois códigos."
+		},
+		{
+			"quando": "2026-12-25T02:41:33Z",
+			"por": "equipe",
+			"oque": "Partida misturada, chumbo.gd: anfitrião novo com amigo 1.1.2, 109 certos, 0 errados (savana); anfitrião 1.1.2 com amigo novo joga até o fim, erra só número de tiros e pagamento, sem erro no registro (pantanal). A 1.1.1 não foi rodada."
+		},
+		{
+			"quando": "2026-12-25T02:41:33Z",
+			"por": "equipe",
+			"oque": "O feriu do amigo não diz de qual disparo é: vale o último tiro que chegou. Só com voo mais longo que o ciclo da espingarda (chumbo fino além de uns 90 m, grosso além de uns 115 m) o anfitrião escolhe pelo tempo de voo: a 110 m, 24 de 24 duplas de disparos contaram 2 na mesma máquina, e 23 de 24 com 140 ms e 2% de perda; uma contou 1."
+		},
+		{
+			"quando": "2026-12-25T02:41:33Z",
+			"por": "equipe",
+			"oque": "Em chumbo.gd o bago artificial mais longe passou de 180 para 80 m, porque chegava junto com o próprio tiro, o que não existe no jogo; as 650 feridas viraram balas, para continuar enchendo a lista até o teto. scripts/bicho.gd mudou só um comentário. Falta pôr bagos no rodar.sh (5 s por mapa). Abertas T-0027 (chumbo atravessa tronco) e T-0028 (tiros certos do diário)."
+		},
+		{
+			"quando": "2026-12-25T02:43:00Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2026-12-25T03:31:27Z",
+			"por": "equipe",
+			"oque": "seguranca aprovou: lista de disparos com teto de 8 por amigo, some na saída; o número do tiro não vai para a rede; dois disparos de 20 a 140 m contaram dois em 42 de 42."
+		},
+		{
+			"quando": "2026-12-25T03:40:23Z",
+			"por": "equipe",
+			"oque": "EM TESTES → CONCLUÍDA"
 		}
 	]
 }

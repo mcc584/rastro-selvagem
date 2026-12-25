@@ -54,3 +54,9 @@
   - Abertas: T-0019 a T-0023. A T-0015 é a primeira da próxima rodada.
 - 2026-12-25 00:17 UTC, APROVADO (tudo): 1.1.2: 600 a 900 MB a menos na placa de vídeo, com a mesma imagem (T-0024, T-0025). 66 passaram, 0 falharam.
 - 2026-12-25 01:01 UTC, APROVADO (tudo): 1.1.2 final: 600 a 900 MB a menos na placa de vídeo; a textura inteira chega uma por vez (T-0024, T-0025). 66 passaram, 0 falharam.
+- 2026-12-25 03:31 UTC, APROVADO (tudo): T-0015: um disparo de chumbo conta um tiro; T-0013: quem bate em sala cheia lê que ela está cheia; T-0019: barraca e torre de um amigo com o nome certo no mapa. 70 passaram, 0 falharam.
+- 2026-12-25, rodada das 01:37 UTC.
+  - T-0015, `programador`: um disparo de chumbo conta como um tiro na colheita, no contrato e no diário, sozinho e em rede. Cervo morto com um disparo de chumbo grosso: de R$ 457 para R$ 788, sem mudar preço nem porcentagem. Aceita na primeira revisão. Teste novo `bagos`. Em sala de anfitrião com versão antiga vale a conta antiga.
+  - T-0013, `rede`: quem bate em sala cheia lê na hora que ela está cheia; antes esperava 9 s e lia que ninguém respondeu. Recusada uma vez por `seguranca`, só pelos textos dos comentários; o código não mudou. Teste novo `lotada`.
+  - T-0019, `interface`: no mapa, a barraca e a torre de um amigo aparecem com o nome certo. Aceita na primeira revisão.
+  - Abertas: T-0026 a T-0030. Não verificado: dois computadores em casas diferentes e o .exe.

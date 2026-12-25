@@ -1,0 +1,28 @@
+{
+	"id": "T-0028",
+	"titulo": "A conta de tiros certos do diário soma duas vezes um disparo de chumbo",
+	"descricao": "Medido na savana: 5 disparos de chumbo grosso a 40 m, e Tiros certos subiu 10; a 8, 20 e 60 m subiu 5. Em scripts/jogo.gd, _acertou junta os bagos que chegam no mesmo quadro de física, e a 40 m eles chegam em dois. Desde a T-0015 cada acerto traz o número do disparo (q.tiro), que é o que devia ser comparado. Prova: 5 disparos somam 5 em qualquer distância, também quando um tiro fere dois animais.",
+	"prioridade": "BAIXA",
+	"agente": "programador",
+	"depende": [],
+	"reserva": [],
+	"origem": "programador",
+	"chave": "a-conta-de-tiros-certos-do-diario-soma-duas-vezes-um-disparo-de-chumbo",
+	"criada": "2026-12-25T02:30:00Z",
+	"atualizada": "2026-12-25T02:30:00Z",
+	"status": "PENDENTE",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [],
+	"resultado": "",
+	"testes": [],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2026-12-25T02:30:00Z",
+			"por": "programador",
+			"oque": "criada"
+		}
+	]
+}
