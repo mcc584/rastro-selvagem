@@ -17,6 +17,7 @@ var _no: Node3D
 var _corpo: Corpo
 var _ap: AnimationPlayer
 var _luz: Array[Light3D] = []
+var _grande := ""             # veículo, caçador ou animal à mostra, para TexLeve trazer a textura inteira
 
 func _init(tam := Vector2(400, 300)) -> void:
 	stretch = true; custom_minimum_size = tam; mouse_default_cursor_shape = Control.CURSOR_MOVE
@@ -32,7 +33,7 @@ func _init(tam := Vector2(400, 300)) -> void:
 
 func _tira() -> void:
 	for c in palco.get_children(): palco.remove_child(c); c.queue_free()
-	_no = null; _ap = null; _corpo = null; _perto = 1.0
+	_no = null; _ap = null; _corpo = null; _perto = 1.0; _grande = ""
 
 ## Larguras em que o motor pula a última coluna da oclusão e a deixa preta (a mesma conta em 32 bits; ver borda.gdshader).
 static func _coluna_ruim(w: int) -> bool: var p := PackedFloat32Array([1.0 / maxi(w, 1)]); p[0] = 1.0 / p[0]; return int(p[0]) < w
@@ -63,7 +64,7 @@ static func _com_chifres(no: Node3D, a: AABB) -> AABB:
 
 ## f: ficha do animal (Species.cria).
 func bicho(f: Dictionary, clipe := "idle") -> Vitrine:
-	_tira(); var b := Bicho.new(); b.ficha(f); b.clip = clipe; var no := Node3D.new(); palco.add_child(no); b.aparece(no); _no = no; _ap = b.ap
+	_tira(); var b := Bicho.new(); b.ficha(f); _grande = b.modelo; b.clip = clipe; var no := Node3D.new(); palco.add_child(no); b.aparece(no); _no = no; _ap = b.ap
 	var bb: Array = b.meta.bbox; var k := b.alt; var a := AABB(Vector3(bb[0][0], minf(bb[0][1], 0.0), bb[0][2]) * k, Vector3(bb[1][0] - bb[0][0], bb[1][1] - minf(bb[0][1], 0.0), bb[1][2] - bb[0][2]) * k)
 	a = _com_chifres(no, a)
 	giro = 0.95; subir = 0.10; _enquadra(a, 0.74, true); return self
@@ -75,10 +76,10 @@ func municao(m: String) -> Vitrine:
 	_tira(); _no = ArmaLib.make(Armas.MUN[m].cap); palco.add_child(_no); _no.scale = Vector3.ONE * (9.0 if Armas.MUN[m].cap != "flecha" else 1.6); var a := medida(_no); giro = 0.9; subir = 0.35; _enquadra(AABB(a.position * _no.scale.x, a.size * _no.scale.x), 1.25 if Armas.MUN[m].cap != "flecha" else 0.8, false); return self
 
 func veiculo(n: String) -> Vitrine:
-	_tira(); _no = PropLib.make(n); palco.add_child(_no); giro = 2.5; subir = 0.20; _enquadra(medida(_no), 0.80, true); return self
+	_tira(); _grande = n; _no = PropLib.make(n); palco.add_child(_no); giro = 2.5; subir = 0.20; _enquadra(medida(_no), 0.80, true); return self
 
 func cacador(roupa: Dictionary) -> Vitrine:
-	_tira(); _corpo = Corpo.new(); palco.add_child(_corpo); _corpo.montar(false); _corpo.vestir(roupa); _no = _corpo; giro = PI + 0.45; subir = 0.06; _corpo.pose(0.016); _enquadra(AABB(Vector3(-0.4, 0, -0.3), Vector3(0.8, 1.84, 0.6)), 1.02, true); return self
+	_tira(); _grande = "cacador"; _corpo = Corpo.new(); palco.add_child(_corpo); _corpo.montar(false); _corpo.vestir(roupa); _no = _corpo; giro = PI + 0.45; subir = 0.06; _corpo.pose(0.016); _enquadra(AABB(Vector3(-0.4, 0, -0.3), Vector3(0.8, 1.84, 0.6)), 1.02, true); return self
 
 func vestir(roupa: Dictionary) -> void: if _corpo: _corpo.vestir(roupa)
 
@@ -93,6 +94,7 @@ func _process(dt: float) -> void:
 	if gira and _parado > 1.5: giro += dt * 0.28
 	if _ap: _ap.advance(dt)
 	if _corpo: _corpo.pose(dt)
+	if _grande != "": TexLeve.mostra(_grande)
 	_posiciona()
 
 func _gui_input(e: InputEvent) -> void:

@@ -12,12 +12,12 @@ abre() {      # abre <nome> <mapa> <segundos depois de abrir>
 	L="$SAIDA/$1.txt"; "${LIMPO[@]}" "$W" "$X" --headless -- --janela --teste --perfil="win_$1" --mapa="$2" --hora=9 --clima=nuvens > "$L" 2>&1 < /dev/null & P=$!
 	t=0; while [ $t -lt "${LIMITE:-90}" ] && ! grep -aq "mapa aberto" "$L" && kill -0 $P 2>/dev/null; do sleep 1; t=$((t+1)); done
 	sleep "$3"; vivo=nao; kill -0 $P 2>/dev/null && vivo=sim; kill $P 2>/dev/null; wait $P 2>/dev/null
-	aberto=$(grep -am1 "mapa aberto" "$L" | tr -d '\r'); erros=$(grep -ac "SCRIPT ERROR" "$L")
+	aberto=$(grep -am1 "mapa aberto" "$L" | tr -d '\r'); leves=$(sed -n 's/.* \([0-9]*\) modelos com textura leve.*/\1/p' <<< "$aberto"); erros=$(grep -ac "SCRIPT ERROR" "$L")
 }
 confere() {
 	for m in serra pantanal savana; do
 		abre "$m" "$m" 6
-		if [ -n "$aberto" ] && [ $vivo = sim ] && [ "$erros" = 0 ]; then echo "PASSOU windows $m ($aberto; $((t + 6)) s rodando)"; else echo "FALHOU windows $m (${aberto:-o mapa não abriu}; rodando: $vivo; $erros erros de script): $L"; grep -am3 "SCRIPT ERROR\|ERROR" "$L"; fi
+		if [ -n "$aberto" ] && [ $vivo = sim ] && [ "$erros" = 0 ] && [ "${leves:-0}" -gt 0 ]; then echo "PASSOU windows $m ($aberto; $((t + 6)) s rodando)"; else echo "FALHOU windows $m (${aberto:-o mapa não abriu}; rodando: $vivo; $erros erros de script): $L"; grep -am3 "SCRIPT ERROR\|ERROR" "$L"; fi
 	done
 	# o progresso: grava um valor conhecido, abre de novo e lê
 	U=$(find "$WINEPREFIX/drive_c/users" -type d -path "*app_userdata/Rastro Selvagem" 2>/dev/null | head -1); f="$U/win_serra.json"

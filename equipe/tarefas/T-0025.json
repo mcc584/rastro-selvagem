@@ -1,0 +1,90 @@
+{
+	"id": "T-0025",
+	"titulo": "Textura cheia de casa, torre, carro e amigo só entra na placa de vídeo quando alguém está perto",
+	"descricao": "Texturas de 4096 de sede, salão, posto, torre, mobília e caçador somam uns 370 MB o tempo todo, mesmo no meio do mato. De longe bastam 1024: um ponto da textura menor já é menor que um pixel da tela. Ler a versão menor direto do arquivo, trocar em segundo plano ao chegar perto e soltar ao sair. A luneta conta como chegar perto.",
+	"prioridade": "ALTA",
+	"agente": "otimizacao",
+	"depende": [],
+	"reserva": [
+		"scripts/tex_leve.gd",
+		"scripts/prop_lib.gd",
+		"scripts/corpo.gd",
+		"scripts/animal_lib.gd",
+		"scripts/vitrine.gd",
+		"scripts/lugares.gd",
+		"scripts/jogo.gd",
+		"scripts/fauna.gd",
+		"scripts/main.gd",
+		"scripts/cfg.gd",
+		"tools/testes/"
+	],
+	"origem": "dono",
+	"chave": "textura-cheia-de-casa-torre-carro-e-amigo-so-entra-na-placa-de-video-quando-alguem-esta-pe",
+	"criada": "2026-12-24T23:47:21Z",
+	"atualizada": "2026-12-25T01:14:27Z",
+	"status": "CONCLUÍDA",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [
+		"scripts/tex_leve.gd",
+		"scripts/prop_lib.gd",
+		"scripts/corpo.gd",
+		"scripts/animal_lib.gd",
+		"scripts/vitrine.gd",
+		"scripts/lugares.gd",
+		"scripts/jogo.gd",
+		"scripts/fauna.gd",
+		"scripts/main.gd",
+		"scripts/cfg.gd",
+		"tools/testes/texturas.gd",
+		"tools/testes/rodar.sh",
+		"tools/testes/windows.sh"
+	],
+	"resultado": "Casa, torre, veículo, amigo e os 20 animais ficam com a textura pequena até alguém chegar perto; a inteira chega em segundo plano, uma por vez, 10 m antes de fazer falta, e sai 8 s depois que ninguém precisa. Com T-0024, no Médio: sede de 1716 para 1059 MB, mato de 1716 para 804; no Baixo, 1435 para 852 e 1436 para 773. Memória comum cai uns 340 MB e abrir um mapa lê um terço a menos do disco. O custo por quadro não mudou.",
+	"testes": [
+		{
+			"quando": "2026-12-25T01:14:27Z",
+			"oque": "quadro igual com e sem a troca, no ponto exato dela: no máximo 0,6% dos pontos do animal mudam mais de 4 em 255",
+			"ok": true
+		},
+		{
+			"quando": "2026-12-25T01:14:27Z",
+			"oque": "equipe/portao.sh tudo: APROVADO, 66 testes certos, 0 errados",
+			"ok": true
+		}
+	],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2026-12-24T23:47:21Z",
+			"por": "dono",
+			"oque": "criada"
+		},
+		{
+			"quando": "2026-12-25T00:17:32Z",
+			"por": "otimizacao",
+			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2026-12-25T00:17:32Z",
+			"por": "equipe",
+			"oque": "Entraram também os 20 animais (com o maior zoom que o caçador tem na mão) e, ao abrir outro mapa, os animais do anterior saem da memória."
+		},
+		{
+			"quando": "2026-12-25T01:14:27Z",
+			"por": "otimizacao",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: Casa, torre, veículo, amigo e os 20 animais ficam com a textura pequena até alguém chegar perto; a inteira chega em segundo plano, uma por vez, 10 m antes de fazer falta, e sai 8 s depois que ninguém "
+		},
+		{
+			"quando": "2026-12-25T01:14:27Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2026-12-25T01:14:27Z",
+			"por": "equipe",
+			"oque": "EM TESTES → CONCLUÍDA"
+		}
+	]
+}

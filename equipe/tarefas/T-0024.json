@@ -1,0 +1,64 @@
+{
+	"id": "T-0024",
+	"titulo": "O jogo reserva espaço para 64 reflexos na placa de vídeo e usa 7",
+	"descricao": "Com o 3D na tela, no Médio, a Serra ocupa 1716 MB da placa de vídeo; com reflection_count=8 ocupa 1296 MB, com a mesma imagem. Medido em 640x360 com o desenho por processador (lavapipe). Os 7 reflexos são os de dentro das casas (sede, salão e cinco postos) em cada mapa.",
+	"prioridade": "ALTA",
+	"agente": "otimizacao",
+	"depende": [],
+	"reserva": [
+		"project.godot"
+	],
+	"origem": "dono",
+	"chave": "o-jogo-reserva-espaco-para-64-reflexos-na-placa-de-video-e-usa-7",
+	"criada": "2026-12-24T23:47:21Z",
+	"atualizada": "2026-12-25T01:14:27Z",
+	"status": "CONCLUÍDA",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [
+		"project.godot",
+		"tools/testes/texturas.gd"
+	],
+	"resultado": "A reserva de reflexos na placa de vídeo caiu de 64 para 8 lugares; cada mapa usa 7. Só isso tirou 420 MB (Médio, serra, 3D ligado, 640x360: de 1716 para 1296 MB). Por dentro da sede, do salão e de um posto a imagem é a mesma. Se um mapa passar a ter mais reflexos que lugares, o teste texturas acusa.",
+	"testes": [
+		{
+			"quando": "2026-12-25T01:14:26Z",
+			"oque": "rodar.sh texturas: 3 mapas certos, 0 errados",
+			"ok": true
+		},
+		{
+			"quando": "2026-12-25T01:14:27Z",
+			"oque": "equipe/portao.sh tudo: APROVADO, 66 testes certos, 0 errados",
+			"ok": true
+		}
+	],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2026-12-24T23:47:21Z",
+			"por": "dono",
+			"oque": "criada"
+		},
+		{
+			"quando": "2026-12-24T23:47:21Z",
+			"por": "otimizacao",
+			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2026-12-25T01:14:26Z",
+			"por": "otimizacao",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: A reserva de reflexos na placa de vídeo caiu de 64 para 8 lugares; cada mapa usa 7. Só isso tirou 420 MB (Médio, serra, 3D ligado, 640x360: de 1716 para 1296 MB). Por dentro da sede, do salão e de um "
+		},
+		{
+			"quando": "2026-12-25T01:14:27Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2026-12-25T01:14:27Z",
+			"por": "equipe",
+			"oque": "EM TESTES → CONCLUÍDA"
+		}
+	]
+}

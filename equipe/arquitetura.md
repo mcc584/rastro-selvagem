@@ -17,7 +17,7 @@ Desenho enviado pelo dono em 24/12/2026, cortado depois dos sistemas: a última 
 |---|---|---|---|
 | Renderização 3D | `graficos`, `otimizacao` | `scripts/cfg.gd`, `scripts/quad_lod.gd`, `project.godot` | `vig`, `trocas` |
 | Câmera e iluminação | `graficos` | `scripts/ceu.gd`, `shaders/ceu.gdshader`, `shaders/lente.gdshader` | `sol`, `lente` |
-| Materiais e texturas | `graficos`, `otimizacao` | `shaders/terreno.gdshader`, `shaders/pelo.gdshader`, `shaders/casca.gdshader`, `scripts/tex_leve.gd` | foto do jogo rodando |
+| Materiais e texturas | `graficos`, `otimizacao` | `shaders/terreno.gdshader`, `shaders/pelo.gdshader`, `shaders/casca.gdshader`, `scripts/tex_leve.gd` | `texturas` |
 | Modelos e animações | `animacao`, `caca`, `mundo`, `meshy` | `scripts/animal_lib.gd`, `scripts/corpo.gd`, `scripts/boneco.gd`, `scripts/arma_mao.gd`, `scripts/prop_lib.gd` | `maos_veic` |
 | Água e partículas | `graficos` | `shaders/agua.gdshader`, `shaders/respingo.gdshader`, `scripts/efeitos.gd` | foto do jogo rodando |
 | Sombras e efeitos | `graficos` | `scripts/ceu.gd`, `scripts/efeitos.gd`, `shaders/fogo.gdshader` | foto do jogo rodando |

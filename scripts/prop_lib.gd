@@ -12,15 +12,13 @@ static func info(n: String) -> Dictionary:
 	if not _js.has(n): _js[n] = JSON.parse_string(FileAccess.get_file_as_string(DIR + n + ".json"))
 	return _js[n]
 
-static func esquece() -> void: _mat.clear()
-
 ## Quanto o guidão ou o volante vira. As mãos do motorista usam a mesma conta (ver Corpo).
 static func giro_direcao(m: String, v: float) -> Basis: return Basis(Vector3(0, 0.93, 0.36).normalized(), -v * 0.55) if m == "quadriciclo" else Basis(Vector3(0, sin(0.42), cos(0.42)), -v * 2.0)
 
 static func material(n: String) -> ShaderMaterial:
 	if _mat.has(n): return _mat[n]
 	var m := ShaderMaterial.new(); m.shader = load("res://shaders/construcao.gdshader")
-	for k: String in ["cor", "nor", "orm"]: m.set_shader_parameter("t_" + k, TexLeve.abre(DIR + n + "_" + k + ".png"))
+	TexLeve.veste(m, n, DIR)
 	m.set_shader_parameter("t_det", load("res://assets/tex/terra_n.png")); m.set_shader_parameter("detalhe", 0.10 if n in LISO else 0.75); m.set_shader_parameter("escala", 2.6 if n in LISO else 1.3); _mat[n] = m; return m
 
 static func vidro() -> StandardMaterial3D:
@@ -56,7 +54,7 @@ static func acende(r: Node3D, n: String, on: float) -> void:
 	var p := part(r, n) as MeshInstance3D
 	if not p: return
 	var m := p.material_override as ShaderMaterial
-	if not p.has_meta("so_dela"): m = m.duplicate(); p.material_override = m; p.set_meta("so_dela", true)
+	if not p.has_meta("so_dela"): m = m.duplicate(); p.material_override = m; p.set_meta("so_dela", true); TexLeve.junta(str(r.get_meta("prop", "")), m)
 	m.set_shader_parameter("brilho", on)
 
 ## Colisão exata das paredes e pisos, para o jogador andar dentro.

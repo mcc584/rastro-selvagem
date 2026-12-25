@@ -12,6 +12,14 @@ Precisa de placa de vídeo com Vulkan (a maioria das lançadas de 2015 para cá)
 ATUALIZAR
 Quando vier um RastroSelvagem-atualizacao.zip, extraia e copie o RastroSelvagem.exe dele por cima do antigo. Os arquivos dados-1.pck a dados-3.pck continuam os mesmos, e o seu progresso não se perde. O número da versão aparece no menu inicial, no canto de baixo, à direita.
 
+O QUE MUDOU NA VERSÃO 1.1.2
+- O jogo ocupa de 600 a 900 MB a menos na placa de vídeo, com a mesma imagem. Ajuda principalmente placas com 2 ou 3 GB.
+- Abrir um mapa lê um terço a menos do disco.
+- Os animais que atacam se espalham em volta de você, sem passar um por dentro do outro.
+- Quem entra no meio da caçada vê as barracas e torres que os amigos já montaram.
+- Tiro de chumbo fino em bicho grande não deixa mais a sala lenta.
+- Quem tem a 1.1.1 joga junto com quem tem a 1.1.2, mas as melhoras da sala só valem se quem abriu a sala atualizou.
+
 O QUE MUDOU NA VERSÃO 1.1.1
 - Jogando pela internet, os amigos, os veículos e os animais andam lisos: o jogo desconta o balanço da conexão.
 - Quem sai da caçada some logo da tela dos outros, mesmo com a internet falhando, e não deixa um veículo fantasma para quem entra depois.

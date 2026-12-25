@@ -34,7 +34,7 @@ var _avisos := {}                             # animal -> [segundos até poder a
 var _r := RandomNumberGenerator.new()
 
 func setup(l: Land, fl: Flora, c: Ceu, s: int) -> void:
-	land = l; flora = fl; ceu = c; semente = s; _r.randomize(); todos.clear(); bandos.clear(); var i := 0
+	land = l; flora = fl; ceu = c; semente = s; _r.randomize(); todos.clear(); bandos.clear(); var i := 0; AnimalLib.so(l.meta.herds.map(func(h: Dictionary) -> String: return h.sp))
 	for h: Dictionary in l.meta.herds:
 		var sp: String = h.sp; var b := {"sp": sp, "n": int(h.n), "descansa": Vector2(h.rest[0], h.rest[1]), "bebe": Vector2(h.drink[0], h.drink[1]), "come": Vector2(h.feed[0], h.feed[1]), "pos": Vector2.ZERO, "alvo": Vector2.ZERO, "ativ": "", "susto": 0.0, "m": [], "rumo": 0.0}; var bi := bandos.size(); bandos.append(b)
 		for j in int(h.n):

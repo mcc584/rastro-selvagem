@@ -23,6 +23,7 @@ var _sondas: Array[ReflectionProbe] = []      # claridade de dentro das casas: f
 var _trof: Array = []
 var _trof_on := false
 var _noite := -1.0
+var grandes: Array = []        # [modelo, nó, centro, raio, altura do animal ou 1]: o que TexLeve acompanha de longe e de perto
 var _repinta := false            # obra nova: a máscara do capim é refeita no quadro seguinte, uma vez só mesmo que cheguem muitas
 var _t := 0.0
 
@@ -82,13 +83,16 @@ func dentro(p: Vector3, sala := false) -> bool:
 func _corpo(n: String, no: Node3D) -> void:
 	var b := StaticBody3D.new(); b.collision_layer = 4; b.collision_mask = 0; var s := CollisionShape3D.new(); s.shape = PropLib.colisao(n); b.add_child(s); no.add_child(b)
 
+func _acompanha(n: String, no: Node3D, alt := 1.0) -> void:
+	var a := Vitrine.medida(no); grandes.append([n, no, no.global_transform * a.get_center(), a.size.length() * 0.5, alt])
+
 func _alcance(no: Node3D, d: float, sombra := true) -> void:
 	for m: Node in no.find_children("*", "MeshInstance3D", true, false):
 		(m as MeshInstance3D).visibility_range_end = d; (m as MeshInstance3D).physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 		if not sombra: (m as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _casa(n: String, c: Vector2, y: float, yaw: float) -> Node3D:
-	var no := PropLib.make(n); var inf := PropLib.info(n); var W := float(inf.dim[0]); var D := float(inf.dim[1]); var va := float(inf.dim[3]); var yb := y + float(inf.base); no.transform = Transform3D(Basis(Vector3.UP, yaw), Vector3(c.x, yb, c.y)); add_child(no); _corpo(n, no); _alcance(no, 1500.0)
+	var no := PropLib.make(n); var inf := PropLib.info(n); var W := float(inf.dim[0]); var D := float(inf.dim[1]); var va := float(inf.dim[3]); var yb := y + float(inf.base); no.transform = Transform3D(Basis(Vector3.UP, yaw), Vector3(c.x, yb, c.y)); add_child(no); _corpo(n, no); _alcance(no, 1500.0); _acompanha(n, no)
 	if land: land.pinta(c - Vector2(sin(yaw), cos(yaw)) * va * 0.5, yaw, W * 0.5, (D + va) * 0.5)
 	var az := Vector2(sin(yaw), cos(yaw)); var int_ := _piso(c, yaw, W * 0.5, D * 0.5, yb); int_.teto = true; int_.sala = true; var pv := _piso(c - az * (D * 0.5 + va * 0.5 + 0.05), yaw, W * 0.5 + 0.3, va * 0.5 + 0.06, yb, 0.95, 1.0); pv.teto = true
 	var rp := ReflectionProbe.new(); rp.size = Vector3(W - 0.1, float(inf.dim[2]) + float(inf.alto), D - 0.1); rp.position = Vector3(0, (float(inf.dim[2]) + float(inf.alto)) * 0.5, 0); rp.origin_offset = Vector3(0, -0.6, 0); rp.interior = true; rp.box_projection = true; rp.enable_shadows = true; rp.max_distance = 40.0; rp.ambient_mode = ReflectionProbe.AMBIENT_COLOR; rp.ambient_color = Color(0.80, 0.68, 0.53); rp.ambient_color_energy = 0.62; rp.update_mode = ReflectionProbe.UPDATE_ONCE; no.add_child(rp); _sondas.append(rp)
@@ -102,7 +106,7 @@ func _casa(n: String, c: Vector2, y: float, yaw: float) -> Node3D:
 
 ## Mobília de uma casa: modelo, caixas de colisão, armas no suporte e pontos de uso (cama, baú, loja, mapa e contratos).
 func _mobilia(n: String, casa: Node3D) -> Node3D:
-	var m := PropLib.make(n); var inf := PropLib.info(n); casa.add_child(m); _alcance(m, 75.0); var b := StaticBody3D.new(); b.collision_layer = 4; b.collision_mask = 0; casa.add_child(b)
+	var m := PropLib.make(n); var inf := PropLib.info(n); casa.add_child(m); _alcance(m, 75.0); _acompanha(n, m); var b := StaticBody3D.new(); b.collision_layer = 4; b.collision_mask = 0; casa.add_child(b)
 	for c: Array in inf.col: var f := CollisionShape3D.new(); var x := BoxShape3D.new(); x.size = Vector3(c[3], c[4], c[5]); f.shape = x; f.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(c[6])), ArmaLib.vec(c)); b.add_child(f)
 	for i in (inf.armas as Array).size():
 		var q: Array = inf.armas[i]; var a := ArmaLib.make(["serrana", "taquari"][i % 2]); var cx := Vitrine.medida(a); var g := Basis(Vector3.UP, deg_to_rad(float(q[3]) + 90.0)); a.transform = Transform3D(g, ArmaLib.vec(q) - g * Vector3(cx.get_center().x, cx.position.y + cx.size.y * 0.42, cx.get_center().z)); casa.add_child(a); _alcance(a, 30.0)
@@ -129,7 +133,7 @@ func _salao(c: Vector2, y: float, yaw: float) -> void:
 	var no := _casa("salao", c, y, yaw); var inf := PropLib.info("salao"); var az := Vector3(sin(yaw), 0, cos(yaw)); salao = {"no": no, "p": Vector3(c.x, y + float(inf.base), c.y), "yaw": yaw, "porta": Vector3(c.x, y + float(inf.base), c.y) - az * (float(inf.dim[1]) * 0.5 + 0.8)}; _lampiao(salao.porta - az * 2.6 + az.cross(Vector3.UP) * 2.4, yaw)
 
 func _torre(p: Vector3, yaw: float, i: int, minha: bool) -> Dictionary:
-	var n := "palanque" if minha else "torre"; var no := PropLib.make(n); var y := land.height(p.x, p.z); no.transform = Transform3D(Basis(Vector3.UP, yaw), Vector3(p.x, y, p.z)); add_child(no); _alcance(no, 1100.0); _corpo(n, no); var inf := PropLib.info(n)
+	var n := "palanque" if minha else "torre"; var no := PropLib.make(n); var y := land.height(p.x, p.z); no.transform = Transform3D(Basis(Vector3.UP, yaw), Vector3(p.x, y, p.z)); add_child(no); _alcance(no, 1100.0); _corpo(n, no); _acompanha(n, no); var inf := PropLib.info(n)
 	var t := {"i": i, "p": no.position, "yaw": yaw, "pe": land.at(no.transform * ArmaLib.vec(inf.pe)), "topo": no.transform * ArmaLib.vec(inf.topo), "y": y + float(inf.piso), "obra": minha, "no": no, "esc": no.transform * ArmaLib.vec(inf.esc), "esc2": no.transform * ArmaLib.vec(inf.esc2), "raio": float(inf.raio)}; torres.append(t)
 	for l: Array in inf.get("luz", []): var lz := OmniLight3D.new(); lz.position = ArmaLib.vec(l); lz.omni_range = 4.5; lz.light_color = Color(1.0, 0.78, 0.52); lz.distance_fade_enabled = true; lz.distance_fade_begin = 90.0; lz.distance_fade_length = 40.0; no.add_child(lz); _luzes.append([lz, no, 0.8, 0.03, 0.0])
 	var z: Array = inf.zona; var c := no.transform * Vector3(z[0], 0, z[1]); var q := _piso(Vector2(c.x, c.z), yaw, z[2], z[3], t.y); q.torre = true; q.teto = not minha; t.chao = q; return t
@@ -138,7 +142,7 @@ func _ponte(b: Dictionary) -> void:
 	var a := Vector2(b.a[0], b.a[1]); var c := Vector2(b.b[0], b.b[1]); var v := c - a; var L := v.length(); var n := maxi(1, int(ceil((L + 1.0) / 2.0))); var d := v / L; var yaw := atan2(-d.x, -d.y); var esc := (L + 1.0) / (n * 2.0)
 	for q: Vector2 in [a + d * 1.5, c - d * 1.5]: land.pinta(q, yaw, 2.6, 3.4)      # sem capim furando o tablado nas cabeceiras
 	for i in n:
-		var f := (i + 0.5) / n; var p := a - d * 0.5 + d * (L + 1.0) * f; var no := PropLib.make("ponte"); no.transform = Transform3D(Basis(Vector3.UP, yaw).scaled_local(Vector3(1.32, 1, esc)), Vector3(p.x, lerpf(b.y[0], b.y[1], f) + 0.06, p.y)); add_child(no); _alcance(no, 700.0)
+		var f := (i + 0.5) / n; var p := a - d * 0.5 + d * (L + 1.0) * f; var no := PropLib.make("ponte"); no.transform = Transform3D(Basis(Vector3.UP, yaw).scaled_local(Vector3(1.32, 1, esc)), Vector3(p.x, lerpf(b.y[0], b.y[1], f) + 0.06, p.y)); add_child(no); _alcance(no, 700.0); _acompanha("ponte", no)
 	var m := (a + c) * 0.5; var ly := (float(b.y[0]) + float(b.y[1])) * 0.5 + 0.09; _piso(m, yaw, 2.27, L * 0.5 + 0.5, ly, 0.0, 1.0, (float(b.y[0]) - float(b.y[1])) * 0.5)
 	for s in [-1.0, 1.0]:
 		var bd := StaticBody3D.new(); bd.collision_layer = 4; bd.collision_mask = 0; var cs := CollisionShape3D.new(); var bx := BoxShape3D.new(); bx.size = Vector3(0.18, 1.1, L + 1.0); cs.shape = bx; bd.add_child(cs); bd.transform = Transform3D(Basis(Vector3.UP, yaw), Vector3(m.x, ly + 0.55, m.y) + Basis(Vector3.UP, yaw) * Vector3(s * 2.14, 0, 0))
@@ -150,7 +154,7 @@ func _ponte(b: Dictionary) -> void:
 func obra(tipo: String, p: Vector3, yaw: float, gravar: bool) -> Dictionary:
 	var q := {}
 	if tipo == "torre": q = _torre(p, yaw, 1000 + torres.size(), true)
-	else: var no := PropLib.make("barraca"); no.transform = Transform3D(Basis(Vector3.UP, yaw), land.at(p)); add_child(no); _alcance(no, 500.0); _corpo("barraca", no); q = {"p": no.position, "yaw": yaw, "no": no, "nasce": Transform3D(Basis(Vector3.UP, yaw), land.at(no.transform * Vector3(0, 0, -3.2)))}; barracas.append(q); land.pinta(Vector2(p.x, p.z), yaw, 1.5, 1.7, 0.75)
+	else: var no := PropLib.make("barraca"); no.transform = Transform3D(Basis(Vector3.UP, yaw), land.at(p)); add_child(no); _alcance(no, 500.0); _corpo("barraca", no); _acompanha("barraca", no); q = {"p": no.position, "yaw": yaw, "no": no, "nasce": Transform3D(Basis(Vector3.UP, yaw), land.at(no.transform * Vector3(0, 0, -3.2)))}; barracas.append(q); land.pinta(Vector2(p.x, p.z), yaw, 1.5, 1.7, 0.75)
 	_repinta = true
 	if gravar: Perfil.mapa(bioma).obras.append({"t": tipo, "x": p.x, "z": p.z, "a": yaw}); Perfil.sujar()
 	return q
@@ -158,7 +162,7 @@ func obra(tipo: String, p: Vector3, yaw: float, gravar: bool) -> Dictionary:
 ## Tira do mapa a obra que `obra` devolveu. A do perfil continua guardada.
 func tirar(q: Dictionary) -> void:
 	barracas.erase(q); torres.erase(q); for l: Array in _pisos.values(): l.erase(q.get("chao"))
-	q.no.queue_free()
+	grandes = grandes.filter(func(g: Array) -> bool: return g[1] != q.no); q.no.queue_free()
 
 # ------------------------------------------------------------------ consulta
 func perto(p: Vector3, olho := Vector3.INF, dir := Vector3.FORWARD) -> Dictionary:
@@ -201,11 +205,11 @@ func trofeu_perto(p: Vector3) -> int:
 func vaga(i: int) -> Transform3D: var v: Array = VAGAS[i]; return Transform3D(Basis(Vector3.UP, salao.yaw), salao.p) * Transform3D(Basis(Vector3.UP, (PI if float(v[1]) > 0.0 else 0.0) + (0.22 if float(v[0]) < -1.0 else (-0.22 if float(v[0]) > 1.0 else 0.0)) * (1.0 if float(v[1]) > 0.0 else -1.0)), Vector3(v[0], 0, v[1]))
 
 func arrumar_trofeus() -> void:
-	for n: Node3D in _trof: n.queue_free()
+	grandes = grandes.filter(func(g: Array) -> bool: return not g[1] in _trof); for n: Node3D in _trof: n.queue_free()
 	_trof.clear()
 	if not _trof_on: return
 	for i in mini(Perfil.d.trofeus.size(), VAGAS.size()):
-		var r: Dictionary = Perfil.d.trofeus[i]; var b := Bicho.new(); b.ficha({"sp": r.sp, "macho": r.macho, "q": float(r.q), "peso": float(r.peso), "score": float(r.score), "raro": r.raro, "lenda": r.lenda, "seed": int(r.seed)}); b.clip = "alert" if i % 3 else "walk"; var no := Node3D.new(); no.transform = vaga(i); add_child(no); b.aparece(no); var bb: Array = b.meta.bbox; var comp := (float(bb[1][2]) - float(bb[0][2])) * b.alt; b.ap.advance(0.35 + i * 0.21); var ped := PropLib.make("pedestal"); ped.scale = Vector3(clampf(b.alt * 0.95, 0.55, 1.35), 1.0, clampf(comp * 0.5 + 0.12, 0.35, 1.45)); no.add_child(ped); b.no.position = Vector3(0, 0.14, -(float(bb[1][2]) + float(bb[0][2])) * 0.5 * b.alt); ped.rotation.y = PI; _trof.append(no)
+		var r: Dictionary = Perfil.d.trofeus[i]; var b := Bicho.new(); b.ficha({"sp": r.sp, "macho": r.macho, "q": float(r.q), "peso": float(r.peso), "score": float(r.score), "raro": r.raro, "lenda": r.lenda, "seed": int(r.seed)}); b.clip = "alert" if i % 3 else "walk"; var no := Node3D.new(); no.transform = vaga(i); add_child(no); b.aparece(no); var bb: Array = b.meta.bbox; var comp := (float(bb[1][2]) - float(bb[0][2])) * b.alt; b.ap.advance(0.35 + i * 0.21); var ped := PropLib.make("pedestal"); ped.scale = Vector3(clampf(b.alt * 0.95, 0.55, 1.35), 1.0, clampf(comp * 0.5 + 0.12, 0.35, 1.45)); no.add_child(ped); b.no.position = Vector3(0, 0.14, -(float(bb[1][2]) + float(bb[0][2])) * 0.5 * b.alt); ped.rotation.y = PI; _trof.append(no); _acompanha(b.modelo, no, b.alt)
 
 func tick(dt: float, cam: Vector3) -> void:
 	if _repinta: _repinta = false; land.pinta_fim()

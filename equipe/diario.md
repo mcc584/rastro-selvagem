@@ -52,3 +52,5 @@
   - T-0007, `animais`: no ataque os animais se espalham em volta do caçador, sem passar um por dentro do outro (na serra, de 4 a 5% das medidas para zero). Aceita na primeira revisão, só pela leitura do código e pelos testes; ninguém viu na tela. Com o caçador em zigue-zague, o búfalo acerta menos (3,61 para 2,40 golpes por ataque) e o leão mais (1,88 para 2,55).
   - Recusa das 19:38, conferida: o `t4` punha o caçador atrás de uma lombada e a bala parava no chão (no código anterior, 2 de 12 vezes); corrigido no teste, 32 de 32. O `t10` rodou com outro agente testando ao mesmo tempo; sozinho dá 3,7 a 3,9 ms nos dois códigos.
   - Abertas: T-0019 a T-0023. A T-0015 é a primeira da próxima rodada.
+- 2026-12-25 00:17 UTC, APROVADO (tudo): 1.1.2: 600 a 900 MB a menos na placa de vídeo, com a mesma imagem (T-0024, T-0025). 66 passaram, 0 falharam.
+- 2026-12-25 01:01 UTC, APROVADO (tudo): 1.1.2 final: 600 a 900 MB a menos na placa de vídeo; a textura inteira chega uma por vez (T-0024, T-0025). 66 passaram, 0 falharam.

@@ -44,12 +44,14 @@ func _comecar(c: Dictionary) -> void:
 	if visita and not Rede.online: _ocupado = false; terminar("Conexão perdida", "O anfitrião saiu enquanto o mapa carregava."); return
 	if c.has("vento"): jogo.ceu.vento_dir = c.vento
 	if c.get("sala", false): var e := Rede.hospedar(c.bioma, jogo.semente); if e != "": hud.aviso("Sala não abriu", e, UiKit.SANGUE)
-	telas.fechar(); _ocupado = false; print("mapa aberto: %s em %.1f s, %d bichos, qualidade %s, placa %s" % [c.bioma, (Time.get_ticks_msec() - t0) / 1000.0, jogo.fauna.todos.size(), Cfg.preset().name, RenderingServer.get_video_adapter_name()])
+	telas.fechar(); _ocupado = false; print("mapa aberto: %s em %.1f s, %d bichos, %d modelos com textura leve, qualidade %s, placa %s" % [c.bioma, (Time.get_ticks_msec() - t0) / 1000.0, jogo.fauna.todos.size(), TexLeve.leves(), Cfg.preset().name, RenderingServer.get_video_adapter_name()])
 	if Rede.online and Rede.sou_chefe(): telas.abrir("pausa")
 
 func _tira_jogo() -> void:
 	jogo.encerrar(); get_tree().paused = false; hud.desligar(); telas.jogo = null; jogo.queue_free(); jogo = null
-	for i in 3: await get_tree().process_frame
+	var i := 0
+	while i < 3 or (i < 900 and TexLeve.lendo()): i += 1; await get_tree().process_frame
+	TexLeve.solta()
 
 func terminar(titulo := "", texto := "") -> void:
 	if _ocupado or _saindo: return

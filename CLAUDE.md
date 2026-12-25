@@ -54,6 +54,7 @@ Jogo de caça em primeira pessoa para Windows, feito em Godot 4.6.3 (Forward+, J
 - Norte é -z e leste é +x. Rumo = -yaw.
 - Ao sair, o jogo para de desenhar e esvazia a fila de tarefas antes de fechar (`main.gd`). Não troque por `quit()` direto: o Godot 4.6.3 trava.
 - Depois de mudar o caçador de lugar, a posição interpolada ainda é a antiga por um quadro: use `colocar()`, que já trata disso.
+- Textura grande de modelo só fica inteira perto (`scripts/tex_leve.gd`): modelo novo com textura de 2048 ou mais entra na lista `DENSO`.
 - O painel (`hud.gd`) roda depois do caçador (`process_priority = 10`), senão a máscara da luneta atrasa um quadro.
 - Longe, o relevo é mais grosso: árvore distante segue `chao_visto()` em `shaders/planta.gdshaderinc`, senão flutua.
 - Os testes começam com perfil novo; com perfil usado conferem menos coisas.

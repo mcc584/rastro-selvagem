@@ -115,7 +115,9 @@
 						"shaders/casca.gdshader",
 						"scripts/tex_leve.gd"
 					],
-					"testes": []
+					"testes": [
+						"texturas"
+					]
 				},
 				{
 					"nome": "Modelos e animações",

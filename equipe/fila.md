@@ -16,7 +16,9 @@ Gerada por `node tools/equipe/fila.mjs`; não edite aqui. Cada tarefa inteira es
 - **T-0022** O teste chumbo falha por pressa quando a máquina está ocupada (baixa, `rede`)
 - **T-0023** Quem larga o ataque porque o caçador entrou no carro anda para a frente, por cima dele (baixa, `animais`)
 
-## CONCLUÍDA (11)
+## CONCLUÍDA (13)
+- **T-0024** O jogo reserva espaço para 64 reflexos na placa de vídeo e usa 7 (alta, `otimizacao`): A reserva de reflexos na placa de vídeo caiu de 64 para 8 lugares; cada mapa usa 7. Só isso tirou 420 MB (Médio, serra, 3D ligado, 640x360: de 1716 para 1296 MB). Por dentro da sede, do salão e de um posto a imagem é a m
+- **T-0025** Textura cheia de casa, torre, carro e amigo só entra na placa de vídeo quando alguém está perto (alta, `otimizacao`): Casa, torre, veículo, amigo e os 20 animais ficam com a textura pequena até alguém chegar perto; a inteira chega em segundo plano, uma por vez, 10 m antes de fazer falta, e sai 8 s depois que ninguém precisa. Com T-0024,
 - **T-0007** Bandos diferentes que se cruzam ainda podem se sobrepor (baixa, `animais`): Em volta do caçador, os animais que atacam não passam mais por dentro uns dos outros: 0,00% das medidas na serra e no Pantanal e até 0,06% na savana (antes 4,8%, 3,1% e 6,2% na média dos três sorteios). Com o caçador and
 - **T-0011** Quem entra depois não vê a barraca nem a torre de outro amigo (baixa, `rede`): Quem entra no meio da caçada vê as barracas e torres que os amigos montaram, e não só as do anfitrião. Quem sai e volta vê as mesmas, sem repetida, e a obra de um não entra no perfil do outro. Quem entra e sai sem parar 
 - **T-0010** Chumbo fino em bicho grande entope a rede (média, `rede`): Tiro de chumbo fino em bicho grande não entope mais a sala, e quem entra e sai trocando de número também não: cada animal guarda no máximo nove números de jogador (os oito da sala e um que junta quem saiu) e até 300 feri

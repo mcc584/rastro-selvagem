@@ -21,7 +21,7 @@ tools/testes/rodar.sh tudo
 ```
 
 ## Fatos medidos
-- Memória de vídeo, janela de 320x180: Baixo 1010 a 1031 MB; Médio 1420 MB; Alto até 1488 MB; Ultra até 1534 MB.
+- Memória de vídeo: veja "Versão 1.1.2".
 - Fechamento: o Godot 4.6.3 trava ao sair se ainda houver sombreador compilando em segundo plano. `main.gd` para o desenho e esvazia a fila antes de sair.
 - Bateria inteira no código final (21:50 UTC): 44 testes aprovados, 4868 conferências certas, nenhuma errada. Resultado em `equipe/bateria_final.txt`.
 - Rede no código final: três jogadores em cada mapa, 153 conferências, todas certas (21:56 UTC).
@@ -68,6 +68,22 @@ tools/testes/rodar.sh tudo
 - Limite medido: nas sessões da nuvem um agente não chama outro (`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1`). Quem chama é a conversa principal, por `/rodada` ou `/desenvolver`; o `coordenador` divide e confere.
 - Medido na publicação da 1.1.0: a sessão da nuvem envia ramos, mas não envia marcas (403). A versão publicada fica em `equipe/versoes.jsonl` e no ramo `estavel`; ponto de restauração enviado vira o ramo `pontos/…`.
 - Meshy: o dono decidiu ligar em 24/12, pela conexão do claude.ai (`https://mcp.meshy.ai/mcp`). O projeto declarava o mesmo endereço no `.mcp.json`, e pela documentação do Claude Code isso esconde a conexão da conta: a entrada saiu e a auditoria acusa se ela voltar. Nenhuma geração foi feita ainda; o caminho inteiro foi testado contra um servidor de mentira. O endereço de onde o arquivo baixa está fora da rede liberada das sessões daqui.
+
+## Versão 1.1.2
+- Pedido: `/otimizar`, sem alvo. A lógica já custava pouco (perto de 3 ms por quadro no pior caso daqui); o maior custo era a placa de vídeo.
+- Medido com o 3D ligado, Serra Alta, janela de 640x360, desenho por processador. Médio: sede de 1716 para 1059 MB, mato de 1716 para 804. Baixo: sede de 1435 para 852, mato de 1436 para 773. Em Full HD, com o 3D desligado, só as texturas: Médio de 960 para 650 MB na sede e de 395 a 491 fora dela; Baixo de 638 para 474 e de 395 a 427. A reserva de reflexos não depende da janela.
+- De onde veio: a reserva de reflexos era para 64 e cada mapa usa 7 (`reflection_count=8` em `project.godot`, 420 MB); as texturas grandes de casa, torre, veículo, caçador e animal ficam com um quarto do lado até alguém chegar perto (`scripts/tex_leve.gd`, quem avisa a distância é `_texturas` em `scripts/jogo.gd`); e os animais de um mapa saem da memória ao abrir outro (`AnimalLib.so`).
+- Abrir um mapa lê do disco 964 MB antes e 658 agora na serra, 930 e 639 no pantanal, 921 e 600 na savana. O `.exe` no Wine, Serra Alta, duas vezes cada: com o disco frio, 3,3 e 3,4 s contra 4,4 e 4,4 s da 1.1.1; com tudo já na memória do sistema, 2,4 s contra 2,7 s. A primeira abertura depois de horas levou 20 s nesta máquina e é só o disco dela.
+- Memória comum sem janela, três medidas: serra de 1383 para 1031 a 1047 MB, pantanal de 1337 para 1000, savana de 1350 para 982.
+- Custo por quadro igual: seis pares alternados na serra, perto de 9 bichos, 3,03 ms antes e 3,09 agora, com 2,84 a 3,80 entre repetições iguais.
+- A textura inteira chega uma por vez, a cada volta de 0,2 s, e já entra no material. Aqui, onde o processador faz o papel da placa, o quadro típico de chegada caiu de 16,7 para 12,5 ms (sem chegada: 9). Ainda há quadros de 25 a 40 ms com textura de 4096: a linha principal do Godot espera a cópia para a placa acabar (`_wait_for_transfer_worker`). Ler o arquivo e separar memória não pesam no quadro. Em placa de verdade a cópia é muito mais rápida, mas isso não foi medido.
+- Conferido na imagem: por dentro da sede, do salão e de um posto, quadro igual ao da 1.1.1 (diferença máxima de 1 em 255). No ponto exato da troca, com casa, torre, veículo, mobília e os 20 animais: no máximo 0,6% dos pontos do animal mudam mais de 4 em 255, nas patas da onça.
+- Modelo novo com textura de 2048 ou mais: entre com ele em `DENSO` (pontos da textura por metro) e avise a distância, ou ele fica inteiro o tempo todo. Sombreador que usa `textureLod` com número fixo muda com o tamanho da textura: o pelo em camadas usa, por isso o animal a menos de 26 m é sempre inteiro.
+- Teste novo: `texturas`. A linha "mapa aberto" do registro diz quantos modelos estão leves, e `tools/testes/windows.sh` recusa o `.exe` se for zero.
+- Portão `tudo` (25/12, 01:11 UTC): 66 testes certos, 0 errados. `RastroSelvagem.exe`: 130.488.472 bytes, sha256 `971bfa4225d0dbb9648fb5ea30a0328e242a8b4e54cf92a0731fca0ff55ff003`. Os `dados-N.pck` da 1.0 continuam valendo: só mudaram scripts e a configuração do projeto. Leva também T-0007, T-0010 e T-0011.
+- No Wine (`tools/testes/windows.sh`): os três mapas em 2,4 a 3,1 s, progresso guardado, e uma sala com dois programas e um terceiro jogador, 11 certos e 0 errados.
+- Não medido: quadros por segundo e tranco em placa de verdade, Windows de verdade e som.
+- Comprimir mais as texturas (Basis) foi medido e não vale: o arquivo cai no máximo 26% e abrir um mapa demora uns 10 s a mais.
 
 ## Falta decidir com o dono
 - Nada em aberto sobre o Meshy além de ele entrar na conta dele em claude.ai/customize/connectors e dizer qual modelo quer primeiro.

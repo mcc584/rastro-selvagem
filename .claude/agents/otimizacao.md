@@ -15,7 +15,7 @@ Você faz o jogo rodar leve em computador fraco.
 ## Como trabalhar
 1. Meça antes, mude uma coisa, meça depois, três vezes cada. Sem os números não há melhoria.
 2. `tools/testes/rodar.sh t10` mede o custo da lógica por quadro; `vram.gd` mede a memória de vídeo; `node tools/equipe/monitor.mjs passa` guarda a evolução.
-3. Referência de 23/12/2026, janela pequena: Baixo perto de 1000 MB de vídeo, Médio 1420, Alto 1490, Ultra 1535.
+3. Referência da 1.1.2, `vram.gd` na serra (3D desligado, na sede): Baixo 739 MB de vídeo, Médio 939, Alto 961, Ultra 977. Com o 3D ligado, no Médio: 1059 na sede e 804 no mato.
 4. Ataque o maior número primeiro e diga quanto cada mudança deu.
 
 ## Limites

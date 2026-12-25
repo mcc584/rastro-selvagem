@@ -45,6 +45,7 @@ var _foto_t := 0.0
 var _viagem := false
 var _escada: Tween                 # subindo ou descendo de uma torre
 var _tq := 0.0
+var _tex_t := 0.0
 var _grito_t := {}
 
 func _livre() -> bool: return anda and not foto
@@ -59,7 +60,7 @@ func _passo(t: float, s: String) -> void:
 
 func carregar(b: String, s: int, hora: float, clima: String, h: Hud, t: Telas) -> void:
 	bioma = b; semente = s; hud = h; telas = t; chefe = Rede.sou_chefe(); meu_id = Rede.id(); var p := Cfg.preset()
-	await _passo(0.02, "Lendo o relevo"); land = Land.new(); land.name = "land"; add_child(land); land.load_data(b)
+	TexLeve.ligado = true; await _passo(0.02, "Lendo o relevo"); land = Land.new(); land.name = "land"; add_child(land); land.load_data(b)
 	await _passo(0.12, "Moldando a terra e a água"); land.build(); land.ground.base = p.relevo; land.sea.base = p.relevo * 0.8; land.ground_mat.set_shader_parameter("rico", p.rico); AnimalLib.pelagem(p.pelo)
 	await _passo(0.24, "Plantando a mata"); flora = Flora.new(); flora.name = "flora"; flora.tree_near = p.arvore; flora.density = p.planta; add_child(flora); flora.setup(land); flora.alcance()
 	await _passo(0.44, "Semeando a relva"); relva = Relva.new(); relva.name = "relva"; add_child(relva); relva.setup(land, p)
@@ -79,7 +80,25 @@ func _opcoes() -> void:
 
 func _mundo(dt: float, cam: Vector3, tudo: bool) -> void:
 	if tudo: ceu._acc = 9.0
-	ceu.tick(dt, cam); land.water_mat.set_shader_parameter("tempo", ceu.tempo); land.ground.update(cam, tudo); land.sea.update(cam, tudo); flora.update(cam, tudo); relva.update(cam); RenderingServer.global_shader_parameter_set("player_pos", eu.global_position if not eu.veic else eu.veic.global_position); lugares.tick(dt, cam)
+	ceu.tick(dt, cam); land.water_mat.set_shader_parameter("tempo", ceu.tempo); land.ground.update(cam, tudo); land.sea.update(cam, tudo); flora.update(cam, tudo); relva.update(cam); RenderingServer.global_shader_parameter_set("player_pos", eu.global_position if not eu.veic else eu.veic.global_position); lugares.tick(dt, cam); _texturas(dt, tudo)
+
+## Diz a TexLeve quantos pixels da tela cobrem um metro de cada modelo grande, cinco vezes por segundo. Conta o modelo 10 m mais perto do que está,
+## para a textura inteira chegar antes de fazer falta. Luneta e binóculo aproximam só o que está na mira; nos animais vale sempre o maior zoom que o
+## caçador tem na mão, para o bicho já estar inteiro quando a luneta sobe, e com pelo em camadas (que mede a textura) ele é sempre inteiro.
+func _texturas(dt: float, agora: bool) -> void:
+	_tex_t -= dt
+	if _tex_t > 0.0 and not agora: return
+	_tex_t = 0.2; var c := get_viewport().get_camera_3d(); if not c: return
+	var alt := float(get_window().size.y) * 0.5; var solto := alt / tan(deg_to_rad(Cfg.fov) * 0.5); var mira := alt / tan(deg_to_rad(c.fov) * 0.5); var o := c.global_position; var f := -c.global_basis.z
+	var ve := func(p: Vector3, r: float) -> float:
+		var d := o.distance_to(p); var na_mira := mira > solto and (d < r or f.angle_to(p - o) < deg_to_rad(c.fov) + atan(r / d)); return (mira if na_mira else solto) / maxf(d - r - 10.0, 0.5)
+	for g: Array in lugares.grandes: TexLeve.avisa(g[0], ve.call(g[2], g[3]) * g[4])
+	for v: Veiculo in veiculos.values(): TexLeve.avisa(v.modelo, ve.call(v.global_position, 2.0))
+	for b: Boneco in bonecos.values(): TexLeve.avisa("cacador", ve.call(b.global_position, 1.0))
+	var z := maxf(mira, solto * maxf(8.0, Armas.LUNETAS[eu.luneta].z[-1] if eu.luneta != "" else 1.0))
+	for a in fauna.todos:
+		if not a.sumido: var d := o.distance_to(a.pos) - a.meio; TexLeve.avisa(a.modelo, INF if d < AnimalLib.PELO_ATE + 2.0 else z * a.alt / (d - 10.0))
+	TexLeve.anda(agora)
 
 # ------------------------------------------------------------------ laço
 func _process(dt: float) -> void:

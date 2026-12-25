@@ -32,6 +32,7 @@ const LOOK := {
 const CHIFRE := preload("res://shaders/chifre.gdshader")
 const HORNED := ["cervo", "corca", "alce", "pantaneiro", "impala", "cudo", "bufalo", "agua", "javali", "facochero"]
 
+const PELO_ATE := 24.0             # daí em diante o pelo em camadas some (metros; igual a `alcance` em pelo_camadas.gdshader)
 static var cache := {}
 static var camadas := 16           # do nível gráfico
 
@@ -41,23 +42,24 @@ static func data(n: String) -> Dictionary:
 	d.meta = JSON.parse_string(FileAccess.get_file_as_string(D + n + ".json"))
 	d.scene = load(D + n + ".glb")
 	var look: Array = LOOK[n]
-	var b := ShaderMaterial.new(); b.shader = PELO
-	var cor: Texture2D = load(D + n + "_cor.png")
-	var orm: Texture2D = load(D + n + "_orm.png")
-	b.set_shader_parameter("cor", cor); b.set_shader_parameter("nor", load(D + n + "_nor.png")); b.set_shader_parameter("orm", orm)
+	var b := ShaderMaterial.new(); b.shader = PELO; TexLeve.veste(b, n, D, "")
 	b.set_shader_parameter("couro", look[4])
 	var e := ShaderMaterial.new(); e.shader = OLHO
 	e.set_shader_parameter("iris", look[1]); e.set_shader_parameter("pupila", look[2]); e.set_shader_parameter("reflexo", look[3])
 	d.body = b; d.eye = e
 	if look[0] > 0.0:
-		var s := ShaderMaterial.new(); s.shader = CAMADAS
-		s.set_shader_parameter("cor", cor); s.set_shader_parameter("orm", orm); s.set_shader_parameter("comprimento", look[0] / float(Species.D["leao" if n == "leoa" else n].h))
+		var s := ShaderMaterial.new(); s.shader = CAMADAS; TexLeve.junta(n, s)
+		s.set_shader_parameter("comprimento", look[0] / float(Species.D["leao" if n == "leoa" else n].h))
 		d.fur = s
 		var inst: Node = d.scene.instantiate()
 		d.base = _mesh_of(inst).mesh; d.shell = ArrayMesh.new(); _shell(d.shell, d.base, camadas)
 		inst.free()
 	cache[n] = d
 	return d
+
+## Mapa novo: esquece os animais que não vivem nele. A malha do pelo de cada um ocupa uns 6 MB na placa de vídeo.
+static func so(especies: Array) -> void:
+	for n: String in cache.keys(): if cache[n] is Dictionary and not ("leao" if n == "leoa" else n) in especies: cache.erase(n)
 
 static func _mesh_of(n: Node) -> MeshInstance3D:
 	return n.find_children("*", "MeshInstance3D", true, false)[0]
@@ -114,5 +116,5 @@ static func make(n: String, fur := true) -> Node3D:
 		var f := MeshInstance3D.new(); f.name = "pelo"; f.mesh = d.shell; f.skin = mi.skin
 		mi.get_parent().add_child(f); f.skeleton = mi.skeleton
 		f.material_override = d.fur; f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		f.visibility_range_end = 24.0
+		f.visibility_range_end = PELO_ATE
 	return r

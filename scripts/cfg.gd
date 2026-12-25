@@ -72,7 +72,7 @@ func save() -> void:
 func apply() -> void:
 	if DisplayServer.get_name() == "headless": changed.emit(); return
 	var vp := get_viewport(); var p := preset()
-	if TexLeve.liga(quality == 0): PropLib.esquece()      # o próximo mapa carrega as texturas do tamanho certo
+	TexLeve.liga(quality == 0)
 	vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][p.msaa]
 	vp.screen_space_aa = [Viewport.SCREEN_SPACE_AA_DISABLED, Viewport.SCREEN_SPACE_AA_FXAA, Viewport.SCREEN_SPACE_AA_SMAA][p.aa]
 	vp.anisotropic_filtering_level = [Viewport.ANISOTROPY_DISABLED, Viewport.ANISOTROPY_2X, Viewport.ANISOTROPY_4X, Viewport.ANISOTROPY_8X, Viewport.ANISOTROPY_16X][p.aniso]

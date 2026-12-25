@@ -54,8 +54,7 @@ func montar(bracos := false) -> void:
 
 func _material(n: String) -> ShaderMaterial:
 	var m := ShaderMaterial.new(); m.shader = load("res://shaders/roupa.gdshader")
-	for k: String in ["cor", "nor", "orm"]: m.set_shader_parameter("t_" + k, TexLeve.abre(DIR + n + "_" + k + ".png"))
-	return m
+	TexLeve.veste(m, n, DIR); return m
 
 ## roupa: {chapeu 0..2, lenco bool, mochila bool, jaqueta cor, calca cor}
 func vestir(v: Dictionary) -> void:
