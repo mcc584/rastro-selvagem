@@ -5,13 +5,16 @@
 	"prioridade": "MÉDIA",
 	"agente": "animais",
 	"depende": [],
-	"reserva": [],
+	"reserva": [
+		"scripts/bicho.gd",
+		"tools/testes/fauna.gd"
+	],
 	"origem": "fisica",
 	"chave": "quando-o-chumbo-chega-no-animal-um-quadro-custa-de-19-a-32-ms",
 	"criada": "2026-12-25T20:31:29Z",
-	"atualizada": "2026-12-25T20:31:29Z",
-	"status": "PENDENTE",
-	"pulso": null,
+	"atualizada": "2026-12-26T01:53:28Z",
+	"status": "EM EXECUÇÃO",
+	"pulso": "2026-12-26T01:53:28Z",
 	"agente_id": null,
 	"arquivos": [],
 	"resultado": "",
@@ -23,6 +26,21 @@
 			"quando": "2026-12-25T20:31:29Z",
 			"por": "fisica",
 			"oque": "criada"
+		},
+		{
+			"quando": "2026-12-26T01:50:48Z",
+			"por": "gerente",
+			"oque": "Critérios de aceite. 1) Antes de mexer, separar o quadro da chegada em Bicho.raio, efeitos e resto, nos três mapas: a descrição dá 31,5 ms no total e 8,9 ms sem os efeitos, e falta saber quanto é de cada um. 2) Custo, código antigo e novo no mesmo processo, alternados, mediana de 5 ou mais. Bicho.raio, nas mesmas retas: no máximo 40% do tempo de hoje em cada espécie. Quadro da chegada com 60 bagos: sem os efeitos, no máximo 50% do de hoje nos três mapas; com os efeitos, não piora, e o número vai na entrega. 3) Mesmo resultado: caso novo no teste fauna, com a conta de hoje guardada no teste como referência, todas as espécies do mapa nas 5 poses, 1.000 retas ou mais por espécie, contando as que erram o corpo e as que começam dentro dele: mesmo osso, entrada, saída, ponto e órgãos, 0 diferentes. 4) fauna, juntos, t4, t10 e bagos com 0 errados nos três mapas, sem afrouxar conferência que já existe."
+		},
+		{
+			"quando": "2026-12-26T01:50:48Z",
+			"por": "gerente",
+			"oque": "Cuidados, só da leitura do código. O órgão usa o osso dele mesmo quando nenhum elipsoide desse osso é tocado: o atalho não pode tirar o osso da conta dos órgãos. Se com os efeitos o quadro continuar acima de 16,7 ms, não mexa em efeitos, som nem painel aqui: abra outra tarefa com a medida. A máquina está mais lenta hoje: só vale comparar lado a lado, nunca com os números de ontem."
+		},
+		{
+			"quando": "2026-12-26T01:53:28Z",
+			"por": "animais",
+			"oque": "PENDENTE → EM EXECUÇÃO"
 		}
 	]
 }

@@ -5,13 +5,16 @@
 	"prioridade": "BAIXA",
 	"agente": "rede",
 	"depende": [],
-	"reserva": [],
+	"reserva": [
+		"scripts/rede.gd",
+		"tools/testes/mp.gd"
+	],
 	"origem": "gerente",
 	"chave": "barraca-e-torre-que-o-amigo-ja-tinha-guardadas-nao-aparecem-para-os-outros",
 	"criada": "2026-12-24T07:48:09Z",
-	"atualizada": "2026-12-24T14:47:25Z",
-	"status": "PENDENTE",
-	"pulso": null,
+	"atualizada": "2026-12-26T01:53:28Z",
+	"status": "EM EXECUÇÃO",
+	"pulso": "2026-12-26T01:53:28Z",
 	"agente_id": null,
 	"arquivos": [],
 	"resultado": "",
@@ -28,6 +31,21 @@
 			"quando": "2026-12-24T14:47:25Z",
 			"por": "rede",
 			"oque": "Repetido em 24/12 com dois jogos na savana, já com o código da T-0011: o amigo entra com 1 barraca guardada e vê 1; o anfitrião vê 0. A T-0011 não resolve, mas deixa pronto o resto: Rede._monta não repete obra que já está no lugar, e mandar_mundo passa adiante tudo o que o anfitrião vê. Falta o amigo avisar das suas ao entrar. Hoje a mensagem obra não serve para isso: só vale a até 80 m de quem manda, e são 20 de uma vez e 2 por segundo."
+		},
+		{
+			"quando": "2026-12-26T01:50:48Z",
+			"por": "gerente",
+			"oque": "Critérios de aceite. 1) O amigo entra com 1 barraca e 1 torre já no perfil e chega perto de cada uma, a pé e viajando pelo mapa: em até 5 s o anfitrião e o terceiro jogador passam de 0 para 1 e 1, e quem entra depois vê as mesmas. redes com 0 errados nos três mapas e na internet imitada; o caso novo falha no código de hoje. 2) Compatibilidade: nenhuma mensagem nova nem mudada (VERSAO, nomes @rpc e MSG iguais no diff). Partida misturada com a 1.1.1 (d0aa722) e com a 1.1.2 (c744a05), nos dois papéis, vai até o fim; com amigo novo e anfitrião antigo, cada obra aparece uma vez só. 3) Limites iguais: 80 m, 20 de uma vez e 2 por segundo, 60 por amigo. Com 30 obras juntas chegam as 30 e recusadas fica em 0; intruso com 0 errados. 4) Sair e voltar não repete nem some obra, com anfitrião de hoje e com a 1.1.2; o perfil dos outros não ganha obra."
+		},
+		{
+			"quando": "2026-12-26T01:50:48Z",
+			"por": "gerente",
+			"oque": "Cuidados, só da leitura do código. O limite de 80 m é regra de segurança e também vale nas versões antigas; afrouxar é decisão do dono. O caminho que cabe nele, não testado: o jogo do amigo avisa de cada obra do próprio perfil quando ele chega perto dela, com folga na distância e uma pequena espera, porque logo depois de viajar o anfitrião ainda tem a posição velha e recusa calado. A distância conta a altura e o perfil só guarda x e z: mande o ponto que está em Lugares. Avise uma vez por entrada, porque a 1.1.1 não confere repetida, e não avise as que têm \"de\" nem as montadas agora, que construir já avisa. t8 e mp chamam _monta direto: mesma assinatura. Dizer na entrega o que fica: longe da obra os outros ainda não a veem no mapa; quem usa 1.1.1 ou 1.1.2 não avisa das suas; e quantas repetidas ficam em anfitrião 1.1.1 quando o amigo sai e volta."
+		},
+		{
+			"quando": "2026-12-26T01:53:28Z",
+			"por": "rede",
+			"oque": "PENDENTE → EM EXECUÇÃO"
 		}
 	]
 }

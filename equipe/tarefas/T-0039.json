@@ -1,0 +1,59 @@
+{
+	"id": "T-0039",
+	"titulo": "Piorou no mapa pantanal: custo por quadro",
+	"descricao": "De 2.92 para 4.32 ms (mediana das últimas medidas). Meça de novo com a máquina livre antes de mexer.",
+	"prioridade": "MÉDIA",
+	"agente": "otimizacao",
+	"depende": [],
+	"reserva": [],
+	"origem": "monitor",
+	"chave": "monitor:desempenho:piorou-no-mapa-pantanal:-custo-por-quadro",
+	"criada": "2026-12-26T01:41:58Z",
+	"atualizada": "2026-12-26T01:45:00Z",
+	"status": "CONCLUÍDA",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [],
+	"resultado": "Não é do jogo: esta máquina está mais lenta hoje. O código de antes da T-0035 também dá mais de 4 ms.",
+	"testes": [
+		{
+			"quando": "2026-12-26T01:45:00Z",
+			"oque": "t10 pantanal, perto de 8 bichos, três vezes cada, alternando: código de hoje 5,57 / 4,71 / 4,08 ms; antes da T-0035 4,91 / 4,14 / 4,18 ms",
+			"ok": true
+		},
+		{
+			"quando": "2026-12-26T01:45:00Z",
+			"oque": "comparação lado a lado na mesma máquina, sem mudança no jogo",
+			"ok": true
+		}
+	],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2026-12-26T01:41:58Z",
+			"por": "monitor",
+			"oque": "criada"
+		},
+		{
+			"quando": "2026-12-26T01:45:00Z",
+			"por": "otimizacao",
+			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2026-12-26T01:45:00Z",
+			"por": "otimizacao",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: Não é do jogo: esta máquina está mais lenta hoje. O código de antes da T-0035 também dá mais de 4 ms."
+		},
+		{
+			"quando": "2026-12-26T01:45:00Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2026-12-26T01:45:00Z",
+			"por": "equipe",
+			"oque": "EM TESTES → CONCLUÍDA"
+		}
+	]
+}

@@ -9,7 +9,7 @@
 	"origem": "interface",
 	"chave": "no-mapa-a-torre-que-eu-montei-diz-ja-mapeada-sem-ter-anotado-zona-nenhuma",
 	"criada": "2026-12-25T03:04:23Z",
-	"atualizada": "2026-12-25T03:04:23Z",
+	"atualizada": "2026-12-26T01:50:48Z",
 	"status": "PENDENTE",
 	"pulso": null,
 	"agente_id": null,
@@ -23,6 +23,11 @@
 			"quando": "2026-12-25T03:04:23Z",
 			"por": "interface",
 			"oque": "criada"
+		},
+		{
+			"quando": "2026-12-26T01:50:48Z",
+			"por": "gerente",
+			"oque": "Critérios de aceite. 1) A ficha da torre que eu montei mostra só o título \"Torre de caça\", sem \"Já mapeada.\" e sem \"Suba para anotar\". 2) Não mudam: torre do mapa antes de subir (\"Suba para anotar as zonas de caça ao redor.\"), torre do mapa já anotada (\"Já mapeada.\") e torre de um amigo (só o título). 3) O t8 confere os quatro casos pela ficha inteira (hoje, na minha, só o título; a já anotada ele não confere): 0 errados nos três mapas, e falha no código de hoje. t9 com 0 errados. 4) Só mudam scripts/tela_mapa.gd e tools/testes/t8.gd."
 		}
 	]
 }

@@ -1,0 +1,59 @@
+{
+	"id": "T-0040",
+	"titulo": "Piorou no mapa savana: custo por quadro",
+	"descricao": "De 2.59 para 4.06 ms (mediana das últimas medidas). Meça de novo com a máquina livre antes de mexer.",
+	"prioridade": "MÉDIA",
+	"agente": "otimizacao",
+	"depende": [],
+	"reserva": [],
+	"origem": "monitor",
+	"chave": "monitor:desempenho:piorou-no-mapa-savana:-custo-por-quadro",
+	"criada": "2026-12-26T01:41:58Z",
+	"atualizada": "2026-12-26T01:53:28Z",
+	"status": "CONCLUÍDA",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [],
+	"resultado": "Não é do jogo: na savana, o código de hoje e o de antes da T-0035 custam o mesmo nesta máquina, que está oscilando.",
+	"testes": [
+		{
+			"quando": "2026-12-26T01:53:28Z",
+			"oque": "t10 savana, perto de 10 bichos, quatro vezes cada, alternando: hoje 4,19 / 4,58 / 2,67 / 2,79 ms (média 3,56); antes 2,77 / 4,54 / 3,33 / 3,65 ms (média 3,57)",
+			"ok": true
+		},
+		{
+			"quando": "2026-12-26T01:53:28Z",
+			"oque": "comparação lado a lado na mesma máquina, sem mudança no jogo",
+			"ok": true
+		}
+	],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2026-12-26T01:41:58Z",
+			"por": "monitor",
+			"oque": "criada"
+		},
+		{
+			"quando": "2026-12-26T01:53:28Z",
+			"por": "otimizacao",
+			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2026-12-26T01:53:28Z",
+			"por": "otimizacao",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: Não é do jogo: na savana, o código de hoje e o de antes da T-0035 custam o mesmo nesta máquina, que está oscilando."
+		},
+		{
+			"quando": "2026-12-26T01:53:28Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2026-12-26T01:53:28Z",
+			"por": "equipe",
+			"oque": "EM TESTES → CONCLUÍDA"
+		}
+	]
+}
