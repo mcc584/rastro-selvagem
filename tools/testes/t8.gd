@@ -60,4 +60,5 @@ func roda() -> void:
 		for i in 300: if j._viagem: await process_frame
 		var fim: Vector3 = q[0].nasce.origin; ok(j.telas.aberta == "" and e.global_position.distance_to(fim) < 1.5, "%s: viajar pelo mapa leva até ela (parou a %.1f m)" % [q[1], e.global_position.distance_to(fim)])
 	for q: Array in [[l.torres[-1], "Torre de um amigo"], [l.torres[0], "Torre de caça", "Suba para anotar as zonas de caça ao redor."]]: var d: Array = await ficha(q[0]); ok(d == q.slice(1), "%s: no mapa a ficha diz %s" % [q[1], d])
-	var meu: Array = await ficha(minha); ok(meu.slice(0, 1) == ["Torre de caça"], "a torre que eu montei: no mapa a ficha diz %s" % str(meu))
+	var meu: Array = await ficha(minha); ok(meu == ["Torre de caça"], "a torre que eu montei: no mapa a ficha diz %s" % str(meu))
+	pf.mapa(j.bioma).torres.append(int(l.torres[0].i)); var ja: Array = await ficha(l.torres[0]); ok(ja == ["Torre de caça", "Já mapeada."], "a torre do mapa em que já subi: no mapa a ficha diz %s" % str(ja))

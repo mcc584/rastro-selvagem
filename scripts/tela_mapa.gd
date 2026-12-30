@@ -70,11 +70,11 @@ func _clica(p: Vector2) -> void:
 			var s: Dictionary = o.s; v.add_child(UiKit.rotulo(s.nome if o.sabe else "Posto desconhecido", 28, UiKit.PAPEL, UiKit.F_B)); v.add_child(UiKit.rotulo(Telas.km(Vector2(s.p.x, s.p.z).distance_to(eu)), 20, UiKit.FRACO))
 			if o.sabe: v.add_child(UiKit.botao("Viajar para cá", func() -> void: jogo.viajar(s.nasce, s.nome, s.n), true, "viagem"))
 			else: v.add_child(UiKit.texto("Chegue perto para descobrir. Depois dá para viajar até lá.", 17))
-		# a obra de um amigo tem `de`. O nome ali é o de quem avisou dela, que pode não ser quem montou: por isso a ficha não diz de qual amigo é
+		# a obra de um amigo tem `de`. O nome ali é o de quem avisou dela, que pode não ser quem montou: por isso a ficha não diz de qual amigo é. Torre montada não anota zona nenhuma
 		"barraca": v.add_child(UiKit.rotulo("Barraca de um amigo" if o.b.has("de") else "Sua barraca", 28, UiKit.PAPEL, UiKit.F_B)); v.add_child(UiKit.botao("Viajar para cá", func() -> void: jogo.viajar(o.b.nasce, "Barraca"), true, "viagem"))
 		"torre":
 			var dele: bool = o.t.has("de"); v.add_child(UiKit.rotulo("Torre de um amigo" if dele else "Torre de caça", 28, UiKit.PAPEL, UiKit.F_B))
-			if not dele: v.add_child(UiKit.texto("Já mapeada." if o.sabe else "Suba para anotar as zonas de caça ao redor.", 17))
+			if not o.t.obra: v.add_child(UiKit.texto("Já mapeada." if o.sabe else "Suba para anotar as zonas de caça ao redor.", 17))
 		"zona": v.add_child(UiKit.rotulo(Species.D[o.sp].nome, 28, UiKit.PAPEL, UiKit.F_B)); v.add_child(UiKit.rotulo({"come": "Zona de alimentação", "bebe": "Bebedouro", "descansa": "Zona de descanso"}[o.at], 21, UiKit.OURO)); v.add_child(UiKit.texto(Jogo.horario(o.sp, o.at), 18)); v.add_child(UiKit.rotulo(Telas.km((o.p as Vector2).distance_to(eu)), 20, UiKit.FRACO))
 		_: return
 	_ficha.add_child(v); _ficha.visible = true; _ficha.reset_size.call_deferred(); Som.tocar("botao", -10.0)
