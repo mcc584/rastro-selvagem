@@ -12,13 +12,27 @@
 	"origem": "gerente",
 	"chave": "barraca-e-torre-que-o-amigo-ja-tinha-guardadas-nao-aparecem-para-os-outros",
 	"criada": "2026-12-24T07:48:09Z",
-	"atualizada": "2026-12-26T01:53:28Z",
-	"status": "EM EXECUÇÃO",
-	"pulso": "2026-12-26T01:53:28Z",
-	"agente_id": null,
-	"arquivos": [],
-	"resultado": "",
-	"testes": [],
+	"atualizada": "2026-12-30T19:50:50Z",
+	"status": "CONCLUÍDA",
+	"pulso": null,
+	"agente_id": "abcdadb61baed3590",
+	"arquivos": [
+		"scripts/rede.gd",
+		"tools/testes/mp.gd"
+	],
+	"resultado": "O amigo avisa das barracas e torres que já tinha guardadas quando chega a menos de 60 m de cada uma, uma vez por entrada. Nenhuma mensagem nova; limites iguais. Longe da obra os outros ainda não a veem no mapa; das guardadas, avisa de até 50. Quem usa 1.1.1 ou 1.1.2 não avisa das suas; anfitrião 1.1.1 repete as do amigo que sai e volta, como já fazia.",
+	"testes": [
+		{
+			"quando": "2026-12-30T19:39:45Z",
+			"oque": "mp savana: 80 certos, 0 errados (antes, 7 errados); com terceiro 1.1.1 ou 1.1.2 e anfitrião 1.1.2, todos veem [1, 1] sem repetida no anfitrião; 31 obras juntas chegam as 31, recusadas 0; anfitrião 1.1.2 com amigos novos: 80 certos, 0 errados",
+			"ok": true
+		},
+		{
+			"quando": "2026-12-30T19:50:50Z",
+			"oque": "APROVADO: 70 testes passaram, 0 falharam (equipe/portao.sh tudo, 2026-12-30)",
+			"ok": true
+		}
+	],
 	"recusas": 0,
 	"vezes": 1,
 	"historico": [
@@ -46,6 +60,26 @@
 			"quando": "2026-12-26T01:53:28Z",
 			"por": "rede",
 			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2026-12-30T19:39:45Z",
+			"por": "rede",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: O amigo avisa das barracas e torres que já tinha guardadas quando chega a menos de 60 m de cada uma, uma vez por entrada. Nenhuma mensagem nova; limites iguais. Longe da obra os outros ainda não a vee"
+		},
+		{
+			"quando": "2026-12-30T19:39:45Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2026-12-30T19:39:55Z",
+			"por": "equipe",
+			"oque": "Correção da entrega: em uma das misturas (saída dois_misto), o terceiro jogador, com jogo antigo, terminou vendo [2, 2], com 2 repetidas, depois que o amigo saiu e voltou. Quem repete é o jogo antigo, que não confere obra no mesmo lugar; o anfitrião e quem tem o jogo novo viram [1, 1]."
+		},
+		{
+			"quando": "2026-12-30T19:50:50Z",
+			"por": "equipe",
+			"oque": "EM TESTES → CONCLUÍDA"
 		}
 	]
 }

@@ -2,10 +2,6 @@
 
 Gerada por `node tools/equipe/fila.mjs`; não edite aqui. Cada tarefa inteira está em `equipe/tarefas/`. O passo a passo da rodada está em `.claude/skills/rodada/SKILL.md`.
 
-## EM EXECUÇÃO
-- **T-0037** Quando o chumbo chega no animal, um quadro custa de 19 a 32 ms (média, `animais`)
-- **T-0014** Barraca e torre que o amigo já tinha guardadas não aparecem para os outros (baixa, `rede`)
-
 ## PENDENTE
 - **T-0012** Pacote que nem o Godot entende enche o registro do anfitrião (baixa, `seguranca`)
 - **T-0017** Amigo aceito pode dizer que feriu mais do que a arma permite e ficar com o prêmio (baixa, `rede`)
@@ -13,12 +9,14 @@ Gerada por `node tools/equipe/fila.mjs`; não edite aqui. Cada tarefa inteira es
 - **T-0021** Bandos que param no mesmo lugar ficam um dentro do outro por alguns segundos (baixa, `animais`)
 - **T-0022** O teste chumbo falha por pressa quando a máquina está ocupada (baixa, `rede`)
 - **T-0026** O gancho diz "Teste registrado" a quem só leu o arquivo da bateria (baixa, `codigo`)
-- **T-0029** No mapa, a torre que eu montei diz "Já mapeada." sem ter anotado zona nenhuma (baixa, `interface`)
 - **T-0030** Quem é desligado na porta antes de entrar lê que o anfitrião encerrou a caçada (baixa, `rede`)
 - **T-0032** Tronco caído não para bala nem chumbo (baixa, `fisica`)
 - **T-0033** Quem já mordeu e foge de um tiro às vezes ainda anda por cima do caçador (baixa, `animais`)
 
-## CONCLUÍDA (28)
+## CONCLUÍDA (31)
+- **T-0014** Barraca e torre que o amigo já tinha guardadas não aparecem para os outros (baixa, `rede`): O amigo avisa das barracas e torres que já tinha guardadas quando chega a menos de 60 m de cada uma, uma vez por entrada. Nenhuma mensagem nova; limites iguais. Longe da obra os outros ainda não a veem no mapa; das guard
+- **T-0029** No mapa, a torre que eu montei diz "Já mapeada." sem ter anotado zona nenhuma (baixa, `interface`): A ficha da torre que eu montei mostra só o título. A torre do mapa e a de um amigo não mudam.
+- **T-0037** Quando o chumbo chega no animal, um quadro custa de 19 a 32 ms (média, `animais`): O quadro em que o chumbo chega ao bando ficou de 7 a 8 vezes mais leve, com os mesmos acertos. Bicho.raio pula o osso que a reta não alcança. Quase todo o custo era dele: os efeitos custavam até 0,3 ms com um disparo.
 - **T-0040** Piorou no mapa savana: custo por quadro (média, `otimizacao`): Não é do jogo: na savana, o código de hoje e o de antes da T-0035 custam o mesmo nesta máquina, que está oscilando.
 - **T-0039** Piorou no mapa pantanal: custo por quadro (média, `otimizacao`): Não é do jogo: esta máquina está mais lenta hoje. O código de antes da T-0035 também dá mais de 4 ms.
 - **T-0028** A conta de tiros certos do diário soma duas vezes um disparo de chumbo (baixa, `programador`): Em Tiros certos, no diário, cada disparo que acerta soma um, em qualquer distância e ordem de chegada, também quando fere dois animais. A bala que só fere um continua somando um; a que atravessa e fere dois somava dois e
@@ -31,6 +29,3 @@ Gerada por `node tools/equipe/fila.mjs`; não edite aqui. Cada tarefa inteira es
 - **T-0027** Chumbo atravessa tronco e pedra: só o primeiro bago para (média, `fisica`): O chumbo agora para no tronco em pé e na pedra, como a bala. Antes só o primeiro bago parava, e os outros feriam o animal através do tronco. Vale também para o disparo de um amigo. Quem atira rente a um tronco perde só o
 - **T-0018** Dois que saem no mesmo quadro deixam linhas de erro no registro do anfitrião (baixa, `rede`): Resolvida pela T-0031: nada mais é mandado a quem acabou de sair. Sete amigos saindo no mesmo instante deixam zero linhas de erro.
 - **T-0031** O anfitrião confere quem bate antes de aceitar a conexão (alta, `rede`): O anfitrião confere quem bate antes de aceitar a conexão. Nada muda para quem entra: 1.1.1 e 1.1.2 continuam entrando. Com gente batendo sem parar, a resposta para os amigos caiu de 50 para 16 ms.
-- **T-0013** Sala cheia: o nono amigo lê que ninguém respondeu (média, `rede`): Com oito na sala, quem tenta entrar lê na hora que ela está cheia e continua no menu; antes esperava 9 s e lia que ninguém respondeu. Quem tem a 1.1.1 ou a 1.1.2 lê o mesmo, se o anfitrião atualizou.
-- **T-0015** Cada bago de chumbo conta como um tiro na colheita (média, `programador`, depois de T-0010): Um disparo de chumbo conta como um tiro na colheita, por mais bagos que acerte: recebe os 15% e a experiência de um só tiro, entra em Abatidos com um só tiro e cumpre contrato de um só tiro. Dois disparos contam dois, tr
-- **T-0019** No mapa, a barraca de um amigo aparece como "Sua barraca" (baixa, `interface`): No mapa, a barraca que um amigo montou aparece como "Barraca de um amigo", sem nome; a própria continua "Sua barraca". A torre de um amigo aparece como "Torre de um amigo" e não diz mais "Já mapeada."; a própria e as do 

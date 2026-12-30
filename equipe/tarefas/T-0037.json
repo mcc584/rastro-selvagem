@@ -12,13 +12,27 @@
 	"origem": "fisica",
 	"chave": "quando-o-chumbo-chega-no-animal-um-quadro-custa-de-19-a-32-ms",
 	"criada": "2026-12-25T20:31:29Z",
-	"atualizada": "2026-12-26T01:53:28Z",
-	"status": "EM EXECUÇÃO",
-	"pulso": "2026-12-26T01:53:28Z",
-	"agente_id": null,
-	"arquivos": [],
-	"resultado": "",
-	"testes": [],
+	"atualizada": "2026-12-30T19:50:50Z",
+	"status": "CONCLUÍDA",
+	"pulso": null,
+	"agente_id": "aaa51f256e06bcfac",
+	"arquivos": [
+		"scripts/bicho.gd",
+		"tools/testes/fauna.gd"
+	],
+	"resultado": "O quadro em que o chumbo chega ao bando ficou de 7 a 8 vezes mais leve, com os mesmos acertos. Bicho.raio pula o osso que a reta não alcança. Quase todo o custo era dele: os efeitos custavam até 0,3 ms com um disparo.",
+	"testes": [
+		{
+			"quando": "2026-12-30T19:39:45Z",
+			"oque": "fauna: 0 retas diferentes da conta inteira, 24 a 30% do tempo dela por espécie; quadro da chegada, mediana, 60 bagos: serra 24,2 para 3,2 ms, Pantanal 41,2 para 4,9, savana 34,3 para 4,3; pior quadro do jogo inteiro sem desenho: serra 110 para 16, Pantanal 57 para 12, savana 72 para 17; juntos, bagos, t4 e t10 passaram",
+			"ok": true
+		},
+		{
+			"quando": "2026-12-30T19:50:50Z",
+			"oque": "APROVADO: 70 testes passaram, 0 falharam (equipe/portao.sh tudo, 2026-12-30)",
+			"ok": true
+		}
+	],
 	"recusas": 0,
 	"vezes": 1,
 	"historico": [
@@ -41,6 +55,21 @@
 			"quando": "2026-12-26T01:53:28Z",
 			"por": "animais",
 			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2026-12-30T19:39:45Z",
+			"por": "animais",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: O quadro em que o chumbo chega ao bando ficou de 7 a 8 vezes mais leve, com os mesmos acertos. Bicho.raio pula o osso que a reta não alcança. Quase todo o custo era dele: os efeitos custavam até 0,3 m"
+		},
+		{
+			"quando": "2026-12-30T19:39:45Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2026-12-30T19:50:50Z",
+			"por": "equipe",
+			"oque": "EM TESTES → CONCLUÍDA"
 		}
 	]
 }

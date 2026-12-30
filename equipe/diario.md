@@ -79,3 +79,10 @@
   - T-0036, sessão da equipe: o `bagos` falhava por sorteio, com a bala raspando no tronco; 0 de 180 depois.
   - T-0038, sessão da equipe: o `t4` falhava por sorteio, por barranco e por tronco fino na linha. Devolvida uma vez: a primeira entrega tinha o número errado (27 de 27, quando foram 26) e uma causa por achar. Depois, 40 de 40.
   - Aberta: T-0037. Não verificado: nada foi visto na tela, nem no Windows.
+- 2026-12-30 19:40 UTC, APROVADO (tudo): T-0037: chumbo que chega ao bando não trava o quadro; T-0014: barraca e torre guardadas do amigo aparecem para os outros; T-0029: ficha da torre própria no mapa. 70 passaram, 0 falharam.
+- 2026-12-26 a 2026-12-30, rodada das 01:37 UTC de 26/12. O limite semanal do plano parou a equipe às 02:25 de 26/12; voltou em 30/12 às 16:00, e a sessão da equipe terminou o que os agentes deixaram quase pronto. As 19 rodadas agendadas que se acumularam viraram esta.
+  - T-0037, `animais`: o quadro em que o chumbo chega ao bando ficou de 7 a 8 vezes mais leve (pior quadro sem desenho na serra: 110 para 16 ms), com os mesmos acertos. Aceita na primeira revisão.
+  - T-0014, `rede`: barraca e torre que o amigo já tinha guardadas aparecem para os outros quando ele chega a menos de 60 m delas. Aceita por `seguranca` na primeira revisão, só por leitura. Com anfitrião 1.1.1, cada volta do amigo repete as guardadas por onde ele passa.
+  - T-0029, sessão da equipe: a ficha da torre própria no mapa não diz mais "Já mapeada.".
+  - T-0039 e T-0040: avisos de desempenho do vigia; era a máquina, medido lado a lado com o código de antes.
+  - Não verificado: nada foi visto na tela, nem no Windows.

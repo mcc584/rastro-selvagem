@@ -5,17 +5,34 @@
 	"prioridade": "BAIXA",
 	"agente": "interface",
 	"depende": [],
-	"reserva": [],
+	"reserva": [
+		"scripts/tela_mapa.gd",
+		"tools/testes/t8.gd"
+	],
 	"origem": "interface",
 	"chave": "no-mapa-a-torre-que-eu-montei-diz-ja-mapeada-sem-ter-anotado-zona-nenhuma",
 	"criada": "2026-12-25T03:04:23Z",
-	"atualizada": "2026-12-26T01:50:48Z",
-	"status": "PENDENTE",
+	"atualizada": "2026-12-30T19:50:50Z",
+	"status": "CONCLUÍDA",
 	"pulso": null,
 	"agente_id": null,
-	"arquivos": [],
-	"resultado": "",
-	"testes": [],
+	"arquivos": [
+		"scripts/tela_mapa.gd",
+		"tools/testes/t8.gd"
+	],
+	"resultado": "A ficha da torre que eu montei mostra só o título. A torre do mapa e a de um amigo não mudam.",
+	"testes": [
+		{
+			"quando": "2026-12-30T19:40:30Z",
+			"oque": "t8: 39 certos, 0 errados nos três mapas (antes do conserto, 1 errado em cada); t9 e t5 passaram",
+			"ok": true
+		},
+		{
+			"quando": "2026-12-30T19:50:50Z",
+			"oque": "APROVADO: 70 testes passaram, 0 falharam (equipe/portao.sh tudo, 2026-12-30)",
+			"ok": true
+		}
+	],
 	"recusas": 0,
 	"vezes": 1,
 	"historico": [
@@ -28,6 +45,26 @@
 			"quando": "2026-12-26T01:50:48Z",
 			"por": "gerente",
 			"oque": "Critérios de aceite. 1) A ficha da torre que eu montei mostra só o título \"Torre de caça\", sem \"Já mapeada.\" e sem \"Suba para anotar\". 2) Não mudam: torre do mapa antes de subir (\"Suba para anotar as zonas de caça ao redor.\"), torre do mapa já anotada (\"Já mapeada.\") e torre de um amigo (só o título). 3) O t8 confere os quatro casos pela ficha inteira (hoje, na minha, só o título; a já anotada ele não confere): 0 errados nos três mapas, e falha no código de hoje. t9 com 0 errados. 4) Só mudam scripts/tela_mapa.gd e tools/testes/t8.gd."
+		},
+		{
+			"quando": "2026-12-30T19:39:45Z",
+			"por": "interface",
+			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2026-12-30T19:40:30Z",
+			"por": "interface",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: A ficha da torre que eu montei mostra só o título. A torre do mapa e a de um amigo não mudam."
+		},
+		{
+			"quando": "2026-12-30T19:40:30Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2026-12-30T19:50:50Z",
+			"por": "equipe",
+			"oque": "EM TESTES → CONCLUÍDA"
 		}
 	]
 }
