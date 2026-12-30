@@ -44,9 +44,13 @@ var _novos := {}                       # id -> hora em que conectou, até ser ac
 var _barrados := {}                    # conexão de quem está lendo que a sala está cheia -> desde quando
 var _onde := {}                        # id -> último lugar que ele mandou
 var _mao := {}                         # id -> arma e luneta na mão
-var _obras := {}                       # id -> barracas e torres que montou nesta caçada, como estão em Lugares
+var _obras := {}                       # id -> barracas e torres de que avisou nesta caçada, como estão em Lugares
 var _foram := {}                       # o mesmo, de quem já foi embora: id -> [obras por segundo de sala, lista]
 var _volante := {}                     # veículo -> quem dirigiu por último: é o jogo dele que calcula o veículo parado
+var _minhas := []                      # barracas e torres que eu já tinha guardadas neste mapa e de que ainda não avisei
+var _avisei := 0                       # de quantas delas já avisei
+var _estive := Vector3.INF             # onde eu estava na última vez que _avisa olhou
+var _avisa_t := 0.0
 var _vigia_t := 0
 
 func _ready() -> void:
@@ -102,7 +106,7 @@ func entrar(onde: String) -> String:
 func sair() -> void:
 	_entrando = false; _despedir()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new(); online = false; jogadores = {}; sala = {}; _chegaram = {}; for q: Dictionary in [recusadas, _fichas, _excesso, _novos, _barrados, _onde, _mao, _obras, _foram, _volante]: q.clear()
-	_farol = null; _fechar_porta(); upnp = ""; ip_fora = ""; mudou.emit()
+	_minhas = []; _farol = null; _fechar_porta(); upnp = ""; ip_fora = ""; mudou.emit()
 
 ## close() avisa a saída uma vez só: se o pacote se perde, os outros veem a pessoa parada por até 30 s. Aqui o aviso se repete até confirmarem.
 ## Quem bate enquanto a sala fecha é desligado e lê que a caçada acabou.
@@ -194,6 +198,7 @@ func _process(dt: float) -> void:
 		if ch: mudou.emit()
 	if online and not multiplayer.is_server() and jogadores.has(id()):
 		_ping_t -= dt; if _ping_t <= 0.0: _ping_t = 2.0; _ping.rpc_id(1, Time.get_ticks_msec())
+		_avisa(dt)
 	if online and multiplayer.is_server():
 		_porta(); if Time.get_ticks_msec() - _vigia_t >= 1000: _vigia_t = Time.get_ticks_msec(); _vigia()
 
@@ -218,6 +223,7 @@ const PRESSA := 1200                   # o mesmo, com mais gente na porta do que
 const LEITURA := 2500                  # ms para quem foi barrado confirmar que leu o recado
 const FERIDAS := 400                   # por animal, no que chega da rede; Fauna.ferir não passa de 300
 const OBRAS := 60                      # barracas e torres de cada amigo no mapa dos outros; e, somadas, as de todos os que já foram embora
+const GUARDADAS := OBRAS - 10          # das que ele já tinha, de quantas avisa: sobra lugar para as que montar na hora
 
 func _q() -> int: return multiplayer.get_remote_sender_id()
 func _ok() -> bool: return is_instance_valid(jogo) and jogo.fauna != null and jogo.eu != null
@@ -384,7 +390,7 @@ func _deixa_obras(i: int) -> void:
 ## Chamado quando o mapa terminou de carregar aqui.
 func ligar(j: Jogo) -> void:
 	jogo = j; _chegaram[id()] = true
-	if online and not multiplayer.is_server(): _cheguei.rpc()
+	if online and not multiplayer.is_server(): _cheguei.rpc(); _minhas = _montadas(j); _avisei = 0; _estive = Vector3.INF
 
 @rpc("any_peer", "call_remote", "reliable")
 func _cheguei(...x: Array) -> void: if _serve("_cheguei", x): var i := _q(); _apresenta(i); if jogo and _chegaram.has(id()): _estou_aqui.rpc_id(i)
@@ -394,13 +400,25 @@ func _apresenta(i: int) -> void:
 	if not _chegaram.has(i): _chegaram[i] = Time.get_ticks_msec()
 	if jogo: jogo.entrou(i)
 
-## Situação atual do mundo para quem acabou de chegar. As obras são as que estão de pé aqui: as do anfitrião e as que os amigos montaram nesta caçada.
+## Barracas e torres montadas que este jogo mostra. As torres do mapa ficam de fora.
+static func _montadas(j: Jogo) -> Array: return j.lugares.barracas + j.lugares.torres.filter(func(t: Dictionary) -> bool: return t.obra)
+
+## Cada jogo só abre com as obras do próprio perfil. As do anfitrião vão em _mundo; das suas, o amigo avisa como quem monta, quando chega perto de cada uma.
+## Avisa uma vez por entrada: a 1.1.1 não confere repetida. Quem recebe recusa, calado, a que está a 80 m ou mais da última posição que tem dele. Por isso são
+## 60 m, de onde ele está e de onde estava um segundo antes, contado em dez quadros ou mais: depois de viajar, a posição nova chega antes do aviso.
+func _avisa(dt: float) -> void:
+	_avisa_t += minf(dt, 0.1)
+	if _avisa_t < 1.0 or _minhas.is_empty() or _avisei >= GUARDADAS or not _ok() or not jogo.pronto: return
+	_avisa_t = 0.0; var p := jogo.eu.global_position; var l := _minhas.filter(func(q: Dictionary) -> bool: return maxf(p.distance_to(q.p), _estive.distance_to(q.p)) < 60.0).slice(0, 2); _estive = p      # duas por segundo: é o que MSG deixa
+	for q: Dictionary in l: _minhas.erase(q); _avisei += 1; obra.rpc("torre" if q.has("topo") else "barraca", q.p, q.yaw)
+
+## Situação atual do mundo para quem acabou de chegar. As obras são as que estão de pé aqui: as do anfitrião e as de que os amigos avisaram nesta caçada.
 ## Quem sai e volta traz as suas do próprio perfil: este jogo confere e não repete, a 1.1.1 repetiria. As que podem ser dele vão com outra chave, que ela ignora.
 func mandar_mundo(i: int, j: Jogo) -> void:
 	var l := []; for a in j.fauna.todos: if a.ger > 0 or a.sumido or a.morto() or a.ferido(): l.append(j.fauna.evento(a))
 	var v := []; for k: int in j.veiculos: var q: Veiculo = j.veiculos[k]; v.append([k, q.modelo, q.dono, q.global_transform, q.ocupa])
 	var o := []; var suas := []
-	for q: Dictionary in j.lugares.barracas + j.lugares.torres.filter(func(t: Dictionary) -> bool: return t.obra):
+	for q: Dictionary in _montadas(j):
 		var sua: bool = q.get("de", "") == nome(i); (suas if sua else o).append({("sua" if sua else "t"): "torre" if q.has("topo") else "barraca", "x": q.p.x, "z": q.p.z, "a": q.yaw})
 	_mundo.rpc_id(i, l, v, o + suas, j.fauna.retrato(Vector3.ZERO, -1))
 
