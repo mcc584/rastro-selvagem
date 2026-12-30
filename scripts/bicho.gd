@@ -71,7 +71,8 @@ var _mi := {}                     # ossos no quadro atual (inversas), para o tir
 var _mq := -1
 
 func ficha(nova: Dictionary) -> void:
-	f = nova; e = Species.D[f.sp]; modelo = Species.model(f.sp, f.macho); alt = Species.altura(f); meta = AnimalLib.data(modelo).meta; sangue = float(e.vida); hemo = 0.0; feridas.clear(); danos.clear(); t_ferido = -1.0; dono = 0; est = CALMO; alerta = 0.0; sumido = false; clip = "idle"
+	f = nova; e = Species.D[f.sp]; modelo = Species.model(f.sp, f.macho); alt = Species.altura(f); meta = AnimalLib.data(modelo).meta; if not meta.has("caixas"): meta.caixas = _caixas(meta.bones)
+	sangue = float(e.vida); hemo = 0.0; feridas.clear(); danos.clear(); t_ferido = -1.0; dono = 0; est = CALMO; alerta = 0.0; sumido = false; clip = "idle"
 	var bb: Array = meta.bbox; larg = (float(bb[1][0]) - float(bb[0][0])) * 0.5 * alt; tras = float(bb[0][2]) * alt + larg; nariz = float(bb[1][2]) * alt - larg; passo = clampf(vel_de("walk") * 1.3, 1.6, 2.0)
 	ponta0 = tras - larg * 0.2; ponta1 = nariz + larg * 0.2; meio = maxf(ponta1, -ponta0) + larg; corre = maxf(vel_de("run"), 0.1); giro = lerpf(2.2, 1.3, clampf(alt - 0.5, 0.0, 1.0))
 
@@ -134,19 +135,33 @@ static func _corta(o: Vector3, d: Vector3, el: Array, k: int) -> Vector2:
 	if dl < 0.0: return Vector2(INF, -INF)
 	dl = sqrt(dl); return Vector2((-B - dl) / A, (-B + dl) / A)
 
+## A caixa de cada osso, no espaço dele, em volta de tudo o que _corta() pode dar como tocado ali: [caixa, folga, folga por unidade de distância até a ponta da reta].
+## O tamanho sai da inversa da conta de _corta(), e não dos raios: no arquivo os eixos nem sempre são retos entre si, e no jacaré há elipsoide que vai a 1,8 vez o maior raio dele.
+## A folga cobre o arredondamento de _corta(), que soma em 32 bits e, de longe, dá como tocado o que passa ao lado: até 0,00085 x distância x tamanho / espessura. Aqui vai 0,001.
+static func _caixas(ossos: Dictionary) -> Dictionary:
+	var r := {}
+	for n: String in ossos:
+		var cx := AABB(); var maior := 0.0; var k := 0.0; var longe := 0.0
+		for el: Array in ossos[n]:
+			var m := Basis(Vector3(el[6], el[7], el[8]) / el[3], Vector3(el[9], el[10], el[11]) / el[4], Vector3(el[12], el[13], el[14]) / el[5]); var i := m.inverse(); var c := Vector3(el[0], el[1], el[2]); var v := Vector3(i.x.length(), i.y.length(), i.z.length()); var h := v[v.max_axis_index()]
+			cx = AABB(c - v, v * 2.0) if maior == 0.0 else cx.merge(AABB(c - v, v * 2.0)); maior = maxf(maior, h); k = maxf(k, h * sqrt(m.x.length_squared() + m.y.length_squared() + m.z.length_squared())); longe = maxf(longe, c.length())
+		r[n] = [cx, 0.001 * (maior + k * longe), 0.001 * k]
+	return r
+
 ## Tiro contra o corpo na pose atual. Devolve {t, sai, osso, p, orgaos: [[nome, entra, sai]]} em metros ao longo do segmento, ou {}.
 func raio(a: Vector3, b: Vector3) -> Dictionary:
 	if not sk: return {}
 	var L := a.distance_to(b); var t0 := INF; var t1 := -INF; var osso := ""
 	if L < 0.0001: return {}
-	var inv := {}; var qd := Engine.get_physics_frames() * 100000 + Engine.get_process_frames() % 100000
+	var u := b - a; var cx: Dictionary = meta.caixas; var qd := Engine.get_physics_frames() * 100000 + Engine.get_process_frames() % 100000
 	if qd != _mq:
 		_mq = qd; _mi.clear(); var gt := sk.global_transform
 		for n: String in meta.bones:
 			var i := sk.find_bone(n)
 			if i >= 0: _mi[n] = (gt * sk.get_bone_global_pose(i)).affine_inverse()
 	for n: String in _mi:
-		var m: Transform3D = _mi[n]; var o := m * a; var d := m.basis * (b - a); inv[n] = [o, d]
+		var m: Transform3D = _mi[n]; var o := m * a; var d := m.basis * u; var q: Array = cx[n]
+		if (q[0] as AABB).grow(q[1] + q[2] * o.length()).intersects_segment(o, o + d) == null: continue      # longe deste osso: os elipsoides dele nem entram na conta
 		for el: Array in meta.bones[n]:
 			var h := _corta(o, d, el, el.size())
 			if h.x < h.y and h.y > 0.0 and h.x < 1.0:
@@ -154,8 +169,8 @@ func raio(a: Vector3, b: Vector3) -> Dictionary:
 				t1 = maxf(t1, h.y)
 	if t0 == INF or t0 > 1.0: return {}
 	var og := []
-	for q: Dictionary in meta.organs:
-		if not inv.has(q.b): continue
-		var h := _corta(inv[q.b][0], inv[q.b][1], [q.c[0], q.c[1], q.c[2], q.r[0], q.r[1], q.r[2]], 6)
+	for q: Dictionary in meta.organs:      # o órgão conta mesmo quando a reta não toca nenhum elipsoide do osso dele
+		if not _mi.has(q.b): continue
+		var m: Transform3D = _mi[q.b]; var h := _corta(m * a, m.basis * u, [q.c[0], q.c[1], q.c[2], q.r[0], q.r[1], q.r[2]], 6)
 		if h.x < h.y and h.y > 0.0: og.append([str(q.n), h.x * L, h.y * L])
 	return {"t": maxf(t0, 0.0) * L, "sai": t1 * L, "osso": osso, "p": a.lerp(b, maxf(t0, 0.0)), "orgaos": og}

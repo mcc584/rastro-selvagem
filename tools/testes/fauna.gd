@@ -5,6 +5,63 @@ var ruim := 0
 func ver(c: bool, m: String) -> void:
 	if c: ok += 1
 	else: ruim += 1; print("FALHOU: ", m)
+
+# ------------------------------------------------------------------ o atalho do tiro
+## A conta de Bicho.raio antes da T-0037, com todos os elipsoides de todos os ossos. É a referência: não acompanha mudança no jogo. `mi` vem de inversas().
+func inteira(q: Bicho, mi: Dictionary, a: Vector3, b: Vector3) -> Dictionary:
+	var L := a.distance_to(b); var t0 := INF; var t1 := -INF; var osso := ""; var inv := {}
+	if L < 0.0001: return {}
+	for n: String in mi:
+		var m: Transform3D = mi[n]; var o := m * a; var d := m.basis * (b - a); inv[n] = [o, d]
+		for el: Array in q.meta.bones[n]:
+			var h := corta(o, d, el, el.size())
+			if h.x < h.y and h.y > 0.0 and h.x < 1.0:
+				if h.x < t0: t0 = h.x; osso = n
+				t1 = maxf(t1, h.y)
+	if t0 == INF or t0 > 1.0: return {}
+	var og := []
+	for w: Dictionary in q.meta.organs:
+		if not inv.has(w.b): continue
+		var h := corta(inv[w.b][0], inv[w.b][1], [w.c[0], w.c[1], w.c[2], w.r[0], w.r[1], w.r[2]], 6)
+		if h.x < h.y and h.y > 0.0: og.append([str(w.n), h.x * L, h.y * L])
+	return {"t": maxf(t0, 0.0) * L, "sai": t1 * L, "osso": osso, "p": a.lerp(b, maxf(t0, 0.0)), "orgaos": og}
+
+func corta(o: Vector3, d: Vector3, el: Array, k: int) -> Vector2:
+	var x := o.x - float(el[0]); var y := o.y - float(el[1]); var z := o.z - float(el[2]); var p: Vector3; var q: Vector3
+	if k > 6: p = Vector3((x * el[6] + y * el[7] + z * el[8]) / el[3], (x * el[9] + y * el[10] + z * el[11]) / el[4], (x * el[12] + y * el[13] + z * el[14]) / el[5]); q = Vector3((d.x * el[6] + d.y * el[7] + d.z * el[8]) / el[3], (d.x * el[9] + d.y * el[10] + d.z * el[11]) / el[4], (d.x * el[12] + d.y * el[13] + d.z * el[14]) / el[5])
+	else: p = Vector3(x / el[3], y / el[4], z / el[5]); q = Vector3(d.x / el[3], d.y / el[4], d.z / el[5])
+	var A := q.dot(q); var B := p.dot(q); var C := p.dot(p) - 1.0; var dl := B * B - A * C
+	if dl < 0.0: return Vector2(INF, -INF)
+	dl = sqrt(dl); return Vector2((-B - dl) / A, (-B + dl) / A)
+
+func inversas(q: Bicho) -> Dictionary:
+	var mi := {}; var gt := q.sk.global_transform
+	for n: String in q.meta.bones: mi[n] = (gt * q.sk.get_bone_global_pose(q.sk.find_bone(n))).affine_inverse()
+	return mi
+
+## Uma reta tirada de um elipsoide qualquer do corpo. 0 e 1 passam rente à superfície dele, no comprimento do voo de um quadro; 2 e 3, ao lado; 4 começa dentro; 5 acaba na superfície;
+## 6 vem de 60 a 1.200 m, onde o arredondamento da conta pesa mais que o corpo; 7 passa solta por perto. Metade encosta nas pontas do elipsoide, que são as que encostam na caixa do osso.
+func reta(q: Bicho, mi: Dictionary, r: RandomNumberGenerator, tipo: int) -> Array:
+	var u := func() -> Vector3: return Vector3(r.randfn(), r.randfn(), r.randfn()).normalized()
+	var n: String = mi.keys()[r.randi() % mi.size()]; var el: Array = q.meta.bones[n][r.randi() % q.meta.bones[n].size()]; var g: Transform3D = mi[n].affine_inverse(); var c := g * Vector3(el[0], el[1], el[2])
+	var m := Basis(Vector3(el[6], el[7], el[8]) / el[3], Vector3(el[9], el[10], el[11]) / el[4], Vector3(el[12], el[13], el[14]) / el[5]); var i := m.inverse(); var s: Vector3 = u.call() if r.randf() < 0.5 else i[r.randi() % 3].normalized() * signf(r.randf() - 0.5)
+	var p := c + g.basis * (s * i); var fora := (g.basis * (m * s)).normalized(); var v := fora.cross(u.call()).normalized(); p += fora * q.alt * pow(10.0, r.randf_range(-6.0, -1.5)) * signf(r.randf() - 0.5)
+	match tipo:
+		2, 3: p += fora * q.alt * r.randf_range(0.0, 0.4)
+		4: return [c, c + u.call() * r.randf_range(0.01, 6.0)]
+		5: return [p + (fora + v * r.randf_range(-3.0, 3.0)).normalized() * r.randf_range(0.05, 9.0), p]
+		6: var d := r.randf_range(60.0, 1200.0); p += fora * d * r.randf_range(-0.002, 0.002); return [p - v * d, p + v * r.randf_range(0.0, 100.0)]
+		7: v = Vector3(r.randfn(), r.randfn() * 0.1, r.randfn()).normalized(); p = q.centro() + u.call() * Fauna._alcance(q) * r.randf(); return [p - v * r.randf_range(0.0, 7.0), p + v * r.randf_range(0.0, 7.0)]
+	return [p - v * r.randf_range(0.1, 7.0), p + v * r.randf_range(0.0, 7.0)]
+
+## Bicho.raio e a conta inteira nas mesmas retas, na pose de agora, uma e outra por vez. Soma em `t`: retas, diferentes, acertaram, erraram, começaram dentro, e os microssegundos de cada conta.
+func confere(q: Bicho, r: RandomNumberGenerator, n: int, t: Array) -> void:
+	var mi := inversas(q); q.raio(q.pos, q.pos + Vector3.UP)
+	for k in n:
+		var w := reta(q, mi, r, k % 8); var t0 := Time.get_ticks_usec(); var x := inteira(q, mi, w[0], w[1]); var t1 := Time.get_ticks_usec(); var y := q.raio(w[0], w[1]); var t2 := Time.get_ticks_usec()
+		t[0] += 1; t[2 if x else 3] += 1; t[4] += int(x and x.t == 0.0); t[5] += t1 - t0; t[6] += t2 - t1
+		if var_to_bytes(x) != var_to_bytes(y): t[1] += 1; if t[1] < 4: print("DIFERE em %s, %s, tipo %d, de %s a %s: %s, e a conta inteira dá %s" % [q.modelo, q.clip, k % 8, w[0], w[1], y, x])
+
 func _initialize() -> void: _go.call_deferred()
 func _go() -> void:
 	var bio := "serra"; for q in OS.get_cmdline_user_args(): if q.begins_with("--mapa="): bio = q.substr(7)
@@ -85,6 +142,20 @@ func _go() -> void:
 					ver(tem, "%s %s: mirou no pulmão e não acertou %s" % [b.f.sp, pose, h.get("orgaos", [])])
 		print("  ", b.f.sp, " acertos de 63:", linha); b.est = Bicho.CALMO; b.clip = "idle"; b.desenha(0.1, l, 0.0)
 	a._na_tela.clear(); a._na_tela.append_array(tela)
+	# 4b) Bicho.raio pula o osso que a reta não alcança: tem de dar o mesmo osso, entrada, saída, ponto e órgãos da conta inteira, bit por bit. Por modelo, porque a leoa tem o corpo dela
+	var r := RandomNumberGenerator.new(); r.seed = 37; vistos.clear(); var velho := 0; var novo := 0
+	for b in a.todos:
+		if vistos.has(b.modelo): continue
+		vistos[b.modelo] = true; b.aparece(a) if not b.no else null; var t := [0, 0, 0, 0, 0, 0, 0]
+		for pose: String in ["idle", "alert", "graze", "lie", "dieL"]:
+			b.est = Bicho.MORTO if pose == "dieL" else Bicho.CALMO; b.clip = pose
+			for k in 30: b.desenha(0.1, l, 0.0)
+			await process_frame
+			confere(b, r, 220, t)
+		b.est = Bicho.CALMO; b.clip = "idle"; b.desenha(0.1, l, 0.0); velho += t[5]; novo += t[6]
+		print("  %s: %d retas, %d diferentes da conta inteira; %d acertam, %d erram, %d começam dentro; %.0f%% do tempo dela" % [b.modelo, t[0], t[1], t[2], t[3], t[4], 100.0 * t[6] / t[5]])
+		ver(t[1] == 0, "%s: %d de %d retas não deram o mesmo que a conta inteira" % [b.modelo, t[1], t[0]]); ver(t[0] >= 1000 and mini(t[2], t[3]) > 200 and t[4] > 50, "%s: as retas não conferiram o bastante: %s" % [b.modelo, t])
+	print("tiro no corpo: %.0f%% do tempo da conta inteira" % (100.0 * novo / velho)); ver(novo < velho * 0.4, "o atalho do tiro não poupa: %d de %d us" % [novo, velho])
 	# 5) rede: retrato e evento
 	var o := a.retrato(alvo.pos, 0); ver(o.size() % 10 == 4 and o.size() > 4, "retrato vazio ou sem a hora (%d bytes)" % o.size()); print("retrato bytes ", o.size()); a.aplicar_retrato(o); var ev: Variant = bytes_to_var(var_to_bytes(a.evento(alvo))); a.aplicar_evento(ev)
 	# 6) morte, colheita e renascimento
