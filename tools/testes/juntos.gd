@@ -5,7 +5,7 @@ const TETO := {"calmo": 0.3, "fugindo": 0.3, "atacando": 0.3, "largando": 0.3, "
 const HORAS := [1.0, 5.0, 8.5, 12.0, 16.5, 20.0]      # além das 7h: em cada uma, os dois pares de bandos que mais se aproximam, parados e com um fugindo para cima do outro
 const LADO := 2.0      # m/s: passo de lado ou de ré de um animal. A medida é da posição, não de como o código a calcula; o código antigo passava disso em quase toda saída de ataque (2,4 sempre, até 7,6)
 const POR_ESPECIE := 2      # de quem só foge, os dois maiores bandos de cada espécie; de quem ataca, todos
-const ACABA := {"carro": {"carro": true, "vis": 1.5, "som": 83.0, "cheiro": 0.6, "alto": 1.4}, "queda": {"vivo": false}}      # o ataque acaba porque o caçador entrou no carro ou caiu. No carro ele continua sendo visto e ouvido: valores de cacador.gd, com o jipe ligado e parado
+const ACABA := {"carro": {"carro": true, "vis": 1.5, "som": 83.0, "cheiro": 0.6, "alto": 1.4}, "queda": {"vivo": false}, "tiro": {"tiro": true}}      # o ataque acaba porque o caçador entrou no carro, caiu ou acertou um tiro em quem atacava, que então foge. No carro ele continua sendo visto e ouvido: valores de cacador.gd, com o jipe ligado e parado
 const MOMENTOS := [-1.0, 0.0, 1.3]      # quando: segundos depois da primeira mordida; -1 é antes dela, com o primeiro a 6 m e ainda correndo
 const LARGANDO := 120      # quantos, no mínimo, largam assim a menos de 12 m dele: com 40, zero por cima ainda sairia por sorte uma vez em oito
 var ok := 0
@@ -47,6 +47,7 @@ func mede(nome: String, seg: float, cam: Vector3) -> void:
 	for k in int(seg * 60.0):
 		if nome == "andando": var u := a._r.seed % 7 + k * 0.006; var p := l.at(a.jogadores[1].pos + Vector3(sin(u), 0, cos(u)) * 2.0 / 60.0); if l.inside(p.x, p.z, 60.0) and l.depth(p.x, p.z) < 0.3: a.jogadores[1].pos = p
 		if k == 1 and nome == "sem caçador": a.jogadores[1].merge(acaba, true)
+		if k == 1 and nome == "sem caçador" and acaba.has("tiro"): for m: Bicho in a.todos: if m.est == Bicho.ATAQUE: a.fugir(m, a.jogadores[1].pos)
 		a.tick(1.0 / 60.0, cam); var vivos: Array[Bicho] = []
 		for b in a._na_tela: if not b.morto() and not b.sumido: vivos.append(b)
 		if k > 0 and nome == "sem caçador": for b in vivos: if cobre(b, a.jogadores[1].pos): por_cima[b.id] = b.f.sp
@@ -134,7 +135,7 @@ func sem_cacador(bio: String, ordem: Array, sem: int) -> void:
 	a.todos.assign(tudo); var de: int = n.values().reduce(func(x: int, y: int) -> int: return x + y, 0); var ruins := 0; for q: String in mal: if "," in q: ruins += mal[q]
 	print("  %s sem caçador: %d animais largando a menos de 12 m %s; passaram por cima do ponto dele %d %s" % [bio, de, n, ruins, mal])
 	ver(ruins == 0, "o caçador entrou no carro ou caiu, e %d de %d animais passaram por cima dele: %s" % [ruins, de, mal]); ver(de >= LARGANDO, "só %d animais largando perto do caçador, o mínimo é %d" % [de, LARGANDO])
-	for q: String in ["carro, tinha mordido", "carro, sem ter mordido", "queda, tinha mordido", "queda, sem ter mordido"]: ver(int(n.get(q, 0)) >= 20, "poucos animais largando (%s): %d" % [q, n.get(q, 0)])
+	for q: String in ["carro, tinha mordido", "carro, sem ter mordido", "queda, tinha mordido", "queda, sem ter mordido", "tiro, tinha mordido", "tiro, sem ter mordido"]: ver(int(n.get(q, 0)) >= 20, "poucos animais largando (%s): %d" % [q, n.get(q, 0)])
 func _go() -> void:
 	var bio := "savana"; var sem := 7      # --sem=N: outro sorteio
 	for q in OS.get_cmdline_user_args():

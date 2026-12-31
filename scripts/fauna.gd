@@ -323,7 +323,7 @@ func _vivos(bi: int) -> int:
 func fugir(a: Bicho, de: Vector3) -> void:
 	for m: Bicho in bandos[a.bando].m:
 		if m.morto() or m.sumido or m.est == Bicho.ATAQUE and m != a: continue
-		if m == a or m.pos.distance_to(a.pos) < 75.0: m.ameaca = de; m.alerta = 1.2; m.golpes = m.golpes if _largou(m) else 0; _est(m, Bicho.FUGA); m.destino = Vector3(_r.randf_range(-0.25, 0.25), 0, 0)
+		if m == a or m.pos.distance_to(a.pos) < 75.0: m.ameaca = de; m.alerta = 1.2; m.golpes = maxi(m.golpes, 1) if m.est == Bicho.ATAQUE else (m.golpes if _largou(m) else 0); _est(m, Bicho.FUGA); m.destino = Vector3(_r.randf_range(-0.25, 0.25), 0, 0)
 
 func _atacar(a: Bicho, dt: float) -> void:
 	var q: Dictionary = jogadores.get(a.presa, {})
