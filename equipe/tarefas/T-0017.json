@@ -5,17 +5,39 @@
 	"prioridade": "BAIXA",
 	"agente": "rede",
 	"depende": [],
-	"reserva": [],
+	"reserva": [
+		"scripts/rede.gd",
+		"scripts/fauna.gd",
+		"tools/testes/intruso.gd",
+		"tools/testes/chumbo.gd"
+	],
 	"origem": "seguranca",
 	"chave": "amigo-aceito-pode-dizer-que-feriu-mais-do-que-a-arma-permite-e-ficar-com-o-premio",
 	"criada": "2026-12-24T09:08:27Z",
-	"atualizada": "2026-12-24T09:08:27Z",
-	"status": "PENDENTE",
+	"atualizada": "2026-12-31T13:58:57Z",
+	"status": "CONCLUÍDA",
 	"pulso": null,
 	"agente_id": null,
-	"arquivos": [],
-	"resultado": "",
-	"testes": [],
+	"arquivos": [
+		"scripts/rede.gd",
+		"scripts/fauna.gd",
+		"tools/testes/intruso.gd",
+		"tools/testes/chumbo.gd",
+		"tools/testes/fauna.gd"
+	],
+	"resultado": "O anfitrião conta, do que um amigo diz ter ferido, só o que a munição faria à queima-roupa naqueles órgãos (Fauna.teto), e só aceita morte que ela causaria. Nenhuma mensagem mudou; a conta do ferimento é a mesma na 1.1.1 e na 1.1.2.",
+	"testes": [
+		{
+			"quando": "2026-12-31T13:46:32Z",
+			"oque": "intruso com o caso novo: 51 certos, 0 errados nos três mapas (antes, 3 errados); fauna: 10.496 tiros de verdade, 285 mortais, 0 acima do teto; chumbo savana 109 certos",
+			"ok": true
+		},
+		{
+			"quando": "2026-12-31T13:58:57Z",
+			"oque": "APROVADO: 70 testes passaram, 0 falharam (equipe/portao.sh tudo, 2026-12-31)",
+			"ok": true
+		}
+	],
 	"recusas": 0,
 	"vezes": 1,
 	"historico": [
@@ -23,6 +45,26 @@
 			"quando": "2026-12-24T09:08:27Z",
 			"por": "seguranca",
 			"oque": "criada"
+		},
+		{
+			"quando": "2026-12-31T13:41:36Z",
+			"por": "rede",
+			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2026-12-31T13:46:32Z",
+			"por": "rede",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: O anfitrião conta, do que um amigo diz ter ferido, só o que a munição faria à queima-roupa naqueles órgãos (Fauna.teto), e só aceita morte que ela causaria. Nenhuma mensagem mudou; a conta do feriment"
+		},
+		{
+			"quando": "2026-12-31T13:46:32Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2026-12-31T13:58:57Z",
+			"por": "equipe",
+			"oque": "EM TESTES → CONCLUÍDA"
 		}
 	]
 }

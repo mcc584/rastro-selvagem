@@ -1,0 +1,28 @@
+{
+	"id": "T-0044",
+	"titulo": "Ligar cada ferida de um amigo a um tiro que ele deu",
+	"descricao": "Continuação da T-0017, da revisão de seguranca. O anfitrião já recebe o aviso de tiro antes de cada ferida e guarda os disparos de chumbo (Fauna.disparou); falta usar isso para bala e flecha e conferir munição, tempo de voo e quantidade. Não pode recusar ferida honesta com internet ruim, nem de quem usa a 1.1.1 ou a 1.1.2. Prova: redes, chumbo e intruso certos, com o caso novo.",
+	"prioridade": "BAIXA",
+	"agente": "rede",
+	"depende": [],
+	"reserva": [],
+	"origem": "equipe",
+	"chave": "ligar-cada-ferida-de-um-amigo-a-um-tiro-que-ele-deu",
+	"criada": "2026-12-31T13:58:58Z",
+	"atualizada": "2026-12-31T13:58:58Z",
+	"status": "PENDENTE",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [],
+	"resultado": "",
+	"testes": [],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2026-12-31T13:58:58Z",
+			"por": "equipe",
+			"oque": "criada"
+		}
+	]
+}

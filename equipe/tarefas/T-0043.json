@@ -1,0 +1,65 @@
+{
+	"id": "T-0043",
+	"titulo": "Teste t9 no mapa serra falhou",
+	"descricao": "Repetir: tools/testes/rodar.sh t9\nFALHOU t9 serra (16 certos, 1 errados, 0.3 s, 0 erros de script, 2 s): /tmp/rastro_vigia/t9_serra.txt\nFALHOU: gravou no arquivo",
+	"prioridade": "ALTA",
+	"agente": "testes",
+	"depende": [],
+	"reserva": [
+		"scripts/cfg.gd",
+		"tools/testes/t9.gd"
+	],
+	"origem": "monitor",
+	"chave": "teste:t9:serra",
+	"criada": "2026-12-31T13:40:48Z",
+	"atualizada": "2026-12-31T13:58:57Z",
+	"status": "CONCLUÍDA",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [
+		"scripts/cfg.gd",
+		"tools/testes/t9.gd"
+	],
+	"resultado": "Era do teste: todo jogo aberto gravava as opções no mesmo arquivo. Com --perfil, que só os testes usam, cada um tem o seu. Quem joga continua com o mesmo arquivo de opções.",
+	"testes": [
+		{
+			"quando": "2026-12-31T13:46:42Z",
+			"oque": "t9 com dois jogos gravando opções sem parar: 1 de 30 antes, 30 de 30 depois",
+			"ok": true
+		},
+		{
+			"quando": "2026-12-31T13:58:57Z",
+			"oque": "APROVADO: 70 testes passaram, 0 falharam (equipe/portao.sh tudo, 2026-12-31)",
+			"ok": true
+		}
+	],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2026-12-31T13:40:48Z",
+			"por": "monitor",
+			"oque": "criada"
+		},
+		{
+			"quando": "2026-12-31T13:41:36Z",
+			"por": "testes",
+			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2026-12-31T13:46:42Z",
+			"por": "testes",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: Era do teste: todo jogo aberto gravava as opções no mesmo arquivo. Com --perfil, que só os testes usam, cada um tem o seu. Quem joga continua com o mesmo arquivo de opções."
+		},
+		{
+			"quando": "2026-12-31T13:46:42Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2026-12-31T13:58:57Z",
+			"por": "equipe",
+			"oque": "EM TESTES → CONCLUÍDA"
+		}
+	]
+}

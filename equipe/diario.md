@@ -97,3 +97,8 @@
   - T-0041 e T-0042: o vigia do GitHub falhou no `fauna` do Pantanal, por sorteio, e mostrou um defeito antigo do jogo: com água entre uns 0,4 e 1,3 m, muitos ataques nunca chegavam. O animal agora entra atrás do caçador até 1,3 m. De 37 ataques sem golpe em 210 para nenhum.
   - T-0026: o gancho "Teste registrado" só responde a quem rodou a bateria ou o portão, e só com o resultado daquele comando.
   - Nenhuma recusa do portão. Não verificado: nada foi visto na tela, nem no Windows.
+- 2026-12-31 13:46 UTC, APROVADO (tudo): T-0017: o anfitrião só conta o ferimento que a munição pode causar; T-0043: cada teste com o próprio arquivo de opções. 70 passaram, 0 falharam.
+- 2026-12-31, rodada das 13:37 UTC, feita pela sessão da equipe; só `seguranca` foi chamado, para uma revisão curta.
+  - T-0017: o anfitrião só conta o ferimento que a munição pode causar. Aceita por `seguranca` na primeira revisão, só por leitura. Em 10.496 tiros de verdade medidos, nenhum foi cortado. Continuação na tarefa nova.
+  - T-0043: o `t9` falhava por sorteio porque todos os testes gravavam as opções no mesmo arquivo; de 1 em 30 para 30 em 30 com outros gravando junto. Quem joga não muda nada.
+  - Nenhuma recusa do portão. Não verificado: nada foi visto na tela, nem no Windows.
