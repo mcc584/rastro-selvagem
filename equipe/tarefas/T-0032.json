@@ -5,13 +5,16 @@
 	"prioridade": "BAIXA",
 	"agente": "fisica",
 	"depende": [],
-	"reserva": [],
+	"reserva": [
+		"scripts/flora.gd",
+		"tools/testes/bagos.gd"
+	],
 	"origem": "gerente",
 	"chave": "tronco-caido-nao-para-bala-nem-chumbo",
 	"criada": "2026-12-25T13:46:49Z",
-	"atualizada": "2026-12-25T15:14:51Z",
-	"status": "PENDENTE",
-	"pulso": null,
+	"atualizada": "2026-12-31T01:40:21Z",
+	"status": "EM EXECUÇÃO",
+	"pulso": "2026-12-31T01:40:21Z",
 	"agente_id": null,
 	"arquivos": [],
 	"resultado": "",
@@ -28,6 +31,11 @@
 			"quando": "2026-12-25T15:14:51Z",
 			"por": "fisica",
 			"oque": "Depois da T-0027 a forma que para bala e chumbo está em um lugar só, Flora._bate, e o tronco caído fica de fora pela chave tiro = 0 em setup. Quem mudar isso vale para bala e chumbo; a busca do chumbo (Flora._procura) só alcança plantas de até MAIOR = 8 m de raio, e o teste bagos confere esse limite."
+		},
+		{
+			"quando": "2026-12-31T01:40:21Z",
+			"por": "fisica",
+			"oque": "PENDENTE → EM EXECUÇÃO"
 		}
 	]
 }

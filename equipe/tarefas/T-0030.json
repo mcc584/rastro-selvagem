@@ -5,13 +5,16 @@
 	"prioridade": "BAIXA",
 	"agente": "rede",
 	"depende": [],
-	"reserva": [],
+	"reserva": [
+		"scripts/rede.gd",
+		"tools/testes/lotada.gd"
+	],
 	"origem": "equipe",
 	"chave": "quem-e-desligado-na-porta-antes-de-entrar-le-que-o-anfitriao-encerrou-a-cacada",
 	"criada": "2026-12-25T03:40:23Z",
-	"atualizada": "2026-12-25T03:40:23Z",
-	"status": "PENDENTE",
-	"pulso": null,
+	"atualizada": "2026-12-31T01:40:21Z",
+	"status": "EM EXECUÇÃO",
+	"pulso": "2026-12-31T01:40:21Z",
 	"agente_id": null,
 	"arquivos": [],
 	"resultado": "",
@@ -23,6 +26,11 @@
 			"quando": "2026-12-25T03:40:23Z",
 			"por": "equipe",
 			"oque": "criada"
+		},
+		{
+			"quando": "2026-12-31T01:40:21Z",
+			"por": "rede",
+			"oque": "PENDENTE → EM EXECUÇÃO"
 		}
 	]
 }

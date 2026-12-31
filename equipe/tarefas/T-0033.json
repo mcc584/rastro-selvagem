@@ -5,13 +5,16 @@
 	"prioridade": "BAIXA",
 	"agente": "animais",
 	"depende": [],
-	"reserva": [],
+	"reserva": [
+		"scripts/fauna.gd",
+		"tools/testes/juntos.gd"
+	],
 	"origem": "animais",
 	"chave": "quem-ja-mordeu-e-foge-de-um-tiro-as-vezes-ainda-anda-por-cima-do-cacador",
 	"criada": "2026-12-25T14:22:17Z",
-	"atualizada": "2026-12-25T14:22:17Z",
-	"status": "PENDENTE",
-	"pulso": null,
+	"atualizada": "2026-12-31T01:40:21Z",
+	"status": "EM EXECUÇÃO",
+	"pulso": "2026-12-31T01:40:21Z",
 	"agente_id": null,
 	"arquivos": [],
 	"resultado": "",
@@ -23,6 +26,11 @@
 			"quando": "2026-12-25T14:22:17Z",
 			"por": "animais",
 			"oque": "criada"
+		},
+		{
+			"quando": "2026-12-31T01:40:21Z",
+			"por": "animais",
+			"oque": "PENDENTE → EM EXECUÇÃO"
 		}
 	]
 }
