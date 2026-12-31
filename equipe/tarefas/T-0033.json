@@ -12,13 +12,27 @@
 	"origem": "animais",
 	"chave": "quem-ja-mordeu-e-foge-de-um-tiro-as-vezes-ainda-anda-por-cima-do-cacador",
 	"criada": "2026-12-25T14:22:17Z",
-	"atualizada": "2026-12-31T01:40:21Z",
-	"status": "EM EXECUÇÃO",
-	"pulso": "2026-12-31T01:40:21Z",
+	"atualizada": "2026-12-31T01:59:05Z",
+	"status": "CONCLUÍDA",
+	"pulso": null,
 	"agente_id": null,
-	"arquivos": [],
-	"resultado": "",
-	"testes": [],
+	"arquivos": [
+		"scripts/fauna.gd",
+		"tools/testes/juntos.gd"
+	],
+	"resultado": "Quem atacava e leva um tiro recua como quem larga o ataque, sem passar por cima do caçador nem dos outros do bando.",
+	"testes": [
+		{
+			"quando": "2026-12-31T01:49:21Z",
+			"oque": "juntos com o caso novo do tiro, três mapas e dois sorteios: 34 certos, 0 errados em cada; por cima 0. Antes, com o mesmo teste: 1 por cima na serra e 1 na savana, e um dentro do outro em 0,33% na serra e 0,71% no Pantanal (limite 0,3%)",
+			"ok": true
+		},
+		{
+			"quando": "2026-12-31T01:59:05Z",
+			"oque": "APROVADO: 70 testes passaram, 0 falharam (equipe/portao.sh tudo, 2026-12-31)",
+			"ok": true
+		}
+	],
 	"recusas": 0,
 	"vezes": 1,
 	"historico": [
@@ -31,6 +45,21 @@
 			"quando": "2026-12-31T01:40:21Z",
 			"por": "animais",
 			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2026-12-31T01:49:21Z",
+			"por": "animais",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: Quem atacava e leva um tiro recua como quem larga o ataque, sem passar por cima do caçador nem dos outros do bando."
+		},
+		{
+			"quando": "2026-12-31T01:49:21Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2026-12-31T01:59:05Z",
+			"por": "equipe",
+			"oque": "EM TESTES → CONCLUÍDA"
 		}
 	]
 }

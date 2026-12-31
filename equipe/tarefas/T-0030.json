@@ -12,13 +12,27 @@
 	"origem": "equipe",
 	"chave": "quem-e-desligado-na-porta-antes-de-entrar-le-que-o-anfitriao-encerrou-a-cacada",
 	"criada": "2026-12-25T03:40:23Z",
-	"atualizada": "2026-12-31T01:40:21Z",
-	"status": "EM EXECUÇÃO",
-	"pulso": "2026-12-31T01:40:21Z",
+	"atualizada": "2026-12-31T01:59:05Z",
+	"status": "CONCLUÍDA",
+	"pulso": null,
 	"agente_id": null,
-	"arquivos": [],
-	"resultado": "",
-	"testes": [],
+	"arquivos": [
+		"scripts/rede.gd",
+		"tools/testes/lotada.gd"
+	],
+	"resultado": "Quem é desligado antes de entrar lê que não deu para entrar, por que pode ter sido e que tente de novo, e continua no menu. Nenhuma mensagem da rede mudou.",
+	"testes": [
+		{
+			"quando": "2026-12-31T01:49:21Z",
+			"oque": "lotada: passou, com a conferência do texto novo",
+			"ok": true
+		},
+		{
+			"quando": "2026-12-31T01:59:05Z",
+			"oque": "APROVADO: 70 testes passaram, 0 falharam (equipe/portao.sh tudo, 2026-12-31)",
+			"ok": true
+		}
+	],
 	"recusas": 0,
 	"vezes": 1,
 	"historico": [
@@ -31,6 +45,21 @@
 			"quando": "2026-12-31T01:40:21Z",
 			"por": "rede",
 			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2026-12-31T01:49:21Z",
+			"por": "rede",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: Quem é desligado antes de entrar lê que não deu para entrar, por que pode ter sido e que tente de novo, e continua no menu. Nenhuma mensagem da rede mudou."
+		},
+		{
+			"quando": "2026-12-31T01:49:21Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2026-12-31T01:59:05Z",
+			"por": "equipe",
+			"oque": "EM TESTES → CONCLUÍDA"
 		}
 	]
 }

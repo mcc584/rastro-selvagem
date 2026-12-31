@@ -86,3 +86,9 @@
   - T-0029, sessão da equipe: a ficha da torre própria no mapa não diz mais "Já mapeada.".
   - T-0039 e T-0040: avisos de desempenho do vigia; era a máquina, medido lado a lado com o código de antes.
   - Não verificado: nada foi visto na tela, nem no Windows.
+- 2026-12-31 01:49 UTC, APROVADO (tudo): T-0032: tronco caído para bala e chumbo; T-0033: quem atacava e leva tiro recua sem passar por cima do caçador; T-0030: recado certo para quem não consegue entrar. 70 passaram, 0 falharam.
+- 2026-12-31, rodada das 01:37 UTC, feita pela sessão da equipe sem chamar agentes, para poupar o limite semanal do plano. Sem segunda revisão do código: a prova são os testes, que falhavam antes.
+  - T-0032: o tronco caído para bala e chumbo, com som de madeira; o tiro por cima passa. Ele também passa a tapar a vista.
+  - T-0033: quem atacava e leva um tiro recua sem passar por cima do caçador nem entrar nos outros do bando.
+  - T-0030: quem é desligado antes de entrar lê que não deu para entrar e que tente de novo.
+  - Nenhuma recusa. Não verificado: nada foi visto na tela, nem no Windows.

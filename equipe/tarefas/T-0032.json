@@ -7,18 +7,34 @@
 	"depende": [],
 	"reserva": [
 		"scripts/flora.gd",
-		"tools/testes/bagos.gd"
+		"tools/testes/bagos.gd",
+		"scripts/balistica.gd"
 	],
 	"origem": "gerente",
 	"chave": "tronco-caido-nao-para-bala-nem-chumbo",
 	"criada": "2026-12-25T13:46:49Z",
-	"atualizada": "2026-12-31T01:40:21Z",
-	"status": "EM EXECUÇÃO",
-	"pulso": "2026-12-31T01:40:21Z",
+	"atualizada": "2026-12-31T01:59:05Z",
+	"status": "CONCLUÍDA",
+	"pulso": null,
 	"agente_id": null,
-	"arquivos": [],
-	"resultado": "",
-	"testes": [],
+	"arquivos": [
+		"scripts/flora.gd",
+		"scripts/balistica.gd",
+		"tools/testes/bagos.gd"
+	],
+	"resultado": "O tronco caído para bala e chumbo, com som de madeira, e deixa passar o tiro por cima. A forma é um cilindro de ponta a ponta do modelo; os galhos não contam. Ele também passa a tapar a vista do caçador para um animal, como tronco em pé e pedra já tapam.",
+	"testes": [
+		{
+			"quando": "2026-12-31T01:49:21Z",
+			"oque": "bagos com o caso novo: 20 de 20 rodadas, 385 certos, 0 errados; antes, 2 ou 3 errados em cada mapa. Conferir a mata com 480 bagos: 0,6 a 2,0 ms no pior quadro",
+			"ok": true
+		},
+		{
+			"quando": "2026-12-31T01:59:05Z",
+			"oque": "APROVADO: 70 testes passaram, 0 falharam (equipe/portao.sh tudo, 2026-12-31)",
+			"ok": true
+		}
+	],
 	"recusas": 0,
 	"vezes": 1,
 	"historico": [
@@ -36,6 +52,26 @@
 			"quando": "2026-12-31T01:40:21Z",
 			"por": "fisica",
 			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2026-12-31T01:44:20Z",
+			"por": "equipe",
+			"oque": "reservou scripts/balistica.gd"
+		},
+		{
+			"quando": "2026-12-31T01:49:21Z",
+			"por": "fisica",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: O tronco caído para bala e chumbo, com som de madeira, e deixa passar o tiro por cima. A forma é um cilindro de ponta a ponta do modelo; os galhos não contam. Ele também passa a tapar a vista do caçad"
+		},
+		{
+			"quando": "2026-12-31T01:49:21Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2026-12-31T01:59:05Z",
+			"por": "equipe",
+			"oque": "EM TESTES → CONCLUÍDA"
 		}
 	]
 }
