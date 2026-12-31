@@ -3,7 +3,7 @@ extends Node
 
 signal changed
 
-const FILE := "user://opcoes.cfg"
+var arquivo := "user://opcoes.cfg"
 const PRESETS := [
 	{"name": "Baixo", "relevo": 70.0, "rico": false, "arvore": 45.0, "planta": 0.55, "relva": 24.0, "cartas": 1.7, "folhas": 0, "folhas_raio": 0.0, "sombra": 75.0, "atlas": 2048, "filtro": 2, "nuvem": 9, "ssao": false, "ssil": false, "reflexo": 0, "volfog": false, "pingos": 1500, "msaa": 0, "aa": 1, "aniso": 2, "pelo": 5},
 	{"name": "Médio", "relevo": 100.0, "rico": true, "arvore": 70.0, "planta": 0.8, "relva": 42.0, "cartas": 2.8, "folhas": 5, "folhas_raio": 8.0, "sombra": 125.0, "atlas": 2048, "filtro": 2, "nuvem": 16, "ssao": false, "ssil": false, "reflexo": 1, "volfog": false, "pingos": 3000, "msaa": 0, "aa": 2, "aniso": 3, "pelo": 9},
@@ -36,8 +36,9 @@ var teclas := {}            # comando -> tecla escolhida pelo jogador (negativo 
 func _init() -> void: Partes.abrir()      # este é o primeiro script a rodar
 
 func _ready() -> void:
+	for a in OS.get_cmdline_user_args(): if a.begins_with("--perfil="): arquivo = "user://" + a.get_slice("=", 1).validate_filename() + "_opcoes.cfg"      # de teste: os que rodam juntos gravavam um por cima do outro
 	var f := ConfigFile.new()
-	if f.load(FILE) == OK:
+	if f.load(arquivo) == OK:
 		for k: String in KEYS:
 			var v: Variant = f.get_value("jogo", k, get(k))
 			if typeof(v) == typeof(get(k)): set(k, v)
@@ -67,7 +68,7 @@ func preset() -> Dictionary: return PRESETS[quality]
 func save() -> void:
 	var f := ConfigFile.new()
 	for k: String in KEYS: f.set_value("jogo", k, get(k))
-	f.save(FILE)
+	f.save(arquivo)
 
 func apply() -> void:
 	if DisplayServer.get_name() == "headless": changed.emit(); return

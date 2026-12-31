@@ -12,7 +12,7 @@ func roda() -> void:
 	t._espera = "mapa"; await tecla(KEY_ESCAPE); await tecla(KEY_ESCAPE, false); ok(cf.codigo("mapa") == KEY_M and t.aberta == "comandos", "Esc cancela sem sair da tela"); t._espera = "correr"; await tecla(KEY_CTRL); await tecla(KEY_CTRL, false); ok(cf.codigo("correr") == KEY_CTRL, "Ctrl para correr"); await tecla(KEY_CTRL); ok(Input.is_action_pressed("correr") and not Input.is_action_pressed("agachar"), "Ctrl deixa de agachar"); await tecla(KEY_CTRL, false)
 	var pads := 0
 	for e: InputEvent in InputMap.action_get_events("usar"): if e is InputEventJoypadButton: pads += 1
-	ok(pads == 1, "controle de Xbox continua"); var f := ConfigFile.new(); ok(f.load(cf.FILE) == OK and int((f.get_value("jogo", "teclas", {}) as Dictionary).get("binoculo", 0)) == KEY_H, "gravou no arquivo")
+	ok(pads == 1, "controle de Xbox continua"); var f := ConfigFile.new(); ok(f.load(cf.arquivo) == OK and int((f.get_value("jogo", "teclas", {}) as Dictionary).get("binoculo", 0)) == KEY_H, "gravou no arquivo")
 	ok(load("res://scripts/textos.gd").teclas("%usar%") == "B", "as dicas mostram a tecla nova"); cf.trocar("pausar", KEY_K); ok(cf.codigo("pausar") == KEY_ESCAPE, "o menu fica sempre no Esc")
 	cf.teclas_padrao(); ok(cf.codigo("usar") == KEY_E and cf.codigo("binoculo") == KEY_B, "voltar às de fábrica"); await tecla(KEY_CTRL); ok(Input.is_action_pressed("agachar"), "Ctrl volta a agachar"); await tecla(KEY_CTRL, false); await tecla(KEY_ESCAPE); await tecla(KEY_ESCAPE, false); ok(t.aberta == "opcoes", "Esc volta para as opções")
 	for k: String in guarda: cf.trocar(k, guarda[k])
