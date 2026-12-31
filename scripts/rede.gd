@@ -58,7 +58,7 @@ func _ready() -> void:
 	multiplayer.peer_disconnected.connect(_saiu); multiplayer.peer_connected.connect(_bateu)
 	multiplayer.connected_to_server.connect(func() -> void: _oi.rpc_id(1, VERSAO, _eu()))
 	multiplayer.connection_failed.connect(func() -> void: sair(); falhou.emit("Não consegui conectar. Confira o código e se a porta %d (UDP) está liberada no anfitrião." % PORTA))
-	multiplayer.server_disconnected.connect(func() -> void: sair(); caiu.emit("O anfitrião encerrou a caçada."))
+	multiplayer.server_disconnected.connect(_acabou)
 
 func id() -> int: return multiplayer.get_unique_id() if online else 1
 func sou_chefe() -> bool: return not online or multiplayer.is_server()
@@ -358,6 +358,11 @@ func _oi(...x: Array) -> void:
 
 @rpc("any_peer", "call_remote", "reliable")
 func _recusa(...x: Array) -> void: if _entrando and _serve("_recusa", x): _nao_entra(_linha(x[0], 200))
+## O anfitrião desligou. Antes de entrar na sala não dá para saber por quê: ele pode ter fechado, ou a porta estava ocupada e a apresentação não chegou a tempo.
+func _acabou() -> void:
+	var fora := _entrando; sair()
+	if fora: falhou.emit("Não deu para entrar: ou o anfitrião encerrou a caçada, ou a sala está ocupada. Tente de novo em instantes.")
+	else: caiu.emit("O anfitrião encerrou a caçada.")
 func _nao_entra(m: String) -> void: _entrando = false; sair.call_deferred(); falhou.emit(m)
 
 @rpc("any_peer", "call_remote", "reliable")

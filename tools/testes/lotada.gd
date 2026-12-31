@@ -76,7 +76,7 @@ func dono(pids: Array) -> void:
 	var antes: int = ouve.n; var ficam: int = R.jogadores.size() - gente.size(); for f: Fio in gente: f.fecha()
 	ok(await ate(func() -> bool: return R.jogadores.size() == ficam, 5.0), "os sete saíram e a lista tem %d" % R.jogadores.size()); await seg(0.3); ok(ouve.n == antes, "os sete saíram juntos: %d erros no registro" % (ouve.n - antes))
 	# quem bate com a sala fechando fica sabendo
-	R.sair(); var tarde := await batidas(R.PORTA, 1); print("com a sala fechando, a pessoa leu em %d ms: \"%s\"" % (tarde[-1] if tarde else [-1, ""])); ok(tarde and "encerrou" in tarde[-1][1], "quem bate com a sala fechando não fica sabendo")
+	R.sair(); var tarde := await batidas(R.PORTA, 1); print("com a sala fechando, a pessoa leu em %d ms: \"%s\"" % (tarde[-1] if tarde else [-1, ""])); ok(tarde and "encerrou" in tarde[-1][1] and "Não deu para entrar" in tarde[-1][1], "quem bate com a sala fechando não fica sabendo")
 	ordem += 1; marca("ordem%d" % ordem, "fim"); var fim := await aguarda("bate_fim"); ok(fim.contains(" 0 errados"), "o jogo que bate teve erro: " + fim); sem_erro("fim"); await ate(func() -> bool: return not OS.is_process_running(pids[0]), 6.0)
 
 ## Sala cheia: a nona pessoa bate direto e pela internet imitada; depois dez batem juntas; por fim, com a porta tomada por quem não responde. Quem está dentro
