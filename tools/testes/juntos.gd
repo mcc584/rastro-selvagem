@@ -1,7 +1,7 @@
 extends SceneTree
 # teste sem tela: bichos não ficam um dentro do outro (calmo, fugindo, atacando, largando o ataque), nem do mesmo bando nem de bandos vizinhos; quem ataca acerta golpes e, ao largar, sai do lugar; ninguém dá salto e ninguém é empurrado de lado; quem larga o ataque porque o caçador entrou no carro ou caiu não passa por cima dele
 # cada corpo é uma cápsula deitada do tamanho do modelo; conta como "dentro" quando os eixos ficam a menos de 90% da soma dos raios
-const TETO := {"calmo": 0.3, "fugindo": 0.3, "atacando": 0.3, "largando": 0.3, "sem caçador": 0.3, "em volta do jogador": 2.0, "em volta de quem anda": 2.0, "outro bando": 0.3}      # % das medidas. "outro bando" junta todas as horas e situações; as quatro primeiras contam só o mesmo bando; em volta do jogador, os dois
+const TETO := {"calmo": 0.3, "fugindo": 0.3, "atacando": 0.3, "largando": 0.3, "sem caçador": 0.3, "em volta do jogador": 2.0, "em volta de quem anda": 2.0, "outro bando": 0.3, "no mesmo lugar": 0.3, "outro bando no mesmo lugar": 0.2}      # % das medidas. "outro bando" junta todas as horas e situações; as quatro primeiras contam só o mesmo bando; em volta do jogador, os dois
 const HORAS := [1.0, 5.0, 8.5, 12.0, 16.5, 20.0]      # além das 7h: em cada uma, os dois pares de bandos que mais se aproximam, parados e com um fugindo para cima do outro
 const LADO := 2.0      # m/s: passo de lado ou de ré de um animal. A medida é da posição, não de como o código a calcula; o código antigo passava disso em quase toda saída de ataque (2,4 sempre, até 7,6)
 const POR_ESPECIE := 2      # de quem só foge, os dois maiores bandos de cada espécie; de quem ataca, todos
@@ -73,7 +73,9 @@ func mede(nome: String, seg: float, cam: Vector3) -> void:
 				else: outro = true; var n: Array = [p.f.sp, vivos[o].f.sp]; n.sort(); var q := "%s e %s" % n; pares[q] = int(pares.get(q, 0)) + 1
 			if nome != "andando": conta(nome, mesmo, p.f.sp)
 			if nome == "sem caçador": continue      # aqui só há um bando no mapa
-			conta("outro bando", outro, p.f.sp); fora += int(not l.inside(p.pos.x, p.pos.z, 25.0)); var h: Array = por_hora.get(a.ceu.hora, [0, 0]); h[0] += 1; h[1] += int(outro); por_hora[a.ceu.hora] = h
+			if nome == "no mesmo lugar": conta("outro bando no mesmo lugar", outro, p.f.sp)
+			else: conta("outro bando", outro, p.f.sp)
+			fora += int(not l.inside(p.pos.x, p.pos.z, 25.0)); var h: Array = por_hora.get(a.ceu.hora, [0, 0]); h[0] += 1; h[1] += int(outro); por_hora[a.ceu.hora] = h
 			if nome != "largando" and p.est in [Bicho.ATAQUE, Bicho.FUGA] and a.perto(p.pos) < 12.0: conta("em volta do jogador" if nome != "andando" else "em volta de quem anda", mesmo or outro, p.f.sp)
 ## Dá para ir reto de um ponto ao outro, sem paredão no meio: atrás de um de 5 m, na serra, o bando dava a volta e não chegava em 6 s.
 func reto(de: Vector3, ate: Vector3) -> bool:
@@ -110,6 +112,14 @@ func saida(bio: String, onde: String, minimo: int) -> void:
 	ver(rapido == 0, "%s: passo de lado de até %.1f m/s (%s), acima de %.0f m/s em %d quadros" % [onde, pior, quem, LADO, rapido]); ver(largou >= minimo, "%s: só %d animais largaram o ataque, o mínimo é %d: a saída quase não foi medida" % [onde, largou, minimo])
 	ver(soltos >= minimo and presos <= soltos / 20, "%s: largaram o ataque e não saíram do lugar: %d de %d" % [onde, presos, soltos])
 	largou = 0; presos = 0; soltos = 0; rapido = 0; pior = 0.0; quem = ""; saindo.clear()
+## Dois bandos calmos com o centro no mesmo ponto, como os que bebem na mesma margem: cada um acha o seu canto. No mapa isso só acontece em algumas horas, e com poucos pares.
+func mesmo_lugar(ordem: Array, sem: int) -> void:
+	var mansos := ordem.filter(func(i: int) -> bool: return int(a.bandos[i].m[0].e.peri) == 0 and a.bandos[i].m.size() in range(2, 9) and l.depth(a.bandos[i].pos.x, a.bandos[i].pos.y) < -0.3); a.ceu.hora = 12.0
+	for k in 5:
+		sorteio(3000 + k, sem); a.posicionar(); var x: Dictionary = a.bandos[mansos[k * 2]]; var y: Dictionary = a.bandos[mansos[k * 2 + 1]]; y.pos = x.pos + Vector2(2, 0); y.bebe = x.bebe
+		for b: Bicho in y.m: a._ancorar(b, y); b.pos = l.at(b.ancora)
+		var c: Vector3 = x.m[0].pos; jogador(c + Vector3(130, 0, 0)); mede("no mesmo lugar", 20.0, c)
+
 ## O caçador entra no carro ou cai no meio do ataque. Quem larga recua, tenha mordido ou não: em 5 s, ninguém passa por cima do ponto onde ele está.
 func sem_cacador(bio: String, ordem: Array, sem: int) -> void:
 	var tudo := a.todos.duplicate(); var vez := 0; a.ceu.hora = 7.0; var n := {}; var mal := {}
@@ -169,6 +179,7 @@ func _go() -> void:
 		if p == Vector3.INF: continue
 		usados[b.f.sp] = int(usados.get(b.f.sp, 0)) + 1; jogador(p); for m: Bicho in a.bandos[bi].m: m.presa = 1; m.golpes = 0; m.t_golpe = 0.0; a._est(m, Bicho.ATAQUE)
 		mede("andando", 14.0 if b.f.sp == "jacare" else 9.0, b.pos)
+	mesmo_lugar(ordem, sem)
 	for h: float in HORAS:
 		sorteio(1000 + int(h * 10.0), sem); c.hora = h; a.posicionar()
 		for q: Array in vizinhos():

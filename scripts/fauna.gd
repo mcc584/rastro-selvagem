@@ -14,6 +14,7 @@ const CICLO := 0.4                            # segundos: nenhuma espingarda ati
 const AVISO := 0.2                            # segundos entre dois avisos de ferida do mesmo animal
 const AVISOS := 250.0                         # avisos de ferida por segundo, somando todos os animais
 const NA_RODA := 12.0                         # metros do jogador: daqui para dentro quem ataca, ou acabou de atacar, não passa por dentro de ninguém do bando
+const VIZINHO := 70.0                         # metros entre os centros: a partir daqui os animais de dois bandos não chegam a se encostar parados
 const NINGUEM := []
 const NADA := ["jacare", "capivara", "agua", "pantaneiro", "onca", "alce", "urso", "cervo"]
 var land: Land
@@ -70,10 +71,16 @@ func _ancorar(a: Bicho, b: Dictionary) -> void:
 		if l > melhor: melhor = l; a.ancora = Vector3(q.x, land.height(q.x, q.y), q.y)
 		if l > 0.4: return
 
+## O bando dele e os que estão no mesmo lugar: dois podem beber ou pastar a três metros um do outro. Para escolher onde parar e, calmo, por onde andar.
+func _em_volta(a: Bicho) -> Array:
+	var c: Vector2 = bandos[a.bando].pos; var l: Array = bandos[a.bando].m.duplicate()
+	for i in bandos.size(): if i != a.bando and c.distance_squared_to(bandos[i].pos) < VIZINHO * VIZINHO: l.append_array(bandos[i].m)
+	return l
+
 ## Espaço que sobra em volta de um ponto para `a` parar ali virado para qualquer lado. Conta quem está no lugar, o lugar para onde cada um já vai e a âncora dele, que é onde ele fica quando não há jogador por perto.
 func _livre(a: Bicho, p: Vector2) -> float:
 	var l := INF; var c := maxf(a.nariz, -a.tras) + a.larg
-	for m: Bicho in bandos[a.bando].m:
+	for m: Bicho in _em_volta(a):
 		if m == a or m.sumido: continue
 		var q := m.destino if m.tem_destino else m.pos; l = minf(l, minf(Vector2(q.x - p.x, q.z - p.y).length(), Vector2(m.ancora.x - p.x, m.ancora.z - p.y).length()) - c - maxf(m.nariz, -m.tras) - m.larg)
 	return l
@@ -81,7 +88,7 @@ func _livre(a: Bicho, p: Vector2) -> float:
 ## Alguém parado encostado: aqui não dá para ficar.
 func _apertado(a: Bicho) -> bool:
 	var f := Vector2(sin(a.yaw), cos(a.yaw)); var p := Vector2(a.pos.x, a.pos.z); var c := a.nariz - a.tras
-	for m: Bicho in bandos[a.bando].m:
+	for m: Bicho in _em_volta(a):
 		if m == a or m.sumido or m.vel > 0.1: continue
 		var q := Vector2(m.pos.x, m.pos.z)
 		if q.distance_squared_to(p) > (c + m.nariz - m.tras) * (c + m.nariz - m.tras): continue
@@ -452,7 +459,7 @@ func _desviar(a: Bicho) -> void:
 	if _de_frente(a): _recuar(a); return
 	var al := 3.0 + a.vel * 0.9; var tr: Array = flora.trunks(a.pos, al + 2.0) if perto(a.pos) < 260.0 else []; var melhor := INF; var mr := a.rumo; var pode: bool = a.f.sp in NADA or a.est == Bicho.FUGA and a.alt > 0.6; var fundo := 2.2 if pode else (1.4 if a.est == Bicho.ATAQUE else 0.35)      # no ataque entra atrás do jogador até onde _atacar não desiste
 	var p2 := Vector2(a.pos.x, a.pos.z); var ate := minf(al, Vector2(a.destino.x, a.destino.z).distance_to(p2)) if a.tem_destino or a.est == Bicho.ATAQUE else al; var T := ate / maxf(a.quer_vel, 0.2); var perto_dele := 0.0 if a.est == Bicho.ATAQUE else 0.35; var viz := []; var comp := maxf(a.nariz, -a.tras)
-	for m: Bicho in bandos[a.bando].m:
+	for m: Bicho in _em_volta(a) if a.est == Bicho.CALMO else bandos[a.bando].m:
 		if m == a or m.sumido: continue
 		var q := Vector2(m.pos.x, m.pos.z); var lim := ate + a.nariz + m.nariz - m.tras + m.vel * T; var d2 := q.distance_squared_to(p2)
 		if d2 < lim * lim: var g := Vector2(sin(m.yaw), cos(m.yaw)); lim = comp + maxf(m.nariz, -m.tras) + 0.3; viz.append([q + g * m.tras, q + g * m.nariz, g * m.vel * T, a.larg + m.larg, d2 < lim * lim])
