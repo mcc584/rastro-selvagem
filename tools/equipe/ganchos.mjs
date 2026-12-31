@@ -101,11 +101,18 @@ export function depois(e) {
   return '';
 }
 
+/** A última bateria ou portão que o comando executa: { portao, nivel }, com nivel vazio quando os nomes vêm de variável. Quem só lê ou procura no arquivo devolve null. */
+export function bateriaRodada(c) {
+  const m = [...c.matchAll(/(?:^|[;&|({\n]|\b(?:do|then|else|time)\b)\s*(?:[A-Za-z_]\w*=\S*\s+)*(?:timeout\s+(?:-\S+\s+)*\d+\w?\s+)?(?:bash\s+)?(?:[^\s'";&|()=]*\/)?(rodar|portao)\.sh(?![\w.])([^\n;&|)>]*)/g)].at(-1); if (!m) return null;
+  const portao = m[1] === 'portao'; const n = m[2].replace(/\s\d$/, '').trim().split(/\s+/).filter(Boolean); if (n.some((x) => /[$`]/.test(x))) return { portao, nivel: '' };
+  return { portao, nivel: portao ? n[0] ?? 'rapido' : n.join('+') || 'rapido' };
+}
+
 /** Depois de um comando: liga o agente à tarefa que ele começou e resume o teste que acabou de rodar. */
 export function testes(e) {
   const c = e.tool_input?.command ?? ''; const com = c.match(/fila\.mjs\s+comecar\s+(T-\d+)/); if (com) pulso(com[1], [], e.agent_id ?? null); else { const t = tarefaDe(e); if (t && Date.now() - Date.parse(t.pulso ?? 0) > 60000) pulso(t.id, [], e.agent_id ?? null); }
-  if (!/(rodar|portao)\.sh/.test(c) || e.tool_input?.run_in_background) return '';
-  const l = historico().at(-1); if (!l || Date.now() - Date.parse(l.quando) > 90000) return '';
+  const q = bateriaRodada(c); if (!q || e.tool_input?.run_in_background) return '';
+  const l = historico().at(-1); if (!l || Date.now() - Date.parse(l.quando) > 90000 || q.portao !== Boolean(l.portao) || q.nivel && q.nivel !== l.nivel) return '';
   if (!l.falhou) return `Teste registrado: ${l.passou} passaram, nenhum falhou.`;
   return `Teste registrado: ${l.passou} passaram, ${l.falhou} falharam (${l.falhas.slice(0, 5).map((f) => `${f.teste} ${f.mapa}`.trim()).join(', ')}). Teste vermelho não se esconde: descubra se a culpa é do jogo ou do teste antes de seguir.`;
 }

@@ -38,3 +38,12 @@ test('como o Claude Code chama: JSON pela entrada, e entrada estragada nunca atr
   const chama = (ev, e) => roda('ganchos.mjs', [ev], { input: typeof e === 'string' ? e : JSON.stringify(e) }); const r = chama('antes', { tool_name: 'Bash', tool_input: { command: 'rm -rf scripts' }, cwd: P.raiz }); assert.equal(r.status, 0); const h = JSON.parse(r.stdout).hookSpecificOutput; assert.equal(h.permissionDecision, 'deny'); assert.equal(h.hookEventName, 'PreToolUse');
   for (const x of ['', 'isto não é json', '{}', '[]', 'null']) for (const ev of ['antes', 'depois', 'testes', 'fim']) { const y = chama(ev, x); assert.equal(y.status, 0, `${ev} ${x}`); assert.equal(y.stdout, '', `${ev} ${x}`); } const i = chama('inicio', { source: 'startup' }); assert.match(i.stdout, /11 agentes/); assert.match(i.stdout, /Último portão: aprovado/);
 });
+
+test('só quem roda a bateria recebe o resultado dela', () => {
+  const q = G.bateriaRodada;
+  for (const c of ['cat tools/testes/rodar.sh', 'grep -n "rodar.sh" CLAUDE.md', 'sed -n 1,9p equipe/portao.sh', 'git diff tools/testes/rodar.sh', 'cp equipe/portao.sh /tmp/x', 'ls -la tools/testes/rodar.sh; wc -l equipe/portao.sh', '']) assert.equal(q(c), null, `só lê: ${c}`);
+  assert.deepEqual(q('tools/testes/rodar.sh rapido'), { portao: false, nivel: 'rapido' }); assert.deepEqual(q('cd /x && N=2 SAIDA=/tmp/a tools/testes/rodar.sh t8 t9 2>&1 | tail -3'), { portao: false, nivel: 't8+t9' });
+  assert.deepEqual(q('timeout 200 tools/testes/rodar.sh'), { portao: false, nivel: 'rapido' }); assert.deepEqual(q('for t in t1 t2; do tools/testes/rodar.sh $t; done'), { portao: false, nivel: '' }); assert.deepEqual(q('equipe/portao.sh tudo "o que mudou"'), { portao: true, nivel: 'tudo' });
+  const arq = path.join(P.raiz, 'resumo_gancho.txt'); fs.writeFileSync(arq, 'PASSOU t8 serra (39 certos, 0 errados, 3 s)\n'); R.registra(arq, 't8', { semTarefa: true }); const diz = (command) => G.testes({ tool_name: 'Bash', tool_input: { command }, cwd: P.raiz });
+  assert.match(diz('tools/testes/rodar.sh t8'), /1 passaram, nenhum falhou/); assert.equal(diz('cat tools/testes/rodar.sh'), ''); assert.equal(diz('tools/testes/rodar.sh t9'), '', 'o resultado é de outro teste'); assert.equal(diz('equipe/portao.sh tudo "x"'), '', 'o resultado não é do portão');
+});
