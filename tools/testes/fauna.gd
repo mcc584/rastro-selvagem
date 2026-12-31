@@ -104,6 +104,24 @@ func _go() -> void:
 		if atk: na += 1
 		ver(foi or atk, "não reagiu: %s est %d alerta %.2f d %.0f" % [b.f.sp, b.est, b.alerta, d0])
 	print("fugiram ", nf, " atacaram ", na, " golpes ", gol[0])
+	# 3c) caçador parado com água pela perna, até onde o animal ainda não desiste (1,3 m): quem não nada também entra e acerta
+	var margem := []; var sor := RandomNumberGenerator.new(); sor.seed = 41
+	for faixa: Array in [[0.45, 0.6], [0.95, 1.2]]:
+		var achou := 0
+		for t in 200000:
+			if achou >= 3: break
+			var m := Vector3(sor.randf_range(-1900, 1900), 0, sor.randf_range(-1900, 1900)); var fundo := l.depth(m.x, m.z)
+			if fundo < faixa[0] or fundo > faixa[1]: continue
+			for k in 8: var s := m + Vector3(cos(k * PI / 4), 0, sin(k * PI / 4)) * 16.0; if l.inside(s.x, s.z, 60.0) and l.depth(s.x, s.z) < -0.2 and absf(l.height(s.x, s.z) - l.height(m.x, m.z)) < 2.5: margem.append([l.at(m), l.at(s)]); achou += 1; break
+	var tudo := a.todos.duplicate(); var molhado := {}; var seco := 0; var fez := 0
+	for b: Bicho in tudo:
+		if int(b.e.peri) < 1 or b.f.sp in Fauna.NADA or molhado.has(b.f.sp): continue
+		molhado[b.f.sp] = true
+		for q: Array in margem:
+			a.todos.assign([b]); gol[0] = 0; b.pos = q[1]; b.vel = 0.0; b.golpes = 0; b.t_golpe = 0.0; b.presa = 1; b.yaw = atan2(q[0].x - q[1].x, q[0].z - q[1].z); b.rumo = b.yaw; b.est = Bicho.CALMO; a._est(b, Bicho.ATAQUE); a.jogadores[1] = {"pos": q[0], "vis": 1.2, "som": 60.0, "cheiro": 1.0, "alto": 1.7, "vivo": true}; fez += 1
+			for k in 60 * 14: a.tick(1.0 / 60.0, b.pos); if gol[0] > 0 or b.est != Bicho.ATAQUE: break
+			if gol[0] == 0: seco += 1; print("  %s não chegou no caçador com %.2f m de água (parou a %.1f m)" % [b.f.sp, l.depth(q[0].x, q[0].z), b.pos.distance_to(q[0])])
+	a.todos.assign(tudo); a.posicionar(); print("na água: %d de %d ataques acertaram, %s" % [fez - seco, fez, molhado.keys()]); ver(margem.size() == 6 and fez >= 6 and seco == 0, "caçador na água: %d de %d ataques sem golpe, em %d lugares" % [seco, fez, margem.size()])
 	# 3b) quem ataca acerta golpes
 	var sp_f := {}
 	for b in a.todos:

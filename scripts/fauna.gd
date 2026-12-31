@@ -450,7 +450,7 @@ func barulho(p: Vector3, alcance: float, _quem := 0) -> void:
 func _desviar(a: Bicho) -> void:
 	if a.quer_vel < 0.05 or a.est == Bicho.ATAQUE and a.tem_destino: return
 	if _de_frente(a): _recuar(a); return
-	var al := 3.0 + a.vel * 0.9; var tr: Array = flora.trunks(a.pos, al + 2.0) if perto(a.pos) < 260.0 else []; var melhor := INF; var mr := a.rumo; var pode: bool = a.f.sp in NADA or a.est == Bicho.FUGA and a.alt > 0.6
+	var al := 3.0 + a.vel * 0.9; var tr: Array = flora.trunks(a.pos, al + 2.0) if perto(a.pos) < 260.0 else []; var melhor := INF; var mr := a.rumo; var pode: bool = a.f.sp in NADA or a.est == Bicho.FUGA and a.alt > 0.6; var fundo := 2.2 if pode else (1.4 if a.est == Bicho.ATAQUE else 0.35)      # no ataque entra atrás do jogador até onde _atacar não desiste
 	var p2 := Vector2(a.pos.x, a.pos.z); var ate := minf(al, Vector2(a.destino.x, a.destino.z).distance_to(p2)) if a.tem_destino or a.est == Bicho.ATAQUE else al; var T := ate / maxf(a.quer_vel, 0.2); var perto_dele := 0.0 if a.est == Bicho.ATAQUE else 0.35; var viz := []; var comp := maxf(a.nariz, -a.tras)
 	for m: Bicho in bandos[a.bando].m:
 		if m == a or m.sumido: continue
@@ -462,7 +462,7 @@ func _desviar(a: Bicho) -> void:
 		var r := a.rumo + g; var dv := Vector3(sin(r), 0, cos(r)); var c := absf(g) * 1.1
 		for s: float in [0.5, 1.0]:
 			var p := a.pos + dv * al * s; var ph := land.height(p.x, p.z); var pf := land.water(p.x, p.z) - ph
-			if pf > (0.35 if not pode else 2.2): c += 6.0 if not pode else 1.2
+			if pf > fundo: c += 6.0 if not pode else 1.2
 			var inc := (ph - a.pos.y) / (al * s); c += maxf(absf(inc) - 0.45, 0.0) * 9.0
 			if not land.inside(p.x, p.z, 45.0): c += 20.0
 		for t: Array in tr:
