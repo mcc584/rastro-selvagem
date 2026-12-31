@@ -102,3 +102,7 @@
   - T-0017: o anfitrião só conta o ferimento que a munição pode causar. Aceita por `seguranca` na primeira revisão, só por leitura. Em 10.496 tiros de verdade medidos, nenhum foi cortado. Continuação na tarefa nova.
   - T-0043: o `t9` falhava por sorteio porque todos os testes gravavam as opções no mesmo arquivo; de 1 em 30 para 30 em 30 com outros gravando junto. Quem joga não muda nada.
   - Nenhuma recusa do portão. Não verificado: nada foi visto na tela, nem no Windows.
+- 2026-12-31 19:57 UTC, APROVADO (tudo): T-0021: bandos diferentes que param no mesmo lugar não ficam um dentro do outro. 70 passaram, 0 falharam.
+- 2026-12-31, rodada das 19:37 UTC, feita pela sessão da equipe sem chamar agentes, para poupar o limite semanal do plano. Sem segunda revisão do código.
+  - T-0021: bandos diferentes que param no mesmo lugar não ficam mais um dentro do outro. Pior hora medida, de 7,1% (serra) para 0,6% (savana); custo por quadro igual, dentro da oscilação da máquina.
+  - Nenhuma recusa. Não verificado: nada foi visto na tela, nem no Windows.

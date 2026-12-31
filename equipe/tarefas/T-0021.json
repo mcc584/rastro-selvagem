@@ -5,17 +5,34 @@
 	"prioridade": "BAIXA",
 	"agente": "animais",
 	"depende": [],
-	"reserva": [],
+	"reserva": [
+		"scripts/fauna.gd",
+		"tools/testes/juntos.gd"
+	],
 	"origem": "animais",
 	"chave": "bandos-que-param-no-mesmo-lugar-ficam-um-dentro-do-outro-por-alguns-segundos",
 	"criada": "2026-12-24T19:52:28Z",
-	"atualizada": "2026-12-24T19:52:28Z",
-	"status": "PENDENTE",
+	"atualizada": "2026-12-31T20:09:10Z",
+	"status": "CONCLUÍDA",
 	"pulso": null,
 	"agente_id": null,
-	"arquivos": [],
-	"resultado": "",
-	"testes": [],
+	"arquivos": [
+		"scripts/fauna.gd",
+		"tools/testes/juntos.gd"
+	],
+	"resultado": "O animal calmo escolhe onde parar, e por onde andar, olhando também os bandos vizinhos (centros a menos de 70 m). No ataque e na fuga nada muda.",
+	"testes": [
+		{
+			"quando": "2026-12-31T19:57:44Z",
+			"oque": "dia inteiro, os quatro pares de bandos mais próximos em cada hora: savana 0,33 e 0,30% para 0,00 e 0,04%, serra 0,19, 0,40 e 0,07% para 0,00%, Pantanal 0,03 para 0,00%; pior hora de 7,1% para 0,6%; juntos com o caso novo: 38 certos, 0 errados nos três mapas, e o código antigo falha nos três",
+			"ok": true
+		},
+		{
+			"quando": "2026-12-31T20:09:10Z",
+			"oque": "APROVADO: 70 testes passaram, 0 falharam (equipe/portao.sh tudo, 2026-12-31)",
+			"ok": true
+		}
+	],
 	"recusas": 0,
 	"vezes": 1,
 	"historico": [
@@ -23,6 +40,26 @@
 			"quando": "2026-12-24T19:52:28Z",
 			"por": "animais",
 			"oque": "criada"
+		},
+		{
+			"quando": "2026-12-31T19:41:16Z",
+			"por": "animais",
+			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2026-12-31T19:57:44Z",
+			"por": "animais",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: O animal calmo escolhe onde parar, e por onde andar, olhando também os bandos vizinhos (centros a menos de 70 m). No ataque e na fuga nada muda."
+		},
+		{
+			"quando": "2026-12-31T19:57:44Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2026-12-31T20:09:10Z",
+			"por": "equipe",
+			"oque": "EM TESTES → CONCLUÍDA"
 		}
 	]
 }
