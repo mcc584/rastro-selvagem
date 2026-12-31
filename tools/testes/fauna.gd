@@ -174,6 +174,16 @@ func _go() -> void:
 		print("  %s: %d retas, %d diferentes da conta inteira; %d acertam, %d erram, %d começam dentro; %.0f%% do tempo dela" % [b.modelo, t[0], t[1], t[2], t[3], t[4], 100.0 * t[6] / t[5]])
 		ver(t[1] == 0, "%s: %d de %d retas não deram o mesmo que a conta inteira" % [b.modelo, t[1], t[0]]); ver(t[0] >= 1000 and mini(t[2], t[3]) > 200 and t[4] > 50, "%s: as retas não conferiram o bastante: %s" % [b.modelo, t])
 	print("tiro no corpo: %.0f%% do tempo da conta inteira" % (100.0 * novo / velho)); ver(novo < velho * 0.4, "o atalho do tiro não poupa: %d de %d us" % [novo, velho])
+	# 4c) o anfitrião corta o que a munição não pode ter feito (Fauna.teto): nenhum tiro de verdade pode passar disso, com a variação de velocidade de cada disparo
+	var tiros := 0; var passou := 0; var matou := 0; vistos.clear()
+	for b in a.todos:
+		if vistos.has(b.modelo) or not b.no: continue
+		vistos[b.modelo] = true; var mi := inversas(b)
+		for m: String in Armas.MUN:
+			for k in 60:
+				var w := reta(b, mi, r, 7 if k % 3 else 0); var h := b.raio(w[0], w[0] + (w[1] - w[0]) * 3.0); if h.is_empty(): continue
+				var q := Fauna.ferimento(b, h, m, float(Armas.MUN[m].v0) * r.randf_range(0.5, 1.02)); var t := Fauna.teto(b, q.orgaos, m); tiros += 1; matou += int(q.morte); passou += int(q.hemo > t.hemo or q.morte and not t.morte)
+	print("teto do dano: %d tiros, %d mortais, %d acima do teto" % [tiros, matou, passou]); ver(tiros > 2000 and matou > 20 and passou == 0, "tiros de verdade acima do teto: %d de %d, %d mortais" % [passou, tiros, matou])
 	# 5) rede: retrato e evento
 	var o := a.retrato(alvo.pos, 0); ver(o.size() % 10 == 4 and o.size() > 4, "retrato vazio ou sem a hora (%d bytes)" % o.size()); print("retrato bytes ", o.size()); a.aplicar_retrato(o); var ev: Variant = bytes_to_var(var_to_bytes(a.evento(alvo))); a.aplicar_evento(ev)
 	# 6) morte, colheita e renascimento

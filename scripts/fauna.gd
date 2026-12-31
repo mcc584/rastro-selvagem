@@ -541,6 +541,13 @@ static func ferimento(a: Bicho, h: Dictionary, mun: String, v: float) -> Diction
 			"pescoco": hem += 0.036 * k; morte = morte or f > 0.95 and float(q.exp) > 0.4
 	return {"prof": minf(prof, float(h.sai) - ini), "orgaos": og, "hemo": hem, "morte": morte, "forca": f, "osso": h.osso}
 
+## O máximo que um projétil dessa munição pode ter feito nesses órgãos: a conta de ferimento() à queima-roupa, com tudo ao alcance. A folga de 3% na velocidade cobre a variação de um
+## tiro para outro. É com isto que o anfitrião compara o que um amigo diz ter feito.
+static func teto(a: Bicho, orgaos: Dictionary, mun: String) -> Dictionary:
+	var l := []; var tem := {}
+	for q: Dictionary in a.meta.organs: var n := str(q.n); tem[n] = int(tem.get(n, 0)) + 1; if tem[n] <= int(orgaos.get(n, 0)): l.append([n, 0.0, 0.0])
+	return ferimento(a, {"t": 0.0, "sai": 0.0, "osso": "", "orgaos": l}, mun, float(Armas.MUN[mun].v0) * 1.03)
+
 ## Conta aos amigos agora. Morte, colheita e renascimento vêm direto aqui; ferida espera a vez em _avisos, junto com as outras do mesmo animal.
 func _avisa(a: Bicho) -> void: _avisos[a.id] = [maxf(AVISO, _avisos.size() / AVISOS), false]; mudou.emit(a)
 

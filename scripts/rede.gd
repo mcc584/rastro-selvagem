@@ -478,7 +478,7 @@ func feriu(...x: Array) -> void:
 	if n < 0 or n >= jogo.fauna.todos.size() or not Armas.MUN.has(x[3]) or not _perto(i, jogo.fauna.todos[n].pos, 1200.0): _ignora(i); return
 	var a := jogo.fauna.todos[n]; if a.ger != x[1] or a.morto() or a.sumido: return      # chegou tarde, sem culpa de ninguém
 	if not _perto(i, de, 200.0): de = _onde[i]
-	var o := _orgaos(r.get("orgaos")); var hemo := _num(r.get("hemo"), 0.0, 0.0, 1.0); var morte := _sim(r.get("morte"), false)
+	var o := _orgaos(r.get("orgaos")); var pode := Fauna.teto(a, o, x[3]); var hemo := _num(r.get("hemo"), 0.0, 0.0, float(pode.hemo)); var morte: bool = _sim(r.get("morte"), false) and pode.morte      # mais que isso a munição não faz
 	jogo.fauna.ferir(a, {"orgaos": o, "hemo": hemo, "morte": morte}, x[3], i, de, clampf(x[4], 0.0, 1500.0))
 
 @rpc("any_peer", "call_remote", "reliable")

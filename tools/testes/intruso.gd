@@ -67,7 +67,7 @@ func anfitriao(m: String) -> void:
 	var pid := OS.create_process(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"), "-s", ProjectSettings.globalize_path(get_script().resource_path), "--", "--janela", "--teste", "--perfil=ci_intruso_%s_amigo" % m, "--papel=amigo", "--mapa=" + m])
 	ok(await ate(func() -> bool: return j.bonecos.size() == 1 and FileAccess.file_exists(D + "pronto"), 40.0), "o amigo entrou"); if j.bonecos.is_empty(): OS.kill(pid); return
 	var am: int = j.bonecos.keys()[0]; sem_erro("entrada do amigo")
-	await estranho(am); await recem(am); await aceito(am); await jogo_direito(am)
+	await estranho(am); await recem(am); await exagero(am); await aceito(am); await jogo_direito(am)
 	marca("acabou"); ok(await ate(func() -> bool: return FileAccess.file_exists(D + "amigo_fim"), 25.0), "o amigo terminou"); print("amigo: ", FileAccess.get_file_as_string(D + "amigo_fim")); ok(FileAccess.get_file_as_string(D + "amigo_fim").contains(" 0 errados"), "o amigo não teve erro"); await ate(func() -> bool: return not OS.is_process_running(pid), 6.0)
 	if OS.is_process_running(pid): OS.kill(pid)
 	sem_erro("fim"); R.sair()
@@ -113,6 +113,16 @@ func recem(am: int) -> void:
 		for f: Fio in fs: f.fecha()
 		await ate(func() -> bool: return R.jogadores.size() == 2, 5.0)
 	print("de cinco em cinco: %d de %d que estavam na sala perderam o lugar na lista de quem feriu" % [perdeu, tot]); ok(perdeu == 0, "%d de %d perderam o lugar na lista de quem feriu, estando na sala" % [perdeu, tot]); ok(j.bonecos.size() == 1 and j.bonecos.has(am), "só o amigo continua"); sem_erro("de cinco em cinco")
+
+## Alguém da sala, com o jogo alterado, diz que feriu mais do que a munição pode ou que matou sem acertar onde mata: conta só o que a munição faria. Quem derrubou de verdade fica com o animal.
+func exagero(am: int) -> void:
+	var al: RefCounted = j.fauna.todos.filter(func(b: RefCounted) -> bool: return int(b.e.cl) >= 4 and int(b.e.peri) == 0 and b.est == 0 and not b.sumido and not b.ferido())[0]
+	var f := await conecta("exagera", am); var i: int = f.m.get_unique_id(); var d := await conecta("direita", am); var k: int = d.m.get_unique_id(); fere_ao_chegar(d, al, 0.0)
+	var p: Vector3 = al.pos + Vector3(20, 0, 0); var o := PackedByteArray(); o.resize(32); o.encode_float(0, p.x); o.encode_float(4, p.y); o.encode_float(8, p.z); o.encode_u8(22, 2); f.manda("_oi", [1, {"nome": "Exagera"}]); f.manda("_cheguei", []); f.manda("eu_estou", [o])
+	for q: Array in [[{}, true], [{"coracao": 1}, true], [{"cerebro": 1, "coluna": 1}, true], [{"pulmao": 9}, false], [{}, false]]: f.manda("feriu", [al.id, al.ger, {"orgaos": q[0], "hemo": 1.0, "morte": q[1]}, "22_cp", 20.0, p])
+	ok(await ate(func() -> bool: return al.danos.has(i) and al.danos.has(k), 3.0), "as feridas chegaram"); await seg(0.2); var fez := float(al.danos.get(i, 0.0)); ok(not al.morto(), "uma .22 derrubou %s sem poder" % al.f.sp); ok(fez < 0.6, "cinco tiros de .22 contaram %.2f de dano em %s" % [fez, al.f.sp])
+	d.manda("feriu", [al.id, al.ger, {"orgaos": {"cerebro": 1}, "hemo": 0.003, "morte": true}, "3006_sp", 20.0, p]); ok(await ate(func() -> bool: return al.morto(), 3.0), "o tiro certo derruba"); print("exagero em %s: %.3f de dano em cinco tiros de .22; quem derrubou fez %.3f; dono certo %s" % [al.f.sp, fez, al.danos.get(k, 0.0), al.dono == k]); ok(al.dono == k, "o animal ficou com quem exagerou")
+	f.fecha(); d.fecha(); await ate(func() -> bool: return R.jogadores.size() == 2, 5.0); sem_erro("exagero")
 
 ## Tudo o que alguém manda para entrar e, no mesmo quadro, a ferida.
 func fere_ao_chegar(f: Fio, al: RefCounted, hemo: float) -> void:

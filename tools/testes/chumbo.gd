@@ -86,10 +86,11 @@ func medir(p: PortaSala) -> void:
 func conta(b: RefCounted) -> Array: return [b.hemo, float(b.danos.get(1, 0.0)), float(b.danos.get(am if j.chefe else R.id(), 0.0)), j.rastro.melhor_orgao(b)]
 
 # ------------------------------------------------------------------ colheita
+## A última é a que mata: uma bala na cabeça, porque o anfitrião não aceita morte que a munição não causa.
 ## Ferida k de n: a mais longe, a do órgão e a de outra munição vêm no meio, onde somar bagos poderia perder alguma coisa. No fim, o disparo de onde ela veio:
 ## cada PENTE bagos são um cartucho, e cada bala é um disparo. As 650 são todas balas, para encher a lista até o teto. Tudo chega junto, então o bago
 ## mais longe para em 80 m: de 180 m ele levaria mais de um segundo, e nunca chegaria logo atrás do próprio tiro.
-func ferida(k: int, n: int) -> Array: var bala := n > 600 or n >= 6 and k == n / 2; return [{"pulmao": 1} if k == int(n * 0.8) else {}, "243_sp" if bala else "12_chumbo", (180.0 if bala else 80.0) if k == int(n * 0.7) else 20.0 + k % 9, 1000 + k if bala else 1 + k / PENTE]
+func ferida(k: int, n: int) -> Array: var fim := k == n - 1; var bala := n > 600 or fim or n >= 6 and k == n / 2; return [{"cerebro": 1} if fim else ({"pulmao": 1} if k == int(n * 0.8) else {}), "3006_sp" if fim else ("243_sp" if bala else "12_chumbo"), (180.0 if bala else 80.0) if k == int(n * 0.7) else 20.0 + k % 9, 1000 + k if bala else 1 + k / PENTE]
 
 ## A lista que a colheita tem de receber: uma ferida por disparo, com todos os órgãos e a maior distância. As que não dizem o disparo ficam uma a uma.
 func por_disparo(l: Array) -> Array:
@@ -137,7 +138,7 @@ func outros(caso: String, b: RefCounted) -> Array:
 	for f: Array in ([[0.6, 0.6]] if caso == "saiu quem mais feriu" else [[0.9], [0.9]]):
 		var e := ENetMultiplayerPeer.new(); e.create_client("127.0.0.1", porta); var x := Fio.new(self, "passageiro", e); await ate(func() -> bool: return x.ligado(), 5.0); x.manda("_oi", [1, {"nome": "Passageiro"}]); x.manda("_cheguei", []); var i: int = x.m.get_unique_id(); var o := PackedByteArray(); o.resize(32); o.encode_float(0, lugar.x); o.encode_float(4, lugar.y); o.encode_float(8, lugar.z)
 		await ate(func() -> bool: x.manda("eu_estou", [o]); return R._onde.has(i), 5.0)
-		for h: float in f: l.append({"o": {"figado": 1}, "mun": "44_sp", "dist": 90.0, "quem": i, "hemo": h}); x.manda("feriu", [b.id, b.ger, {"orgaos": {"figado": 1}, "hemo": h, "morte": false}, "44_sp", 90.0, lugar])
+		for h: float in f: l.append({"o": {"figado": 1}, "mun": "44_sp", "dist": 90.0, "quem": i, "hemo": h}); j.fauna.ferir(b, {"orgaos": {"figado": 1}, "hemo": h, "morte": false}, "44_sp", i, lugar, 90.0)      # direto: pela rede, um dano assim é cortado (Fauna.teto)
 		ok(await ate(func() -> bool: return float(b.danos.get(i, 0.0)) > 0.89, 5.0), "%s: a ferida de quem ia sair não chegou" % caso); x.fecha(); ok(await ate(func() -> bool: return not R.jogadores.has(i), 5.0), "%s: ele não saiu" % caso)
 	# e a limpeza no meio da conta: gente nova suficiente para juntar os que saíram, cada um com menos que o anfitrião
 	for i in 12: l.append({"o": {}, "mun": "12_chumbo", "dist": 5.0, "quem": 2000000 + i, "hemo": 0.95}); j.fauna.ferir(b, {"orgaos": {}, "hemo": 0.95, "morte": false}, "12_chumbo", 2000000 + i, j.eu.global_position, 5.0)
