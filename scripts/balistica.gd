@@ -92,7 +92,7 @@ func _voar(w: Voo, dt: float) -> bool:
 		if x < t: t = x; que = w.mata.que
 	else:
 		var fl := flora.ray(a, b)
-		if not fl.is_empty() and fl.t < t: t = fl.t; que = "pedra" if (flora.kinds[fl.kind] as Dictionary).g == "pedra" else "tronco"
+		if not fl.is_empty() and fl.t < t: t = fl.t; que = flora.kinds[fl.kind].que
 	var e := get_world_3d().direct_space_state if is_inside_tree() else null
 	if e:
 		var pr := PhysicsRayQueryParameters3D.create(a, b, 4 | 8); var h := e.intersect_ray(pr)

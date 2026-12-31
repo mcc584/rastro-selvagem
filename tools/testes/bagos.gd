@@ -21,7 +21,7 @@ func roda() -> void:
 	ok(chao != Vector3.INF, "achar lugar limpo"); if chao == Vector3.INF: return
 	j.bal.acertou.connect(func(q: Dictionary) -> void: acertos[q.b.id] = int(acertos.get(q.b.id, 0)) + 1; sinal = q; chegou.get_or_add(q.tiro, {})[Engine.get_physics_frames()] = true); e.colocar(Transform3D(Basis.IDENTITY, chao + Vector3(8, 0, 0)))
 	for q: Array in CASOS: await caso(q[0], q[1], q[2])
-	await juntos(); await dois_animais(); await barrados(); await livres(); await mata_fechada(); ciclo()
+	await juntos(); await dois_animais(); await barrados(); await caido(); await livres(); await mata_fechada(); ciclo()
 
 ## "Tiros certos" do diário.
 func certos() -> int: return int(pf.d.stats.acertos)
@@ -149,6 +149,28 @@ func barrados() -> void:
 			for sem in 3: var v: Array = await gemeos(a, em, cano.call(g), p, mun, sem + 1); for i in 3: rente[i] += v[i]
 			print("%s de %.2f m de raio entre o cano e %s, %s: %d de %d feriram; rente a ela, %d de %d, e %d pararam nela" % [q[3], r, a.f.sp, mun, meio[0], meio[1], rente[0], rente[1], rente[2]])
 			ok(meio[1] > 0 and meio[0] == 0, "%s atrás de %s: %d de %d feriram" % [mun, q[3], meio[0], meio[1]]); ok(rente[0] > 0 and (rente[2] > 0 or mun == "3006_sp"), "%s rente a %s: %s" % [mun, q[3], rente])
+
+## O tronco caído também para o tiro baixo, nas patas de quem está atrás dele, e deixa passar o que vai por cima, no corpo.
+func caido() -> void:
+	var f: Node3D = j.flora; var la: Node3D = j.land; var d: Dictionary = f.kinds.tronco; var meio := Vector3.INF; var ao_longo := Vector3.ZERO; var u := Vector3.ZERO
+	for i in int(d.n):
+		var q: int = d.off + i * 12; var ex := Vector3(f.bin[q], f.bin[q + 4], f.bin[q + 8]); var ey := Vector3(f.bin[q + 1], f.bin[q + 5], f.bin[q + 9]); var c := Vector3(f.bin[q + 3], f.bin[q + 7], f.bin[q + 11]) + ey * 0.165; ao_longo = Vector3(ex.x, 0, ex.z).normalized(); u = Vector3(-ao_longo.z, 0, ao_longo.x)
+		if absf(ex.normalized().y) > 0.04 or not la.inside(c.x, c.z, 80.0) or la.depth(c.x, c.z) > -0.3 or not f.trunks(c, 7.0).filter(func(t: Array) -> bool: return float(t[2]) > 0.0 and t[0].distance_to(c) > 1.0).is_empty(): continue
+		if [-1.0, 0.0, 1.0].all(func(s: float) -> bool: return la.ray(c + u * 2.6 + ao_longo * s, c - u * 2.2 + ao_longo * s, 0.2) == INF and absf(la.height(c.x - u.x * 1.4, c.z - u.z * 1.4) - la.height(c.x, c.z)) < 0.12 and [c - u * 2.2, c + u * 2.6].all(func(w: Vector3) -> bool: return f.ray(w + ao_longo * s, c + u * 0.2 * signf((c - w).dot(u)) + ao_longo * s).get("kind", "tronco") == "tronco")): meio = c; break      # e sem pedra no caminho
+	ok(meio != Vector3.INF, "achar tronco caído em lugar plano"); if meio == Vector3.INF: return
+	var em: Vector3 = la.at(meio - u * 1.4); e.colocar(Transform3D(Basis.IDENTITY, em - u * 7.0)); var a: RefCounted = await traz(em); if a == null: return
+	sozinho(a, em); await fisica(3); var pega := func(x: float) -> bool: return not a.raio(meio + u * 2.5 + ao_longo * x, meio - u * 2.5 + ao_longo * x).is_empty()
+	var s := 0.0; var largo := 0.0; var x0 := INF      # o meio do trecho mais largo que a reta pega: as patas de perto e as de longe juntas
+	for k in range(-160, 161):
+		if not pega.call(k * 0.01): x0 = INF; continue
+		x0 = minf(x0, k * 0.01)
+		if k * 0.01 - x0 > largo: largo = k * 0.01 - x0; s = (k * 0.01 + x0) * 0.5
+	ok(largo > 0.0, "nenhuma pata na altura do tronco: %.2f m" % largo); var o: Vector3 = meio + u * 2.5 + ao_longo * s; var p: Vector3 = meio - u * 1.4 + ao_longo * s; var alto: Vector3 = pulmao(a); var de: Vector3 = alto + u * 4.0 + Vector3(0, 0.5, 0)
+	for mun: String in ["12_chumbao", "12_chumbo", "3006_sp"]:
+		var baixo := [0, 0, 0]; var mira: Array = [-0.06, -0.04, -0.02, 0.0, 0.02, 0.04, 0.06] if mun == "3006_sp" else [0.0]      # a pata é fina e balança: a bala tenta em volta dela
+		for x: float in mira: for meu: bool in [false, true]: var v: Array = await gemeos(a, em, o + ao_longo * x, p + ao_longo * x, mun, 5, meu); for i in 3: baixo[i] += v[i]
+		var cima: Array = await gemeos(a, em, de, alto, mun, 5)
+		print("tronco caído na frente de %s, %s: na altura dele, %d de %d feriram; por cima, %d de %d" % [a.f.sp, mun, baixo[0], baixo[1], cima[0], cima[1]]); ok(baixo[1] > 0 and baixo[0] * 5 <= baixo[1] and (baixo[0] == 0 or mun != "3006_sp"), "%s na altura do tronco caído: %s" % [mun, baixo]); ok(cima[0] > 0 and cima[2] == 0, "%s por cima do tronco caído: %s" % [mun, cima])
 
 ## Mais nenhum animal por perto.
 func sozinho(a: RefCounted, em: Vector3) -> void: for m: RefCounted in j.fauna.todos: if m != a and m.pos.distance_to(em) < 90.0: m.pos += Vector3(0, 0, 250)

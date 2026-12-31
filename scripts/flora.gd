@@ -7,6 +7,7 @@ const H0 := -2048.0
 const NEAR := {"arvore": 30.0, "moita": 22.0, "rasteira": 16.0, "pedra": 38.0}
 const TRECHO := 56.0          # chumbo: metros de mata em cada busca; até 40 m do cano basta uma
 const MAIOR := 8.0            # nenhuma planta para tiro a mais que isto do pé dela: a maior pedra, na savana, tem 7 m de raio
+const DEITADO := 4.0         # tronco caído: até onde ele vai, em vezes a escala, contado do meio; a forma dele está em _deitado()
 const COPA := 30.0            # nem a esta altura do chão: o tronco mais alto conta até 20 m, e o resto é folga para barranco
 
 var land: Land
@@ -53,7 +54,7 @@ func setup(l: Land) -> void:
 	for k: String in js:
 		var q: Dictionary = Plants.LOOK[k]; var ms := Plants.meshes(k); var g: String = q.g; var nr: float = NEAR[g]; var tree := g == "arvore"
 		var r: float = q.get("r", 0.0)
-		var d := {"off": int(js[k].off) / 4, "n": int(js[k].n), "cel": FileAccess.get_file_as_bytes(l.dir + "cel_%s.bin" % k).to_int32_array(), "g": g, "r": r, "near": nr, "raio": q.get("raio", 0.0), "tiro": 0.0 if k == "tronco" else (0.8 if g == "pedra" else q.get("raio", 0.0)),
+		var d := {"off": int(js[k].off) / 4, "n": int(js[k].n), "cel": FileAccess.get_file_as_bytes(l.dir + "cel_%s.bin" % k).to_int32_array(), "g": g, "r": r, "near": nr, "raio": q.get("raio", 0.0), "tiro": DEITADO if k == "tronco" else (0.8 if g == "pedra" else q.get("raio", 0.0)), "que": "pedra" if g == "pedra" and k != "tronco" else "tronco",
 			"lod0": Plants.dress(ms[0], k, -10.0, nr), "lod1": Plants.dress(ms[1], k, nr, r, tree), "tiles": {}, "t": 1 if tree or r <= 170.0 else 2, "aabb": ms[0].get_aabb()}
 		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = d.lod0; var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.name = "perto_" + k; mi.custom_aabb = AABB(Vector3(-60, -60, -60), Vector3(120, 160, 120))
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if tree or k in ["aguape", "vitoria", "flor_branca", "flor_amarela"] else GeometryInstance3D.SHADOW_CASTING_SETTING_ON; mi.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
@@ -208,11 +209,26 @@ func solids(p: Vector3) -> void:
 					else: b.shape_owner_add_shape(ob, _capsule(sc * float(d.raio))); b.shape_owner_set_transform(ob, Transform3D(Basis(), po + Vector3(0, 2.6, 0)))
 			b.remove_shape_owner(ow); add_child(b); _solid[q] = b
 
-## A forma que para bala e chumbo: o tronco afina e conta até 70% da altura; a pedra é reta e conta até 62%. O raio no pé é `tiro` vezes a altura, e 0 não para nada, como
-## o tronco caído. A planta começa em e de bin; a linha do tiro passa a pe metros do pé dela e y metros acima.
+## A forma que para bala e chumbo: o tronco afina e conta até 70% da altura; a pedra é reta e conta até 62%. O raio no pé é `tiro` vezes a altura, e 0 não para nada. O
+## tronco caído tem a conta dele, em _deitado(). A planta começa em e de bin; a linha do tiro passa a pe metros do pé dela e y metros acima.
 func _bate(kd: Dictionary, e: int, pe: float, y: float) -> bool:
 	var h := Vector3(bin[e + 1], bin[e + 5], bin[e + 9]).length(); var r: float = h * kd.tiro
 	return y >= -0.5 and (y <= h * 0.62 and pe < r if kd.g == "pedra" else y <= h * 0.7 and pe < r * minf(1.0 - y / h, 1.0))
+
+## Onde a reta a→b entra no tronco caído, de 0 a 1, ou INF: um cilindro de ponta a ponta do modelo, com o raio dele no meio. Quem já começa dentro sai livre.
+func _deitado(e: int, a: Vector3, b: Vector3) -> float:
+	var ex := Vector3(bin[e], bin[e + 4], bin[e + 8]); var ey := Vector3(bin[e + 1], bin[e + 5], bin[e + 9]); var ez := Vector3(bin[e + 2], bin[e + 6], bin[e + 10])
+	var p := Vector3(bin[e + 3], bin[e + 7], bin[e + 11]) - ex * 3.2 + ey * 0.15 - ez * 0.12; var n := ex * 6.4 + ey * 0.03 + ez * 0.24; var c := n.length(); n /= c
+	var o := a - p; var d := b - a; var od := o.dot(n); var dd := d.dot(n); var op := o - n * od; var dp := d - n * dd; var r := 0.2 * ey.length()
+	var A := dp.length_squared(); var B := op.dot(dp); var C := op.length_squared() - r * r; var t0 := -INF; var t1 := INF
+	if A > 1e-9:
+		var q := B * B - A * C
+		if q < 0.0: return INF
+		q = sqrt(q); t0 = (-B - q) / A; t1 = (-B + q) / A
+	elif C > 0.0: return INF
+	if absf(dd) > 1e-9: t0 = maxf(t0, -od / dd if dd > 0.0 else (c - od) / dd); t1 = minf(t1, (c - od) / dd if dd > 0.0 else -od / dd)
+	elif od < 0.0 or od > c: return INF
+	return t0 if t0 <= t1 and t0 >= 0.0 and t0 <= 1.0 else INF
 
 ## Primeiro tronco ou pedra no caminho a→b; devolve {t, kind} ou {}.
 func ray(a: Vector3, b: Vector3) -> Dictionary:
@@ -232,6 +248,9 @@ func ray(a: Vector3, b: Vector3) -> Dictionary:
 					var c: PackedInt32Array = kd.cel; var o: int = kd.off
 					for i in range(c[id], c[id + 1]):
 						var e := o + i * 12; var rx := bin[e + 3] - a.x; var rz := bin[e + 11] - a.z; var al := rx * u.x + rz * u.y
+						if k == "tronco":
+							if al > -MAIOR and al < l + MAIOR and absf(rx * u.y - rz * u.x) < MAIOR: var x := _deitado(e, a, b); if x < best: best = x; bk = k
+							continue
 						if al < 0.0 or al > l: continue
 						var pe := absf(rx * u.y - rz * u.x); var t := al / l
 						if pe > Vector3(bin[e + 1], bin[e + 5], bin[e + 9]).length() * float(kd.tiro): continue
@@ -257,17 +276,20 @@ func ray_bago(m: Mata, a: Vector3, b: Vector3) -> float:
 	while i < q.size() and q[i].x <= fim:
 		var v := q[i]; var e := int(v.y); var rx := bin[e + 3] - a.x; var rz := bin[e + 11] - a.z; var pe := absf(rx * u.y - rz * u.x); i += 1
 		if pe > v.z: continue
+		var kd: Dictionary = kinds[_order[int(v.w)]]
+		if kd.tiro == DEITADO:
+			var x := _deitado(e, a, b); if x < best: best = x; m.que = kd.que
+			continue
 		var al := rx * u.x + rz * u.y; var t := al / l
 		if al < 0.0 or al > l or t >= best: continue
-		var kd: Dictionary = kinds[_order[int(v.w)]]
-		if _bate(kd, e, pe, lerpf(a.y, b.y, t) - bin[e + 7]): best = t; m.que = "pedra" if kd.g == "pedra" else "tronco"
+		if _bate(kd, e, pe, lerpf(a.y, b.y, t) - bin[e + 7]): best = t; m.que = kd.que
 	return best
 
 ## Bago que atravessou um animal e ficou muito atrás dos outros, onde a faixa já não vale: confere a mata toda em volta, como a bala.
 func _ray_atrasado(m: Mata, a: Vector3, b: Vector3) -> float:
 	var x := ray(a, b)
 	if x.is_empty(): return INF
-	m.que = "pedra" if kinds[x.kind].g == "pedra" else "tronco"; return x.t
+	m.que = kinds[x.kind].que; return x.t
 
 ## Põe na lista o próximo trecho da faixa.
 func _procura(m: Mata) -> void:
