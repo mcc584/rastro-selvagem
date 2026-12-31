@@ -92,3 +92,8 @@
   - T-0033: quem atacava e leva um tiro recua sem passar por cima do caçador nem entrar nos outros do bando.
   - T-0030: quem é desligado antes de entrar lê que não deu para entrar e que tente de novo.
   - Nenhuma recusa. Não verificado: nada foi visto na tela, nem no Windows.
+- 2026-12-31 07:46 UTC, APROVADO (tudo): T-0042: animal que ataca entra na água rasa atrás do caçador; T-0026: gancho só avisa quem rodou a bateria. 70 passaram, 0 falharam.
+- 2026-12-31, rodada das 07:37 UTC, feita pela sessão da equipe sem chamar agentes, para poupar o limite semanal do plano. Sem segunda revisão do código.
+  - T-0041 e T-0042: o vigia do GitHub falhou no `fauna` do Pantanal, por sorteio, e mostrou um defeito antigo do jogo: com água entre uns 0,4 e 1,3 m, muitos ataques nunca chegavam. O animal agora entra atrás do caçador até 1,3 m. De 37 ataques sem golpe em 210 para nenhum.
+  - T-0026: o gancho "Teste registrado" só responde a quem rodou a bateria ou o portão, e só com o resultado daquele comando.
+  - Nenhuma recusa do portão. Não verificado: nada foi visto na tela, nem no Windows.

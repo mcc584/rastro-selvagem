@@ -1,0 +1,65 @@
+{
+	"id": "T-0042",
+	"titulo": "Caçador com água pela perna fica a salvo dos ataques",
+	"descricao": "Achado pela falha do vigia no GitHub em 31/12 (fauna no Pantanal: javali atacou e não acertou, água 0,5). O animal só desiste do ataque com o caçador a mais de 1,3 m de fundo, mas _desviar foge de água acima de 0,35 m também no ataque: ele fica rodeando. Medido com o caçador parado em seis lugares por faixa: sem golpe em 14 s, na serra 11 de 12 (0,70 a 0,90 m) e 10 de 12 (1,05 a 1,20 m); na savana 6 e 8 de 24 (0,40 a 0,55 e 1,05 a 1,20 m). Prova: os mesmos lugares com golpe, juntos e fauna certos.",
+	"prioridade": "MÉDIA",
+	"agente": "animais",
+	"depende": [],
+	"reserva": [
+		"scripts/fauna.gd",
+		"tools/testes/fauna.gd"
+	],
+	"origem": "equipe",
+	"chave": "cacador-com-agua-pela-perna-fica-a-salvo-dos-ataques",
+	"criada": "2026-12-31T07:43:50Z",
+	"atualizada": "2026-12-31T07:55:46Z",
+	"status": "CONCLUÍDA",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [
+		"scripts/fauna.gd",
+		"tools/testes/fauna.gd"
+	],
+	"resultado": "O animal que ataca entra na água atrás do caçador até a profundidade em que já desistia, 1,3 m. Antes ele fugia de água acima de 0,35 m e ficava rodeando.",
+	"testes": [
+		{
+			"quando": "2026-12-31T07:46:31Z",
+			"oque": "fauna com o caso novo: serra 12 de 12, Pantanal 6 de 6 e savana 24 de 24 ataques acertam (antes 9, 6 e 16); roteiro de 210 ataques em cinco profundidades, 0 sem golpe; juntos: 34 certos, 0 errados nos três mapas",
+			"ok": true
+		},
+		{
+			"quando": "2026-12-31T07:55:46Z",
+			"oque": "APROVADO: 70 testes passaram, 0 falharam (equipe/portao.sh tudo, 2026-12-31)",
+			"ok": true
+		}
+	],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2026-12-31T07:43:50Z",
+			"por": "equipe",
+			"oque": "criada"
+		},
+		{
+			"quando": "2026-12-31T07:43:50Z",
+			"por": "animais",
+			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2026-12-31T07:46:31Z",
+			"por": "animais",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: O animal que ataca entra na água atrás do caçador até a profundidade em que já desistia, 1,3 m. Antes ele fugia de água acima de 0,35 m e ficava rodeando."
+		},
+		{
+			"quando": "2026-12-31T07:46:31Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2026-12-31T07:55:46Z",
+			"por": "equipe",
+			"oque": "EM TESTES → CONCLUÍDA"
+		}
+	]
+}

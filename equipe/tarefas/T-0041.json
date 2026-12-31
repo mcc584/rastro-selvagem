@@ -1,0 +1,59 @@
+{
+	"id": "T-0041",
+	"titulo": "Vigia na nuvem com problema",
+	"descricao": "failure em 2026-12-31 02:14 UTC",
+	"prioridade": "ALTA",
+	"agente": "testes",
+	"depende": [],
+	"reserva": [],
+	"origem": "monitor",
+	"chave": "monitor:integracao:vigia-na-nuvem-com-problema",
+	"criada": "2026-12-31T07:40:17Z",
+	"atualizada": "2026-12-31T07:55:46Z",
+	"status": "CONCLUÍDA",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [],
+	"resultado": "A falha do vigia era um defeito do jogo, que aparecia por sorteio: caçador com água pela perna ficava a salvo. Corrigido na T-0042.",
+	"testes": [
+		{
+			"quando": "2026-12-31T07:46:31Z",
+			"oque": "a mesma conferência, fauna no Pantanal: 14 de 14 rodadas certas aqui antes do conserto, por isso o caso foi forçado na T-0042",
+			"ok": true
+		},
+		{
+			"quando": "2026-12-31T07:55:46Z",
+			"oque": "APROVADO: 70 testes passaram, 0 falharam (equipe/portao.sh tudo, 2026-12-31)",
+			"ok": true
+		}
+	],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2026-12-31T07:40:17Z",
+			"por": "monitor",
+			"oque": "criada"
+		},
+		{
+			"quando": "2026-12-31T07:46:31Z",
+			"por": "testes",
+			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2026-12-31T07:46:31Z",
+			"por": "testes",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: A falha do vigia era um defeito do jogo, que aparecia por sorteio: caçador com água pela perna ficava a salvo. Corrigido na T-0042."
+		},
+		{
+			"quando": "2026-12-31T07:46:31Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2026-12-31T07:55:46Z",
+			"por": "equipe",
+			"oque": "EM TESTES → CONCLUÍDA"
+		}
+	]
+}

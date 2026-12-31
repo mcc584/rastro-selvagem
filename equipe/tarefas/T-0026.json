@@ -5,17 +5,34 @@
 	"prioridade": "BAIXA",
 	"agente": "codigo",
 	"depende": [],
-	"reserva": [],
+	"reserva": [
+		"tools/equipe/ganchos.mjs",
+		"tools/equipe/testes/equipe.test.mjs"
+	],
 	"origem": "gerente",
 	"chave": "o-gancho-diz-teste-registrado-a-quem-so-leu-o-arquivo-da-bateria",
 	"criada": "2026-12-25T01:44:56Z",
-	"atualizada": "2026-12-25T01:44:56Z",
-	"status": "PENDENTE",
+	"atualizada": "2026-12-31T07:55:46Z",
+	"status": "CONCLUÍDA",
 	"pulso": null,
 	"agente_id": null,
-	"arquivos": [],
-	"resultado": "",
-	"testes": [],
+	"arquivos": [
+		"tools/equipe/ganchos.mjs",
+		"tools/equipe/testes/ganchos.test.mjs"
+	],
+	"resultado": "O gancho só avisa quem executou a bateria ou o portão, e só com o resultado daquele comando.",
+	"testes": [
+		{
+			"quando": "2026-12-31T07:46:31Z",
+			"oque": "node --test tools/equipe/testes/*.test.mjs: 53 passaram, 0 falharam; com o gancho antigo, o teste novo falha",
+			"ok": true
+		},
+		{
+			"quando": "2026-12-31T07:55:46Z",
+			"oque": "APROVADO: 70 testes passaram, 0 falharam (equipe/portao.sh tudo, 2026-12-31)",
+			"ok": true
+		}
+	],
 	"recusas": 0,
 	"vezes": 1,
 	"historico": [
@@ -23,6 +40,26 @@
 			"quando": "2026-12-25T01:44:56Z",
 			"por": "gerente",
 			"oque": "criada"
+		},
+		{
+			"quando": "2026-12-31T07:43:50Z",
+			"por": "codigo",
+			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2026-12-31T07:46:31Z",
+			"por": "codigo",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: O gancho só avisa quem executou a bateria ou o portão, e só com o resultado daquele comando."
+		},
+		{
+			"quando": "2026-12-31T07:46:31Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2026-12-31T07:55:46Z",
+			"por": "equipe",
+			"oque": "EM TESTES → CONCLUÍDA"
 		}
 	]
 }
