@@ -163,6 +163,11 @@ func aceito(am: int) -> void:
 		for k in q[1].size():
 			for v: Variant in RUINS: if typeof(v) != typeof(q[1][k]) or q[0] not in ["_fala", "eu_estou", "pede_colheita", "feriu"]: var x: Array = q[1].duplicate(); x[k] = v; f.manda(q[0], x); f.manda(q[0], x, am)
 	await seg(1.5); ok(int(pf.d.dinheiro) == din, "dinheiro mudou"); ok(is_finite(j.ceu.hora) and is_finite(j.eu.saude), "hora ou saúde sem valor"); ok(j.eu.global_position.is_finite(), "posição sem valor"); ok(R.jogadores.has(i), "valor ruim uma vez não desliga ninguém"); ok(j.lugares.barracas.size() <= bar + 25, "barracas demais: %d" % j.lugares.barracas.size()); sem_erro("aceito, valores ruins")
+	# o veículo nasce na garagem e de pé, seja qual for o giro que vier no pedido
+	var g: Transform3D = j.lugares.sites[0].garagem; var nv := i * 10 % 2000000000 + 1
+	for b: Basis in [g.basis * Basis(Vector3.RIGHT, PI * 0.5), Basis(Vector3(1e20, 0, 0), Vector3(0, 1e-20, 0), Vector3(0, 0, 1)), Basis(Vector3(40, 0, 0), Vector3(0, 0.025, 0), Vector3(0, 0, 1))]:
+		f.manda("pede_veiculo", [nv, "jipe", Transform3D(b, g.origin + Vector3(0, 9, 0))]); await seg(1.0); var ve: Node3D = j.veiculos.get(nv); ok(ve == null or ve.global_transform.is_finite() and ve.global_basis.y.y > 0.8 and ve.global_position.distance_to(g.origin) < 20.0, "veículo torto: %s" % (ve.global_transform if ve else null))
+	sem_erro("veículo torto")
 	# mil por segundo, de cada tipo que ele poderia mandar: o jogo continua andando e, com a insistência, ele é desligado
 	var al := vivo_perto(); var cheio: Array = plausivel(i, al); cheio[5][1][2] = {"orgaos": {"coluna": 1}, "hemo": 0.0, "morte": false}; cheio[3][1] = ["g".repeat(900)]; cheio[4][1][2] = "12_chumbo"; cheio[4][1][3] = "taquari"; var t0 := Time.get_ticks_msec(); var pior := 0; var n := 0
 	while Time.get_ticks_msec() - t0 < 9000 and R.jogadores.has(i):

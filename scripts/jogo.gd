@@ -444,8 +444,37 @@ func trazer_veiculo(m: String, s: Dictionary) -> bool:
 	else: Rede.pede_veiculo.rpc_id(1, id, m, t)
 	return true
 
+## Todos pedem o veículo na mesma garagem. Só o anfitrião passa por aqui e escolhe a vaga: a própria garagem ou, se ela estiver ocupada, a mais próxima que serve ao
+## lado, afastando-se da porta da casa; depois as fileiras de trás e da frente. Sem nenhuma livre, fica na garagem mesmo.
+const VAGA := Vector2(2.9, 5.6)        # de um veículo ao outro: ao lado e atrás
+func _vaga(t: Transform3D, id: int) -> Transform3D:
+	for z: float in [0.0, 1.0, -1.0]:
+		for x in 7:
+			var q := Transform3D(t.basis, land.at(t * Vector3(x * VAGA.x, 0.0, z * VAGA.y)))
+			if _vaga_livre(q, id): return q
+	return t
+
+func _vaga_livre(t: Transform3D, id: int) -> bool:
+	var p := t.origin; var aqui := _no_chao(t, Vector2(1.1, 2.2))
+	if land.depth(p.x, p.z) > 0.1 or land.normal(p.x, p.z, 1.6).y < 0.9: return false
+	for v: Veiculo in veiculos.values(): if v.id != id and not Geometry2D.intersect_polygons(aqui, _no_chao(v.global_transform, Vector2(1.0, 2.1))).is_empty(): return false
+	for c: Node3D in [eu] + bonecos.values():
+		var l := t.affine_inverse() * c.global_position
+		if c.get("veic") == null and absf(l.x) < 1.5 and absf(l.z) < 2.6 and absf(l.y) < 4.0: return false
+	for a: Array in flora.trunks(p, 3.5):
+		var l := t.affine_inverse() * (a[0] as Vector3)
+		if absf(l.x) < 1.2 + float(a[2]) and absf(l.z) < 2.3 + float(a[2]): return false
+	var b := BoxShape3D.new(); b.size = Vector3(2.0, 1.2, 4.2); var s := PhysicsShapeQueryParameters3D.new(); s.shape = b; s.collision_mask = 2 | 4; s.transform = Transform3D(Basis(Quaternion(Vector3.UP, land.normal(p.x, p.z, 1.6))) * t.basis, p + Vector3(0, 1.15, 0))
+	return get_world_3d().direct_space_state.intersect_shape(s, 1).is_empty()
+
+## O retângulo que um veículo ocupa, visto de cima.
+func _no_chao(t: Transform3D, m: Vector2) -> PackedVector2Array:
+	var r := PackedVector2Array()
+	for q: Vector2 in [Vector2(-m.x, -m.y), Vector2(m.x, -m.y), Vector2(m.x, m.y), Vector2(-m.x, m.y)]: var g := t * Vector3(q.x, 0.0, q.y); r.append(Vector2(g.x, g.z))
+	return r
+
 func veiculo_para(id: int, m: String, dono: int, t: Transform3D) -> void:
-	novo_veiculo(id, m, dono, t); if Rede.online: Rede.veiculo_novo.rpc(id, m, dono, t)
+	t = _vaga(t, id); novo_veiculo(id, m, dono, t); if Rede.online: Rede.veiculo_novo.rpc(id, m, dono, t)
 
 func _pedir_banco(v: Veiculo, b: int) -> void:
 	if chefe:
