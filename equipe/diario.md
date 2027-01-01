@@ -106,3 +106,7 @@
 - 2026-12-31, rodada das 19:37 UTC, feita pela sessão da equipe sem chamar agentes, para poupar o limite semanal do plano. Sem segunda revisão do código.
   - T-0021: bandos diferentes que param no mesmo lugar não ficam mais um dentro do outro. Pior hora medida, de 7,1% (serra) para 0,6% (savana); custo por quadro igual, dentro da oscilação da máquina.
   - Nenhuma recusa. Não verificado: nada foi visto na tela, nem no Windows.
+- 2027-01-01 02:15 UTC, APROVADO (tudo): T-0012: quem manda à sala pacotes sem sentido ou grandes demais é desligado, e o registro não enche. 70 passaram, 0 falharam.
+- 2027-01-01, rodada das 01:37 UTC, feita pela sessão da equipe; só `seguranca` foi chamado, para uma revisão curta.
+  - T-0012: a porta da sala desliga quem insiste em mandar mensagem que não é do jogo, ou grande demais, e o registro não enche. Devolvida uma vez: a primeira entrega dizia que a partida com a 1.1.2 tinha passado, e ela tinha 2 erros no tempo do veículo; repetida, 3 de 3. `seguranca` aprovou a primeira parte, só por leitura; o limite de tamanho veio da revisão e não teve segunda leitura.
+  - Nenhuma recusa do portão. Não verificado: nada foi visto na tela, nem no Windows.

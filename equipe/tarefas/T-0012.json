@@ -5,24 +5,88 @@
 	"prioridade": "BAIXA",
 	"agente": "seguranca",
 	"depende": [],
-	"reserva": [],
+	"reserva": [
+		"scripts/porta.gd",
+		"scripts/rede.gd",
+		"tools/testes/intruso.gd"
+	],
 	"origem": "seguranca",
 	"chave": "pacote-que-nem-o-godot-entende-enche-o-registro-do-anfitriao",
 	"criada": "2026-12-24T07:07:57Z",
-	"atualizada": "2026-12-24T07:07:57Z",
-	"status": "PENDENTE",
+	"atualizada": "2027-01-01T02:25:51Z",
+	"status": "CONCLUÍDA",
 	"pulso": null,
 	"agente_id": null,
-	"arquivos": [],
-	"resultado": "",
-	"testes": [],
-	"recusas": 0,
+	"arquivos": [
+		"scripts/porta.gd",
+		"scripts/rede.gd",
+		"tools/testes/intruso.gd"
+	],
+	"resultado": "A porta da sala sabe de quem é cada mensagem que o motor não entende. Com 30 em um segundo, o resto nem é lido e a pessoa é desligada. Nenhuma mensagem do jogo mudou.",
+	"testes": [
+		{
+			"quando": "2027-01-01T01:46:35Z",
+			"oque": "intruso com o caso novo, serra e Pantanal: 59 certos, 0 errados; mil pacotes sem sentido deixam 30 linhas no registro (antes 1.372) e quem mandou é desligado; dez não desligam; lotada, saida, cheia.sh com oito jogos e partida com a 1.1.2 passaram",
+			"ok": true
+		},
+		{
+			"quando": "2027-01-01T01:54:52Z",
+			"oque": "intruso com o caso novo, serra e Pantanal: 59 certos, 0 errados; mil pacotes sem sentido deixam 30 linhas no registro (antes 1.372) e quem mandou é desligado; dez não desligam; lotada, saida e cheia.sh com oito jogos passaram; partida com a 1.1.2: 109 certos em 3 de 4, e na primeira, com a máquina fria, 2 errados no tempo do veículo (T-0022); com o código de antes, 2 de 2",
+			"ok": true
+		},
+		{
+			"quando": "2027-01-01T02:25:51Z",
+			"oque": "APROVADO: 70 testes passaram, 0 falharam (equipe/portao.sh tudo, 2027-01-01)",
+			"ok": true
+		}
+	],
+	"recusas": 1,
 	"vezes": 1,
 	"historico": [
 		{
 			"quando": "2026-12-24T07:07:57Z",
 			"por": "seguranca",
 			"oque": "criada"
+		},
+		{
+			"quando": "2027-01-01T01:41:04Z",
+			"por": "seguranca",
+			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2027-01-01T01:46:35Z",
+			"por": "seguranca",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: A porta da sala sabe de quem é cada mensagem que o motor não entende. Com 30 em um segundo, o resto nem é lido e a pessoa é desligada. Nenhuma mensagem do jogo mudou."
+		},
+		{
+			"quando": "2027-01-01T01:46:35Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2027-01-01T01:46:44Z",
+			"por": "equipe",
+			"oque": "EM TESTES → EM EXECUÇÃO: recusada (1ª vez): O registro da entrega está errado: a partida com a 1.1.2 deu 107 certos e 2 errados (veículo em 1,07 e 0,64 s, limite 0,3). Falta saber se é da mudança."
+		},
+		{
+			"quando": "2027-01-01T01:54:52Z",
+			"por": "seguranca",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: A porta da sala sabe de quem é cada mensagem que o motor não entende. Com 30 em um segundo, o resto nem é lido e a pessoa é desligada. Nenhuma mensagem do jogo mudou."
+		},
+		{
+			"quando": "2027-01-01T01:54:52Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2027-01-01T02:13:00Z",
+			"por": "equipe",
+			"oque": "Da revisão de seguranca: a porta também descarta mensagem de mais de 1.024 bytes vinda de amigo (a maior honesta medida, com oito jogos e em três partidas, tem 210) e conta a insistência. intruso com o caso novo."
+		},
+		{
+			"quando": "2027-01-01T02:25:51Z",
+			"por": "equipe",
+			"oque": "EM TESTES → CONCLUÍDA"
 		}
 	]
 }

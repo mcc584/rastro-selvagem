@@ -9,7 +9,7 @@
 	"origem": "animais",
 	"chave": "o-teste-chumbo-falha-por-pressa-quando-a-maquina-esta-ocupada",
 	"criada": "2026-12-24T19:52:28Z",
-	"atualizada": "2026-12-24T19:52:28Z",
+	"atualizada": "2027-01-01T01:54:52Z",
 	"status": "PENDENTE",
 	"pulso": null,
 	"agente_id": null,
@@ -23,6 +23,11 @@
 			"quando": "2026-12-24T19:52:28Z",
 			"por": "animais",
 			"oque": "criada"
+		},
+		{
+			"quando": "2027-01-01T01:54:52Z",
+			"por": "equipe",
+			"oque": "Visto de novo em 01/01, sem outro teste rodando: na primeira partida depois de ligar a máquina, com a pasta da 1.1.2 ainda fora da memória, o veículo levou 1,07 e 0,64 s; nas oito seguintes, de 0,03 a 0,08 s."
 		}
 	]
 }

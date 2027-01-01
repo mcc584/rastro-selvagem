@@ -3,12 +3,12 @@
 Gerada por `node tools/equipe/fila.mjs`; não edite aqui. Cada tarefa inteira está em `equipe/tarefas/`. O passo a passo da rodada está em `.claude/skills/rodada/SKILL.md`.
 
 ## PENDENTE
-- **T-0012** Pacote que nem o Godot entende enche o registro do anfitrião (baixa, `seguranca`)
 - **T-0020** O teste de três jogadores falha por pressa quando a internet imitada é ruim (baixa, `rede`)
 - **T-0022** O teste chumbo falha por pressa quando a máquina está ocupada (baixa, `rede`)
 - **T-0044** Ligar cada ferida de um amigo a um tiro que ele deu (baixa, `rede`)
 
-## CONCLUÍDA (40)
+## CONCLUÍDA (41)
+- **T-0012** Pacote que nem o Godot entende enche o registro do anfitrião (baixa, `seguranca`): A porta da sala sabe de quem é cada mensagem que o motor não entende. Com 30 em um segundo, o resto nem é lido e a pessoa é desligada. Nenhuma mensagem do jogo mudou.
 - **T-0021** Bandos que param no mesmo lugar ficam um dentro do outro por alguns segundos (baixa, `animais`): O animal calmo escolhe onde parar, e por onde andar, olhando também os bandos vizinhos (centros a menos de 70 m). No ataque e na fuga nada muda.
 - **T-0017** Amigo aceito pode dizer que feriu mais do que a arma permite e ficar com o prêmio (baixa, `rede`): O anfitrião conta, do que um amigo diz ter ferido, só o que a munição faria à queima-roupa naqueles órgãos (Fauna.teto), e só aceita morte que ela causaria. Nenhuma mensagem mudou; a conta do ferimento é a mesma na 1.1.1
 - **T-0043** Teste t9 no mapa serra falhou (alta, `testes`): Era do teste: todo jogo aberto gravava as opções no mesmo arquivo. Com --perfil, que só os testes usam, cada um tem o seu. Quem joga continua com o mesmo arquivo de opções.
@@ -23,4 +23,3 @@ Gerada por `node tools/equipe/fila.mjs`; não edite aqui. Cada tarefa inteira es
 - **T-0037** Quando o chumbo chega no animal, um quadro custa de 19 a 32 ms (média, `animais`): O quadro em que o chumbo chega ao bando ficou de 7 a 8 vezes mais leve, com os mesmos acertos. Bicho.raio pula o osso que a reta não alcança. Quase todo o custo era dele: os efeitos custavam até 0,3 ms com um disparo.
 - **T-0040** Piorou no mapa savana: custo por quadro (média, `otimizacao`): Não é do jogo: na savana, o código de hoje e o de antes da T-0035 custam o mesmo nesta máquina, que está oscilando.
 - **T-0039** Piorou no mapa pantanal: custo por quadro (média, `otimizacao`): Não é do jogo: esta máquina está mais lenta hoje. O código de antes da T-0035 também dá mais de 4 ms.
-- **T-0028** A conta de tiros certos do diário soma duas vezes um disparo de chumbo (baixa, `programador`): Em Tiros certos, no diário, cada disparo que acerta soma um, em qualquer distância e ordem de chegada, também quando fere dois animais. A bala que só fere um continua somando um; a que atravessa e fere dois somava dois e
