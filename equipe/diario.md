@@ -110,3 +110,9 @@
 - 2027-01-01, rodada das 01:37 UTC, feita pela sessão da equipe; só `seguranca` foi chamado, para uma revisão curta.
   - T-0012: a porta da sala desliga quem insiste em mandar mensagem que não é do jogo, ou grande demais, e o registro não enche. Devolvida uma vez: a primeira entrega dizia que a partida com a 1.1.2 tinha passado, e ela tinha 2 erros no tempo do veículo; repetida, 3 de 3. `seguranca` aprovou a primeira parte, só por leitura; o limite de tamanho veio da revisão e não teve segunda leitura.
   - Nenhuma recusa do portão. Não verificado: nada foi visto na tela, nem no Windows.
+- 2027-01-01 07:58 UTC, APROVADO (tudo): T-0048 e T-0022: testes dos bandos e do chumbo que não falham por máquina lenta; o jogo não muda. 73 passaram, 0 falharam.
+- 2027-01-01, rodada das 07:37 UTC, feita pela sessão da equipe sem chamar agentes. O jogo não mudou.
+  - T-0048: o teste dos bandos virou dois (`juntos` e `bandos`), porque chegou a 178 s com a máquina lenta e o limite é 280. Nenhuma conferência saiu.
+  - T-0022: o `chumbo` não falha mais por máquina ocupada, e continua falhando na 1.1.1, que tem o defeito.
+  - T-0045, T-0046 e T-0047: avisos de desempenho do vigia; era a máquina, medido lado a lado com o código de antes.
+  - Nenhuma recusa.

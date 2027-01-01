@@ -1,0 +1,59 @@
+{
+	"id": "T-0045",
+	"titulo": "Piorou no mapa serra: custo por quadro",
+	"descricao": "De 2.94 para 5.47 ms (mediana das últimas medidas). Meça de novo com a máquina livre antes de mexer.",
+	"prioridade": "MÉDIA",
+	"agente": "otimizacao",
+	"depende": [],
+	"reserva": [],
+	"origem": "monitor",
+	"chave": "monitor:desempenho:piorou-no-mapa-serra:-custo-por-quadro",
+	"criada": "2027-01-01T07:43:33Z",
+	"atualizada": "2027-01-01T07:58:06Z",
+	"status": "CONCLUÍDA",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [],
+	"resultado": "Não é do jogo: a máquina está mais lenta. Desde a última medida boa só mudou a porta da sala, que não trabalha com um jogador só.",
+	"testes": [
+		{
+			"quando": "2027-01-01T07:58:06Z",
+			"oque": "t10 perto dos bichos, alternando com o código de antes da T-0012: serra 4,65 e 4,32 contra 4,92 e 4,74 ms; Pantanal 4,68 e 5,64 contra 5,21 e 4,92; savana 4,29 e 5,68 contra 3,76 e a seguinte",
+			"ok": true
+		},
+		{
+			"quando": "2027-01-01T07:58:06Z",
+			"oque": "comparação lado a lado na mesma máquina, sem mudança no jogo",
+			"ok": true
+		}
+	],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2027-01-01T07:43:33Z",
+			"por": "monitor",
+			"oque": "criada"
+		},
+		{
+			"quando": "2027-01-01T07:58:06Z",
+			"por": "otimizacao",
+			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2027-01-01T07:58:06Z",
+			"por": "otimizacao",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: Não é do jogo: a máquina está mais lenta. Desde a última medida boa só mudou a porta da sala, que não trabalha com um jogador só."
+		},
+		{
+			"quando": "2027-01-01T07:58:06Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2027-01-01T07:58:06Z",
+			"por": "equipe",
+			"oque": "EM TESTES → CONCLUÍDA"
+		}
+	]
+}

@@ -4,10 +4,14 @@ Gerada por `node tools/equipe/fila.mjs`; não edite aqui. Cada tarefa inteira es
 
 ## PENDENTE
 - **T-0020** O teste de três jogadores falha por pressa quando a internet imitada é ruim (baixa, `rede`)
-- **T-0022** O teste chumbo falha por pressa quando a máquina está ocupada (baixa, `rede`)
 - **T-0044** Ligar cada ferida de um amigo a um tiro que ele deu (baixa, `rede`)
 
-## CONCLUÍDA (41)
+## CONCLUÍDA (46)
+- **T-0048** O teste dos bandos chega perto do tempo limite em máquina lenta (média, `testes`): O teste dos bandos virou dois, juntos e bandos, que rodam ao mesmo tempo. Nenhuma conferência saiu.
+- **T-0022** O teste chumbo falha por pressa quando a máquina está ocupada (baixa, `rede`): O tempo do veículo não conta mais a leitura do disco nem os quadros longos da própria máquina; o limite de 0,3 s é o mesmo.
+- **T-0047** Piorou no mapa savana: custo por quadro (média, `otimizacao`): Não é do jogo: a máquina está mais lenta. Desde a última medida boa só mudou a porta da sala, que não trabalha com um jogador só.
+- **T-0045** Piorou no mapa serra: custo por quadro (média, `otimizacao`): Não é do jogo: a máquina está mais lenta. Desde a última medida boa só mudou a porta da sala, que não trabalha com um jogador só.
+- **T-0046** Piorou no mapa pantanal: custo por quadro (média, `otimizacao`): Não é do jogo: a máquina está mais lenta. Desde a última medida boa só mudou a porta da sala, que não trabalha com um jogador só.
 - **T-0012** Pacote que nem o Godot entende enche o registro do anfitrião (baixa, `seguranca`): A porta da sala sabe de quem é cada mensagem que o motor não entende. Com 30 em um segundo, o resto nem é lido e a pessoa é desligada. Nenhuma mensagem do jogo mudou.
 - **T-0021** Bandos que param no mesmo lugar ficam um dentro do outro por alguns segundos (baixa, `animais`): O animal calmo escolhe onde parar, e por onde andar, olhando também os bandos vizinhos (centros a menos de 70 m). No ataque e na fuga nada muda.
 - **T-0017** Amigo aceito pode dizer que feriu mais do que a arma permite e ficar com o prêmio (baixa, `rede`): O anfitrião conta, do que um amigo diz ter ferido, só o que a munição faria à queima-roupa naqueles órgãos (Fauna.teto), e só aceita morte que ela causaria. Nenhuma mensagem mudou; a conta do ferimento é a mesma na 1.1.1
@@ -18,8 +22,3 @@ Gerada por `node tools/equipe/fila.mjs`; não edite aqui. Cada tarefa inteira es
 - **T-0030** Quem é desligado na porta antes de entrar lê que o anfitrião encerrou a caçada (baixa, `rede`): Quem é desligado antes de entrar lê que não deu para entrar, por que pode ter sido e que tente de novo, e continua no menu. Nenhuma mensagem da rede mudou.
 - **T-0032** Tronco caído não para bala nem chumbo (baixa, `fisica`): O tronco caído para bala e chumbo, com som de madeira, e deixa passar o tiro por cima. A forma é um cilindro de ponta a ponta do modelo; os galhos não contam. Ele também passa a tapar a vista do caçador para um animal, c
 - **T-0033** Quem já mordeu e foge de um tiro às vezes ainda anda por cima do caçador (baixa, `animais`): Quem atacava e leva um tiro recua como quem larga o ataque, sem passar por cima do caçador nem dos outros do bando.
-- **T-0014** Barraca e torre que o amigo já tinha guardadas não aparecem para os outros (baixa, `rede`): O amigo avisa das barracas e torres que já tinha guardadas quando chega a menos de 60 m de cada uma, uma vez por entrada. Nenhuma mensagem nova; limites iguais. Longe da obra os outros ainda não a veem no mapa; das guard
-- **T-0029** No mapa, a torre que eu montei diz "Já mapeada." sem ter anotado zona nenhuma (baixa, `interface`): A ficha da torre que eu montei mostra só o título. A torre do mapa e a de um amigo não mudam.
-- **T-0037** Quando o chumbo chega no animal, um quadro custa de 19 a 32 ms (média, `animais`): O quadro em que o chumbo chega ao bando ficou de 7 a 8 vezes mais leve, com os mesmos acertos. Bicho.raio pula o osso que a reta não alcança. Quase todo o custo era dele: os efeitos custavam até 0,3 ms com um disparo.
-- **T-0040** Piorou no mapa savana: custo por quadro (média, `otimizacao`): Não é do jogo: na savana, o código de hoje e o de antes da T-0035 custam o mesmo nesta máquina, que está oscilando.
-- **T-0039** Piorou no mapa pantanal: custo por quadro (média, `otimizacao`): Não é do jogo: esta máquina está mais lenta hoje. O código de antes da T-0035 também dá mais de 4 ms.

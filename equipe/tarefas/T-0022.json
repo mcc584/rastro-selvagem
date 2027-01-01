@@ -5,17 +5,32 @@
 	"prioridade": "BAIXA",
 	"agente": "rede",
 	"depende": [],
-	"reserva": [],
+	"reserva": [
+		"tools/testes/chumbo.gd"
+	],
 	"origem": "animais",
 	"chave": "o-teste-chumbo-falha-por-pressa-quando-a-maquina-esta-ocupada",
 	"criada": "2026-12-24T19:52:28Z",
-	"atualizada": "2027-01-01T01:54:52Z",
-	"status": "PENDENTE",
+	"atualizada": "2027-01-01T08:13:58Z",
+	"status": "CONCLUÍDA",
 	"pulso": null,
 	"agente_id": null,
-	"arquivos": [],
-	"resultado": "",
-	"testes": [],
+	"arquivos": [
+		"tools/testes/chumbo.gd"
+	],
+	"resultado": "O tempo do veículo não conta mais a leitura do disco nem os quadros longos da própria máquina; o limite de 0,3 s é o mesmo.",
+	"testes": [
+		{
+			"quando": "2027-01-01T07:58:06Z",
+			"oque": "chumbo savana com seis processos ocupando a máquina: 109 certos, 0 errados (o de antes, 2 errados: 0,75 e 0,39 s); contra o código da 1.1.1, continua falhando, com 4,89 s",
+			"ok": true
+		},
+		{
+			"quando": "2027-01-01T08:13:58Z",
+			"oque": "APROVADO: 73 testes passaram, 0 falharam (equipe/portao.sh tudo, 2027-01-01)",
+			"ok": true
+		}
+	],
 	"recusas": 0,
 	"vezes": 1,
 	"historico": [
@@ -28,6 +43,26 @@
 			"quando": "2027-01-01T01:54:52Z",
 			"por": "equipe",
 			"oque": "Visto de novo em 01/01, sem outro teste rodando: na primeira partida depois de ligar a máquina, com a pasta da 1.1.2 ainda fora da memória, o veículo levou 1,07 e 0,64 s; nas oito seguintes, de 0,03 a 0,08 s."
+		},
+		{
+			"quando": "2027-01-01T07:43:47Z",
+			"por": "rede",
+			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2027-01-01T07:58:06Z",
+			"por": "rede",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: O tempo do veículo não conta mais a leitura do disco nem os quadros longos da própria máquina; o limite de 0,3 s é o mesmo."
+		},
+		{
+			"quando": "2027-01-01T07:58:06Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2027-01-01T08:13:58Z",
+			"por": "equipe",
+			"oque": "EM TESTES → CONCLUÍDA"
 		}
 	]
 }

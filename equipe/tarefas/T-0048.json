@@ -1,0 +1,67 @@
+{
+	"id": "T-0048",
+	"titulo": "O teste dos bandos chega perto do tempo limite em máquina lenta",
+	"descricao": "O juntos cresceu com a T-0007, a T-0023, a T-0033 e a T-0021: em 01/01, com a máquina lenta, levou 178 s na bateria rápida, e o limite é 280 s. Dividir em dois que rodam ao mesmo tempo, sem tirar conferência nenhuma.",
+	"prioridade": "MÉDIA",
+	"agente": "testes",
+	"depende": [],
+	"reserva": [
+		"tools/testes/juntos.gd",
+		"tools/testes/bandos.gd",
+		"tools/testes/rodar.sh"
+	],
+	"origem": "equipe",
+	"chave": "o-teste-dos-bandos-chega-perto-do-tempo-limite-em-maquina-lenta",
+	"criada": "2027-01-01T07:43:47Z",
+	"atualizada": "2027-01-01T08:13:59Z",
+	"status": "CONCLUÍDA",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [
+		"tools/testes/juntos.gd",
+		"tools/testes/bandos.gd",
+		"tools/testes/rodar.sh"
+	],
+	"resultado": "O teste dos bandos virou dois, juntos e bandos, que rodam ao mesmo tempo. Nenhuma conferência saiu.",
+	"testes": [
+		{
+			"quando": "2027-01-01T07:58:06Z",
+			"oque": "nos três mapas, com a máquina lenta: juntos 21 certos em 81 a 92 s e bandos 25 certos em 62 a 69 s, 0 errados; antes, 38 conferências e 178 s na savana",
+			"ok": true
+		},
+		{
+			"quando": "2027-01-01T08:13:59Z",
+			"oque": "APROVADO: 73 testes passaram, 0 falharam (equipe/portao.sh tudo, 2027-01-01)",
+			"ok": true
+		}
+	],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2027-01-01T07:43:47Z",
+			"por": "equipe",
+			"oque": "criada"
+		},
+		{
+			"quando": "2027-01-01T07:43:47Z",
+			"por": "testes",
+			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2027-01-01T07:58:06Z",
+			"por": "testes",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: O teste dos bandos virou dois, juntos e bandos, que rodam ao mesmo tempo. Nenhuma conferência saiu."
+		},
+		{
+			"quando": "2027-01-01T07:58:06Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2027-01-01T08:13:59Z",
+			"por": "equipe",
+			"oque": "EM TESTES → CONCLUÍDA"
+		}
+	]
+}

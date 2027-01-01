@@ -1,0 +1,64 @@
+{
+	"id": "T-0047",
+	"titulo": "Piorou no mapa savana: custo por quadro",
+	"descricao": "De 2.48 para 4.78 ms (mediana das últimas medidas). Meça de novo com a máquina livre antes de mexer.",
+	"prioridade": "MÉDIA",
+	"agente": "otimizacao",
+	"depende": [],
+	"reserva": [],
+	"origem": "monitor",
+	"chave": "monitor:desempenho:piorou-no-mapa-savana:-custo-por-quadro",
+	"criada": "2027-01-01T07:43:33Z",
+	"atualizada": "2027-01-01T07:58:14Z",
+	"status": "CONCLUÍDA",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [],
+	"resultado": "Não é do jogo: a máquina está mais lenta. Desde a última medida boa só mudou a porta da sala, que não trabalha com um jogador só.",
+	"testes": [
+		{
+			"quando": "2027-01-01T07:58:07Z",
+			"oque": "t10 perto dos bichos, alternando com o código de antes da T-0012: serra 4,65 e 4,32 contra 4,92 e 4,74 ms; Pantanal 4,68 e 5,64 contra 5,21 e 4,92; savana 4,29 e 5,68 contra 3,76 e a seguinte",
+			"ok": true
+		},
+		{
+			"quando": "2027-01-01T07:58:07Z",
+			"oque": "comparação lado a lado na mesma máquina, sem mudança no jogo",
+			"ok": true
+		}
+	],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2027-01-01T07:43:33Z",
+			"por": "monitor",
+			"oque": "criada"
+		},
+		{
+			"quando": "2027-01-01T07:58:07Z",
+			"por": "otimizacao",
+			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2027-01-01T07:58:07Z",
+			"por": "otimizacao",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: Não é do jogo: a máquina está mais lenta. Desde a última medida boa só mudou a porta da sala, que não trabalha com um jogador só."
+		},
+		{
+			"quando": "2027-01-01T07:58:07Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2027-01-01T07:58:07Z",
+			"por": "equipe",
+			"oque": "EM TESTES → CONCLUÍDA"
+		},
+		{
+			"quando": "2027-01-01T07:58:14Z",
+			"por": "equipe",
+			"oque": "Completando a medida: na savana, o código de antes deu 3,76 e 4,30 ms, e o de hoje 4,29 e 5,68. A diferença cabe na oscilação da máquina (o Pantanal foi de 4,68 a 5,64 com o mesmo código), e entre os dois só mudou a parte de rede."
+		}
+	]
+}

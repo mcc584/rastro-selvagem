@@ -27,7 +27,7 @@ Desenho enviado pelo dono em 24/12/2026, cortado depois dos sistemas: a última 
 |---|---|---|---|
 | Mundo e terreno | `mapas`, `mundo` | `scripts/land.gd`, `scripts/lugares.gd` | `t3`, `t3b`, `t7` |
 | Vegetação e clima | `mundo`, `graficos` | `scripts/flora.gd`, `scripts/relva.gd`, `scripts/plants.gd`, `scripts/ceu.gd` | `t5`, `t8` |
-| IA dos animais | `animais` | `scripts/fauna.gd`, `scripts/bicho.gd`, `scripts/species.gd` | `fauna`, `juntos` |
+| IA dos animais | `animais` | `scripts/fauna.gd`, `scripts/bicho.gd`, `scripts/species.gd` | `fauna`, `juntos`, `bandos` |
 | Jogador e movimentação | `caca`, `fisica` | `scripts/cacador.gd` | `t1`, `t7`, `quedas` |
 | Armas e balística | `caca`, `fisica` | `scripts/balistica.gd`, `scripts/armas.gd`, `scripts/arma_vm.gd`, `scripts/arma_mao.gd`, `scripts/arma_lib.gd` | `t4`, `lente`, `trocas` |
 | Rastreamento e caça | `caca`, `animais` | `scripts/rastro.gd` | `t4`, `fauna` |
