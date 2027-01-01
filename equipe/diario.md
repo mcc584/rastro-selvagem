@@ -116,3 +116,12 @@
   - T-0022: o `chumbo` não falha mais por máquina ocupada, e continua falhando na 1.1.1, que tem o defeito.
   - T-0045, T-0046 e T-0047: avisos de desempenho do vigia; era a máquina, medido lado a lado com o código de antes.
   - Nenhuma recusa.
+- 2027-01-01 14:06 UTC, APROVADO (tudo): T-0049: cada veículo nasce em uma vaga livre da garagem e anda; T-0050: quem fecha o jogo some logo do mapa dos amigos; T-0020: teste de três jogadores sem pressa. 76 passaram, 0 falharam.
+- 2027-01-01 14:23 UTC, APROVADO (tudo): de novo, com os acertos da revisão de seguranca: T-0049, T-0050 e T-0020. 76 passaram, 0 falharam.
+- 2027-01-01, rodada das 13:37 UTC, feita pela sessão da equipe; só `seguranca` foi chamado, para uma revisão curta.
+  - T-0020: o teste de três jogadores não falha mais por pressa com internet ruim: 12 partidas seguidas certas. Ele mostrou dois defeitos do jogo, T-0049 e T-0050.
+  - T-0049: com amigos na sala, um veículo nascia dentro do outro na garagem e os dois ficavam presos, em todos os postos. Agora cada um nasce em uma vaga livre. Quem escolhe é o anfitrião: com anfitrião na 1.1.2 o defeito continua.
+  - T-0050: quem fecha o jogo com a internet ruim some logo do mapa dos amigos, em vez de ficar parado por até 30 s.
+  - `seguranca` aprovou e pediu três acertos pequenos, feitos e testados antes do segundo portão; eles não tiveram segunda leitura.
+  - Partidas com a 1.1.2: certas, menos as obras guardadas do amigo, que a 1.1.2 ainda não mostra (T-0014).
+  - Nenhuma recusa do portão. Não verificado: nada foi visto na tela, nem no Windows.

@@ -11,13 +11,26 @@
 	"origem": "rede",
 	"chave": "o-teste-de-tres-jogadores-falha-por-pressa-quando-a-internet-imitada-e-ruim",
 	"criada": "2026-12-24T14:58:57Z",
-	"atualizada": "2027-01-01T13:37:54Z",
-	"status": "EM EXECUÇÃO",
-	"pulso": "2027-01-01T13:39:31Z",
+	"atualizada": "2027-01-01T14:32:47Z",
+	"status": "CONCLUÍDA",
+	"pulso": null,
 	"agente_id": null,
-	"arquivos": [],
-	"resultado": "",
-	"testes": [],
+	"arquivos": [
+		"tools/testes/mp.gd"
+	],
+	"resultado": "O teste de três jogadores olha até 10 s em vez de esperar um tempo fixo. As conferências são as mesmas. Foi ele que mostrou a T-0049 e a T-0050.",
+	"testes": [
+		{
+			"quando": "2027-01-01T14:06:51Z",
+			"oque": "12 partidas seguidas certas a 250 ms, 5% de perda e soluço de 200 ms, nos três mapas; antes, 2 de 4 falharam",
+			"ok": true
+		},
+		{
+			"quando": "2027-01-01T14:32:47Z",
+			"oque": "APROVADO: 76 testes passaram, 0 falharam (equipe/portao.sh tudo, 2027-01-01)",
+			"ok": true
+		}
+	],
 	"recusas": 0,
 	"vezes": 1,
 	"historico": [
@@ -30,6 +43,21 @@
 			"quando": "2027-01-01T13:37:54Z",
 			"por": "rede",
 			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2027-01-01T14:06:51Z",
+			"por": "rede",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: O teste de três jogadores olha até 10 s em vez de esperar um tempo fixo. As conferências são as mesmas. Foi ele que mostrou a T-0049 e a T-0050."
+		},
+		{
+			"quando": "2027-01-01T14:06:51Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2027-01-01T14:32:47Z",
+			"por": "equipe",
+			"oque": "EM TESTES → CONCLUÍDA"
 		}
 	]
 }

@@ -1,0 +1,79 @@
+{
+	"id": "T-0050",
+	"titulo": "Quem fecha o jogo com a internet ruim fica parado no mapa dos amigos por até 30 segundos",
+	"descricao": "Visto na T-0020, com 5% de perda: o aviso de saída só se repete enquanto o programa está aberto. Fechar o jogo deve esperar a confirmação por um instante, no máximo 2 s. Prova: caso novo em tools/testes/saida.gd, que falha no código de hoje.",
+	"prioridade": "MÉDIA",
+	"agente": "rede",
+	"depende": [],
+	"reserva": [
+		"scripts/main.gd",
+		"scripts/rede.gd",
+		"tools/testes/saida.gd",
+		"scripts/porta.gd",
+		"tools/testes/intruso.gd"
+	],
+	"origem": "equipe",
+	"chave": "quem-fecha-o-jogo-com-a-internet-ruim-fica-parado-no-mapa-dos-amigos-por-ate-30-segundos",
+	"criada": "2027-01-01T13:53:47Z",
+	"atualizada": "2027-01-01T14:32:47Z",
+	"status": "CONCLUÍDA",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [
+		"scripts/main.gd",
+		"scripts/rede.gd",
+		"tools/testes/saida.gd"
+	],
+	"resultado": "Fechar o jogo espera os amigos saberem da saída, no máximo 2 s; sem perda de pacote é um instante.",
+	"testes": [
+		{
+			"quando": "2027-01-01T14:06:51Z",
+			"oque": "saida: 32 certos nos três mapas, com 316 ms para fechar perdendo 250 ms de pacotes; antes, 1 errado em cada",
+			"ok": true
+		},
+		{
+			"quando": "2027-01-01T14:32:47Z",
+			"oque": "APROVADO: 76 testes passaram, 0 falharam (equipe/portao.sh tudo, 2027-01-01)",
+			"ok": true
+		}
+	],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2027-01-01T13:53:47Z",
+			"por": "equipe",
+			"oque": "criada"
+		},
+		{
+			"quando": "2027-01-01T13:53:47Z",
+			"por": "rede",
+			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2027-01-01T14:06:51Z",
+			"por": "rede",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: Fechar o jogo espera os amigos saberem da saída, no máximo 2 s; sem perda de pacote é um instante."
+		},
+		{
+			"quando": "2027-01-01T14:06:51Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2027-01-01T14:19:05Z",
+			"por": "equipe",
+			"oque": "reservou scripts/porta.gd, tools/testes/intruso.gd"
+		},
+		{
+			"quando": "2027-01-01T14:32:47Z",
+			"por": "equipe",
+			"oque": "Revisão de seguranca: aprovada. O anfitrião sozinho na sala não espera mais nada para fechar."
+		},
+		{
+			"quando": "2027-01-01T14:32:47Z",
+			"por": "equipe",
+			"oque": "EM TESTES → CONCLUÍDA"
+		}
+	]
+}

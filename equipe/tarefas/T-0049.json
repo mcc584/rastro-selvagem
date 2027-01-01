@@ -1,0 +1,76 @@
+{
+	"id": "T-0049",
+	"titulo": "Veículos de amigos nascem um dentro do outro na garagem e ficam presos",
+	"descricao": "Visto na T-0020, no Pantanal: o jipe do anfitrião nasce em cima do quadriciclo do amigo, porque todos usam o mesmo ponto da garagem do posto, e com o acelerador no fim anda a 0,2 m/s. Quem chega deve nascer na primeira vaga livre ao lado. Nenhuma mensagem da rede muda; vale também com anfitrião ou amigo na 1.1.1 e na 1.1.2. Prova: teste que falha no código de hoje, nos três mapas.",
+	"prioridade": "ALTA",
+	"agente": "rede",
+	"depende": [],
+	"reserva": [
+		"scripts/jogo.gd",
+		"tools/testes/vagas.gd",
+		"tools/testes/rodar.sh",
+		"equipe/areas.json",
+		"equipe/arquitetura.json"
+	],
+	"origem": "equipe",
+	"chave": "veiculos-de-amigos-nascem-um-dentro-do-outro-na-garagem-e-ficam-presos",
+	"criada": "2027-01-01T13:52:01Z",
+	"atualizada": "2027-01-01T14:32:47Z",
+	"status": "CONCLUÍDA",
+	"pulso": null,
+	"agente_id": null,
+	"arquivos": [
+		"scripts/jogo.gd",
+		"tools/testes/vagas.gd",
+		"tools/testes/rodar.sh",
+		"equipe/areas.json",
+		"equipe/arquitetura.json"
+	],
+	"resultado": "O anfitrião escolhe uma vaga livre para cada veículo: a garagem ou o lugar mais próximo ao lado, sem outro veículo, pessoa, parede, árvore ou água. Nenhuma mensagem mudou; com anfitrião na 1.1.2 o defeito continua.",
+	"testes": [
+		{
+			"quando": "2027-01-01T14:06:51Z",
+			"oque": "vagas: 48 certos nos três mapas; no código de antes, 18, 19 e 18 errados",
+			"ok": true
+		},
+		{
+			"quando": "2027-01-01T14:32:47Z",
+			"oque": "APROVADO: 76 testes passaram, 0 falharam (equipe/portao.sh tudo, 2027-01-01)",
+			"ok": true
+		}
+	],
+	"recusas": 0,
+	"vezes": 1,
+	"historico": [
+		{
+			"quando": "2027-01-01T13:52:01Z",
+			"por": "equipe",
+			"oque": "criada"
+		},
+		{
+			"quando": "2027-01-01T13:52:47Z",
+			"por": "rede",
+			"oque": "PENDENTE → EM EXECUÇÃO"
+		},
+		{
+			"quando": "2027-01-01T14:06:51Z",
+			"por": "rede",
+			"oque": "EM EXECUÇÃO → AGUARDANDO REVISÃO: O anfitrião escolhe uma vaga livre para cada veículo: a garagem ou o lugar mais próximo ao lado, sem outro veículo, pessoa, parede, árvore ou água. Nenhuma mensagem mudou; com anfitrião na 1.1.2 o def"
+		},
+		{
+			"quando": "2027-01-01T14:06:51Z",
+			"por": "equipe",
+			"oque": "AGUARDANDO REVISÃO → EM TESTES"
+		},
+		{
+			"quando": "2027-01-01T14:32:47Z",
+			"por": "equipe",
+			"oque": "Revisão de seguranca: aprovada. O anfitrião passou a usar a garagem do posto, e não a posição e o giro que vêm no pedido."
+		},
+		{
+			"quando": "2027-01-01T14:32:47Z",
+			"por": "equipe",
+			"oque": "EM TESTES → CONCLUÍDA"
+		}
+	]
+}

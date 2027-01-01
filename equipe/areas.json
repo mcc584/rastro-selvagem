@@ -268,6 +268,7 @@
 			"tools/testes/atraso.py",
 			"tools/testes/suave.gd",
 			"tools/testes/saida.gd",
+			"tools/testes/vagas.gd",
 			"tools/testes/cheia.gd",
 			"tools/testes/cheia.sh",
 			"tools/testes/chumbo.gd",
@@ -276,7 +277,9 @@
 		"testes": [
 			"redes",
 			"chumbo",
-			"lotada"
+			"lotada",
+			"vagas",
+			"saida"
 		]
 	},
 	"dados": {
