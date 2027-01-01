@@ -39,6 +39,8 @@ func create_server(porta: int, n: int) -> Error:
 	if _viva: OS.add_logger(_ouvido)
 	return e
 
+## Ninguém conectado: não há a quem avisar que a sala fechou.
+func vazia() -> bool: return _pares.is_empty()
 func get_peer(i: int) -> ENetPacketPeer: return _pares.get(i)
 
 ## A pessoa deixa de existir para a sala neste instante; a conexão dela segue por conta de quem chamou.

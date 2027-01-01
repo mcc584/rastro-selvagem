@@ -119,6 +119,9 @@ func _despedir() -> void:
 	_adeus = p; _adeus_ate = Time.get_ticks_msec() + 4000; if p is PortaSala: p.fechando = true
 	for i: int in multiplayer.get_peers(): if i == 1 or p.get_unique_id() == 1: p.disconnect_peer(i)
 
+## A conexão que acabou ainda espera os outros confirmarem. Quem fecha o programa espera por isto um instante.
+func despedindo() -> bool: return _adeus != null and not (_adeus is PortaSala and (_adeus as PortaSala).vazia())
+
 func _notification(q: int) -> void:
 	if q != NOTIFICATION_PREDELETE: return
 	for f: Thread in _fios.values(): f.wait_to_finish()
@@ -258,7 +261,7 @@ static func _forma(x: Array, f: String) -> bool:
 			"b": bom = v is bool
 			"s": bom = v is String and (v as String).length() <= 600
 			"p": bom = v is Vector3 and _p(v)
-			"t": bom = v is Transform3D and (v as Transform3D).is_finite() and _p(v.origin) and absf(v.basis.determinant() - 1.0) < 0.1
+			"t": bom = v is Transform3D and (v as Transform3D).is_finite() and _p(v.origin) and absf(v.basis.determinant() - 1.0) < 0.1 and v.basis.x.length() < 1.1 and v.basis.y.length() < 1.1 and v.basis.z.length() < 1.1
 			"l": bom = v is Array and (v as Array).size() <= 2000
 			"d": bom = v is Dictionary and (v as Dictionary).size() <= 2000
 			"o": bom = v is PackedByteArray and (v as PackedByteArray).size() <= 2560
@@ -538,10 +541,10 @@ func veiculo_novo(...x: Array) -> void: if _ok() and _serve("veiculo_novo", x) a
 @rpc("any_peer", "call_remote", "reliable")
 func pede_veiculo(...x: Array) -> void:
 	if not _ok() or not _serve("pede_veiculo", x): return
-	var i := _q(); var n: int = x[0]; var t: Transform3D = x[2]
-	if n != i * 10 % 2000000000 + 1 or not Armas.VEICULOS.has(x[1]) or not jogo.lugares.sites.any(func(s: Dictionary) -> bool: return (s.garagem as Transform3D).origin.distance_to(t.origin) < 30.0): _ignora(i); return
+	var i := _q(); var n: int = x[0]; var t: Transform3D = x[2]; var l: Array = jogo.lugares.sites.filter(func(s: Dictionary) -> bool: return (s.garagem as Transform3D).origin.distance_to(t.origin) < 30.0)      # vale a garagem, não o lugar e o giro que vieram
+	if n != i * 10 % 2000000000 + 1 or not Armas.VEICULOS.has(x[1]) or l.is_empty(): _ignora(i); return
 	if jogo.veiculos.has(n): if jogo.veiculos[n].dono != i or not jogo.veiculos[n].ocupa.is_empty(): return
-	_volante.erase(n); jogo.veiculo_para(n, x[1], i, t.orthonormalized())
+	_volante.erase(n); jogo.veiculo_para(n, x[1], i, l[0].garagem)
 
 @rpc("any_peer", "call_remote", "reliable")
 func pede_banco(...x: Array) -> void:
