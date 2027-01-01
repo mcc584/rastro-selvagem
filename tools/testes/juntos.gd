@@ -1,7 +1,10 @@
 extends SceneTree
+# A segunda metade (dois bandos no mesmo lugar, hora a hora e o ataque que acaba sem caçador) é o bandos.gd, que usa este arquivo.
 # teste sem tela: bichos não ficam um dentro do outro (calmo, fugindo, atacando, largando o ataque), nem do mesmo bando nem de bandos vizinhos; quem ataca acerta golpes e, ao largar, sai do lugar; ninguém dá salto e ninguém é empurrado de lado; quem larga o ataque porque o caçador entrou no carro ou caiu não passa por cima dele
 # cada corpo é uma cápsula deitada do tamanho do modelo; conta como "dentro" quando os eixos ficam a menos de 90% da soma dos raios
 const TETO := {"calmo": 0.3, "fugindo": 0.3, "atacando": 0.3, "largando": 0.3, "sem caçador": 0.3, "em volta do jogador": 2.0, "em volta de quem anda": 2.0, "outro bando": 0.3, "no mesmo lugar": 0.3, "outro bando no mesmo lugar": 0.2}      # % das medidas. "outro bando" junta todas as horas e situações; as quatro primeiras contam só o mesmo bando; em volta do jogador, os dois
+const NO_ATAQUE := ["atacando", "largando", "em volta do jogador", "em volta de quem anda"]      # o que só este teste mede; o que só o bandos.gd mede vem a seguir, e o resto os dois
+const EM_BANDOS := ["sem caçador", "no mesmo lugar", "outro bando no mesmo lugar"]
 const HORAS := [1.0, 5.0, 8.5, 12.0, 16.5, 20.0]      # além das 7h: em cada uma, os dois pares de bandos que mais se aproximam, parados e com um fugindo para cima do outro
 const LADO := 2.0      # m/s: passo de lado ou de ré de um animal. A medida é da posição, não de como o código a calcula; o código antigo passava disso em quase toda saída de ataque (2,4 sempre, até 7,6)
 const POR_ESPECIE := 2      # de quem só foge, os dois maiores bandos de cada espécie; de quem ataca, todos
@@ -10,6 +13,7 @@ const MOMENTOS := [-1.0, 0.0, 1.3]      # quando: segundos depois da primeira mo
 const LARGANDO := 120      # quantos, no mínimo, largam assim a menos de 12 m dele: com 40, zero por cima ainda sairia por sorte uma vez em oito
 var ok := 0
 var ruim := 0
+var segunda := false      # bandos.gd: a segunda metade, que roda ao mesmo tempo
 var a: Fauna
 var l: Land
 var cont := {}
@@ -157,7 +161,7 @@ func _go() -> void:
 	a = Fauna.new(); root.add_child(a); a.setup(l, f, c, 1234); a._r.seed = sem; a.posicionar(); a.ataque.connect(func(_j: int, _d: float, _b: Bicho) -> void: golpes += 1)
 	var ordem := range(a.bandos.size()); ordem.sort_custom(func(x: int, y: int) -> bool: var nx: int = a.bandos[x].m.size(); var ny: int = a.bandos[y].m.size(); return nx > ny or nx == ny and x < y)
 	var usados := {}; var nb := 0; var na := 0; var errou := []; var tot := 0
-	for bi: int in ordem:
+	for bi: int in ordem if not segunda else []:
 		var b: Bicho = a.bandos[bi].m[0]; var n: int = a.bandos[bi].m.size()
 		var peri := int(b.e.peri) >= 1
 		if n < 2 or not peri and int(usados.get(b.f.sp, 0)) >= POR_ESPECIE: continue
@@ -172,26 +176,28 @@ func _go() -> void:
 			mede("largando", 3.0, b.pos)
 		else: a.fugir(b, lado); mede("fugindo", 8.0, lado)
 	usados.clear()      # os dois maiores bandos de cada espécie que ataca, com o jogador andando: é quando mais se atropelam
-	for bi: int in ordem:
+	for bi: int in ordem if not segunda else []:
 		var b: Bicho = a.bandos[bi].m[0]
 		if int(b.e.peri) < 1 or a.bandos[bi].m.size() < 2 or int(usados.get(b.f.sp, 0)) >= POR_ESPECIE: continue
 		sorteio(500 + bi, sem); a.posicionar(); var p := espera(b)
 		if p == Vector3.INF: continue
 		usados[b.f.sp] = int(usados.get(b.f.sp, 0)) + 1; jogador(p); for m: Bicho in a.bandos[bi].m: m.presa = 1; m.golpes = 0; m.t_golpe = 0.0; a._est(m, Bicho.ATAQUE)
 		mede("andando", 14.0 if b.f.sp == "jacare" else 9.0, b.pos)
-	mesmo_lugar(ordem, sem)
-	for h: float in HORAS:
+	if segunda: mesmo_lugar(ordem, sem)
+	for h: float in HORAS if segunda else []:
 		sorteio(1000 + int(h * 10.0), sem); c.hora = h; a.posicionar()
 		for q: Array in vizinhos():
 			var b: Bicho = a.bandos[q[0]].m[0]; var o: Bicho = a.bandos[q[1]].m[0]; var u := (o.pos - b.pos).normalized(); jogador(b.pos + Vector3(60, 0, 0)); mede("calmo", 4.0, b.pos)
 			var de := b.pos - u * 40.0; jogador(de); a.fugir(b, de); mede("fugindo", 4.0, b.pos)
-	saida(bio, "no ataque", na); sem_cacador(bio, ordem, sem); saida(bio, "sem caçador", LARGANDO)
+	if segunda: saindo.clear(); largou = 0; presos = 0; soltos = 0; sem_cacador(bio, ordem, sem); saida(bio, "sem caçador", LARGANDO)
+	else: saida(bio, "no ataque", na)
 	for k: String in cont:
 		var v: Array = cont[k]; var pc := 100.0 * float(v[1]) / maxf(float(v[0]), 1.0); print("  %s %s: %.2f%% das medidas com um bicho dentro do outro (%d de %d) %s" % [bio, k, pc, v[1], v[0], v[2]])
 		ver(pc <= TETO[k], "%s: %.2f%% com um bicho dentro do outro (o limite é %.1f%%)" % [k, pc, TETO[k]])
 	var li := ""; for h: float in por_hora: li += "  %.1f h %.2f%%" % [h, 100.0 * por_hora[h][1] / por_hora[h][0]]
 	print("  %s outro bando por hora:%s; quem com quem %s" % [bio, li, pares])
-	for k: String in TETO: ver(cont.has(k) and cont[k][0] > 100, "%s: poucas medidas" % k)
-	ver(na > 0 and errou.is_empty(), "atacaram e não acertaram: %s" % [errou]); ver(tot >= na * 2, "poucos golpes: %d de %d bandos" % [tot, na])
+	for k: String in TETO: if not k in (NO_ATAQUE if segunda else EM_BANDOS): ver(cont.has(k) and cont[k][0] > 100, "%s: poucas medidas" % k)
+	if not segunda: ver(na > 0 and errou.is_empty(), "atacaram e não acertaram: %s" % [errou])
+	if not segunda: ver(tot >= na * 2, "poucos golpes: %d de %d bandos" % [tot, na])
 	ver(saltos == 0, "andou mais do que a velocidade deixa em %d quadros" % saltos); ver(fora == 0, "saiu do mapa em %d medidas" % fora)
 	print("bandos ", nb, " atacaram ", na, " golpes ", tot, " em %.0f s" % ((Time.get_ticks_msec() - t0) / 1000.0)); print("%d certos, %d errados" % [ok, ruim]); quit(1 if ruim else 0)

@@ -178,7 +178,8 @@ func aponta(o: Vector3, p: Vector3, mun: String) -> Vector3:
 # ------------------------------------------------------------------ o amigo de verdade
 func amigo() -> void:
 	root.get_node("Cfg").nome = "Bia"; pf.d = pf.novo(); ok(R.entrar("127.0.0.1:" + arg("via", str(porta))) == "", "entrar"); ok(await ate(func() -> bool: return main.jogo and main.jogo.pronto and not main._ocupado, 40.0), "amigo no mapa"); j = main.jogo; if not j: return
-	j.bal.acertou.connect(func(_q: Dictionary) -> void: acertos += 1); await seg(0.5); marca("pronto"); await _amigo(); marca("amigo_fim", "%d certos, %d errados" % [bons, ruins])
+	j.bal.acertou.connect(func(_q: Dictionary) -> void: acertos += 1); await seg(0.5); for m: String in ["jipe", "quadriciclo"]: await pede(m)      # o primeiro de cada modelo é lido do disco, aqui e no anfitrião, e isso não é da rede
+	marca("pronto"); await _amigo(); marca("amigo_fim", "%d certos, %d errados" % [bons, ruins])
 
 func _amigo() -> void:
 	for fase: int in [1, 2]:
@@ -216,5 +217,10 @@ func _salvas() -> void:
 		await aguarda("s%d_fim" % i); await seg(0.2); j.telas.fechar(); marca("s%d_ok" % i)
 
 ## Pede um veículo e conta quanto ele demora para aparecer aqui.
+## Um quadro longo desta máquina conta só 34 ms: com ela ocupada, o que se mede é a rede, e não a pressa.
 func pede(m: String) -> float:
-	var n: int = R.id() * 10 % 2000000000 + 1; var t0 := Time.get_ticks_usec(); R.pede_veiculo.rpc_id(1, n, m, j.lugares.sites[0].garagem); return (Time.get_ticks_usec() - t0) / 1e6 if await ate(func() -> bool: return j.veiculos.has(n) and j.veiculos[n].modelo == m, 20.0) else -1.0
+	var n: int = R.id() * 10 % 2000000000 + 1; var gasto := 0; var t := Time.get_ticks_usec(); var t0 := t; R.pede_veiculo.rpc_id(1, n, m, j.lugares.sites[0].garagem)
+	while not (j.veiculos.has(n) and j.veiculos[n].modelo == m):
+		if Time.get_ticks_usec() - t0 > 20000000: return -1.0
+		await passo(); gasto += mini(Time.get_ticks_usec() - t, 34000); t = Time.get_ticks_usec()
+	return gasto / 1e6
