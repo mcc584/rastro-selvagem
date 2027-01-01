@@ -3,11 +3,24 @@ extends MultiplayerPeerExtension
 ## A porta da sala, só no anfitrião: faz o mesmo que o ENetMultiplayerPeer, mas confere quem bate antes de aceitar a conexão.
 ## Quem entra continua com o ENetMultiplayerPeer, então os jogos de versões antigas entram do mesmo jeito.
 
+signal abusou(id: int)                # mandou muita coisa que nem o motor entende: quem ouve desliga
+const RUINS := 30                     # mensagens sem sentido em um segundo que já são abuso. Quem joga direito não manda nenhuma
+const MAIOR := 1024                   # bytes: de um amigo, a maior mensagem medida tem 210, e uma frase na conversa não passa de 600
 const POR_QUADRO := 2000              # acontecimentos lidos por quadro; o resto fica para o próximo
 const REL := MultiplayerPeer.TRANSFER_MODE_RELIABLE
 const LIVRE := MultiplayerPeer.TRANSFER_MODE_UNRELIABLE
 const ORDEM := MultiplayerPeer.TRANSFER_MODE_UNRELIABLE_ORDERED
 const PRAZO := 1                      # ms para quem foi recusado confirmar
+
+## O motor só reclama no registro, sem dizer de quem era a mensagem. Como ele lê uma por vez, é de quem mandou a que acabou de ser entregue.
+class Ouvido extends Logger:
+	var lendo := 0                       # de quem é a mensagem que o motor está lendo agora
+	var conta := {}                      # id -> quantas sem sentido neste segundo
+	func _log_error(_f: String, onde: String, _linha: int, _cod: String, _porque: String, _ed: bool, _tipo: int, _p: Array[ScriptBacktrace]) -> void:
+		if lendo and onde.contains("multiplayer") and OS.get_thread_caller_id() == OS.get_main_thread_id(): ruim(lendo)
+	func _log_message(_m: String, erro: bool) -> void:
+		if erro and lendo and OS.get_thread_caller_id() == OS.get_main_thread_id(): ruim(lendo)
+	func ruim(i: int) -> void: conta[i] = int(conta.get(i, 0)) + 1
 
 var host := ENetConnection.new()
 var fechando := false                 # a caçada acabou: quem bater agora é desligado e fica sabendo
@@ -17,10 +30,14 @@ var _viva := false
 var _alvo := 0
 var _modo := REL
 var _canal := 0
+var _ouvido := Ouvido.new()
+var _segundo := 0
 
 func create_server(porta: int, n: int) -> Error:
 	if _viva: return ERR_ALREADY_IN_USE
-	var e := host.create_host_bound("*", porta, n); _viva = e == OK; return e
+	var e := host.create_host_bound("*", porta, n); _viva = e == OK
+	if _viva: OS.add_logger(_ouvido)
+	return e
 
 func get_peer(i: int) -> ENetPacketPeer: return _pares.get(i)
 
@@ -37,7 +54,13 @@ func _bateu(q: ENetPacketPeer, i: int) -> void:
 	if i < 2 or i > 0x7fffffff or _pares.has(i): solta(q); return
 	q.set_meta("id", i); _pares[i] = q; peer_connected.emit(i)
 
+## Quem passou do limite: o resto do que mandou nem é lido.
+func _corta() -> void:
+	var i := _ouvido.lendo; _ouvido.lendo = 0
+	if i and int(_ouvido.conta.get(i, 0)) >= RUINS: _fila = _fila.filter(func(m: Array) -> bool: return m[1] != i); abusou.emit.call_deferred(i)
+
 func _poll() -> void:
+	if Time.get_ticks_msec() - _segundo >= 1000: _segundo = Time.get_ticks_msec(); _ouvido.conta.clear()
 	for k in POR_QUADRO:
 		if not _viva: return
 		var e: Array = host.service(0); var q: ENetPacketPeer = e[1]
@@ -48,7 +71,11 @@ func _poll() -> void:
 			ENetConnection.EVENT_DISCONNECT: if dele: larga(i)
 			ENetConnection.EVENT_RECEIVE:
 				var f := q.get_packet_flags(); var b := q.get_packet()
-				if dele and not b.is_empty(): _fila.append([b, i, e[3], REL if f & ENetPacketPeer.FLAG_RELIABLE else (LIVRE if f & ENetPacketPeer.FLAG_UNSEQUENCED else ORDEM)])
+				if not dele or b.is_empty() or int(_ouvido.conta.get(i, 0)) >= RUINS: continue
+				if b.size() > MAIOR:
+					_ouvido.ruim(i); if _ouvido.conta[i] == RUINS: abusou.emit.call_deferred(i)
+					continue
+				_fila.append([b, i, e[3], REL if f & ENetPacketPeer.FLAG_RELIABLE else (LIVRE if f & ENetPacketPeer.FLAG_UNSEQUENCED else ORDEM)])
 
 ## Os canais 0 e 1 são do motor, para o que vai com e sem garantia; os do jogo começam no 2.
 func _put_packet_script(b: PackedByteArray) -> Error:
@@ -59,8 +86,10 @@ func _put_packet_script(b: PackedByteArray) -> Error:
 		var q: ENetPacketPeer = _pares.get(i); if i != -_alvo and q and q.get_state() == ENetPacketPeer.STATE_CONNECTED: q.send(c, b, f)      # quem acabou de cair ainda pode estar na lista
 	host.flush(); return OK
 
-func _get_packet_script() -> PackedByteArray: return _fila.pop_front()[0] if _fila else PackedByteArray()
-func _get_available_packet_count() -> int: return _fila.size()
+func _get_packet_script() -> PackedByteArray:
+	if _fila.is_empty(): return PackedByteArray()
+	var m: Array = _fila.pop_front(); _ouvido.lendo = m[1]; return m[0]
+func _get_available_packet_count() -> int: _corta(); return _fila.size()      # o motor pergunta antes de cada mensagem e depois da última
 func _get_packet_peer() -> int: return _fila[0][1] if _fila else 0
 func _get_packet_channel() -> int: return maxi(_fila[0][2] - 1, 0) if _fila else 0
 func _get_packet_mode() -> MultiplayerPeer.TransferMode: return _fila[0][3] if _fila else REL
@@ -81,5 +110,5 @@ func _disconnect_peer(i: int, forca: bool) -> void:
 
 func _close() -> void:
 	if not _viva: return
-	_viva = false; for q: ENetPacketPeer in _pares.values(): if q.get_state() == ENetPacketPeer.STATE_CONNECTED: q.peer_disconnect_now()
+	_viva = false; OS.remove_logger(_ouvido); for q: ENetPacketPeer in _pares.values(): if q.get_state() == ENetPacketPeer.STATE_CONNECTED: q.peer_disconnect_now()
 	host.flush(); host.destroy(); _pares.clear(); _fila.clear()

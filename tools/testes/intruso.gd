@@ -4,7 +4,7 @@ extends "base.gd"
 ## Porta e pasta próprias por mapa: roda junto com o teste de rede (mp.gd). Precisa falhar no rede.gd da 1.1.0.
 const MAPAS := ["serra", "pantanal", "savana"]
 const MENSAGENS := [["_ping", 1, false], ["_pong", 1, false], ["_meu_ping", 1, false], ["_oi", 2, true], ["_recusa", 1, true], ["_sala", 2, true], ["_lista", 1, true], ["_cheguei", 0, true], ["_estou_aqui", 0, true], ["_mundo", 4, true], ["eu_estou", 1, false], ["bichos", 1, false], ["bicho_evento", 1, true], ["tempo", 3, true], ["pulou", 3, true], ["tiro", 8, true], ["feriu", 6, true], ["golpe", 3, true], ["pede_colheita", 2, true], ["colheita", 1, true], ["chamariz", 3, true], ["som_em", 2, true], ["obra", 3, true], ["veiculo", 1, false], ["veiculo_novo", 4, true], ["pede_veiculo", 3, true], ["pede_banco", 2, true], ["banco", 3, true], ["assumir_veiculo", 1, true], ["desvira", 1, true], ["_fala", 1, true], ["fala_sistema", 1, true]]      # todas as de rede.gd: nome, quantos valores, entrega garantida
-var RUINS := [null, true, 7, -1, 1 << 62, NAN, INF, -1e308, "", "x".repeat(4000), Vector3(NAN, 0, 0), Vector3(INF, INF, INF), Vector3(1e30, 0, 0), Transform3D(Basis(), Vector3(NAN, 0, 0)), Quaternion(0, 0, 0, 0), PackedByteArray(), [], [[]], [null, NAN, "x"], {}, {"sp": 3, "f": [], "nome": [], "roupa": "x"}, {NAN: NAN}]
+var RUINS := [null, true, 7, -1, 1 << 62, NAN, INF, -1e308, "", "x".repeat(100), Vector3(NAN, 0, 0), Vector3(INF, INF, INF), Vector3(1e30, 0, 0), Transform3D(Basis(), Vector3(NAN, 0, 0)), Quaternion(0, 0, 0, 0), PackedByteArray(), [], [[]], [null, NAN, "x"], {}, {"sp": 3, "f": [], "nome": [], "roupa": "x"}, {NAN: NAN}]
 var pf: Node
 var R: Node
 var D := ""
@@ -63,11 +63,11 @@ func roda() -> void:
 # ------------------------------------------------------------------ o anfitrião de verdade, atacado
 func anfitriao(m: String) -> void:
 	if not await abre(m, 9.0): ok(false, "mapa não abriu"); return
-	var p := PortaSala.new(); ok(p.create_server(porta, 7) == OK, "abrir a sala na porta %d" % porta); root.multiplayer.multiplayer_peer = p; R.online = true; R.jogadores = {1: R._eu()}; R.sala = {"bioma": m, "semente": j.semente}; R._chegaram[1] = true
+	var p := PortaSala.new(); ok(p.create_server(porta, 7) == OK, "abrir a sala na porta %d" % porta); p.abusou.connect(R._desliga); root.multiplayer.multiplayer_peer = p; R.online = true; R.jogadores = {1: R._eu()}; R.sala = {"bioma": m, "semente": j.semente}; R._chegaram[1] = true
 	var pid := OS.create_process(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"), "-s", ProjectSettings.globalize_path(get_script().resource_path), "--", "--janela", "--teste", "--perfil=ci_intruso_%s_amigo" % m, "--papel=amigo", "--mapa=" + m])
 	ok(await ate(func() -> bool: return j.bonecos.size() == 1 and FileAccess.file_exists(D + "pronto"), 40.0), "o amigo entrou"); if j.bonecos.is_empty(): OS.kill(pid); return
 	var am: int = j.bonecos.keys()[0]; sem_erro("entrada do amigo")
-	await estranho(am); await recem(am); await exagero(am); await aceito(am); await jogo_direito(am)
+	await estranho(am); await recem(am); await exagero(am); await sem_sentido(am); await aceito(am); await jogo_direito(am)
 	marca("acabou"); ok(await ate(func() -> bool: return FileAccess.file_exists(D + "amigo_fim"), 25.0), "o amigo terminou"); print("amigo: ", FileAccess.get_file_as_string(D + "amigo_fim")); ok(FileAccess.get_file_as_string(D + "amigo_fim").contains(" 0 errados"), "o amigo não teve erro"); await ate(func() -> bool: return not OS.is_process_running(pid), 6.0)
 	if OS.is_process_running(pid): OS.kill(pid)
 	sem_erro("fim"); R.sair()
@@ -124,6 +124,24 @@ func exagero(am: int) -> void:
 	d.manda("feriu", [al.id, al.ger, {"orgaos": {"cerebro": 1}, "hemo": 0.003, "morte": true}, "3006_sp", 20.0, p]); ok(await ate(func() -> bool: return al.morto(), 3.0), "o tiro certo derruba"); print("exagero em %s: %.3f de dano em cinco tiros de .22; quem derrubou fez %.3f; dono certo %s" % [al.f.sp, fez, al.danos.get(k, 0.0), al.dono == k]); ok(al.dono == k, "o animal ficou com quem exagerou")
 	f.fecha(); d.fecha(); await ate(func() -> bool: return R.jogadores.size() == 2, 5.0); sem_erro("exagero")
 
+## Alguém da sala manda bytes que nem chegam a ser uma mensagem do jogo. Uns poucos não desligam ninguém; insistindo, ele sai, e o registro do anfitrião não enche.
+func sem_sentido(am: int) -> void:
+	for quantos: int in [10, 1000]:
+		var f := await conecta("bytes", am); var i: int = f.m.get_unique_id(); f.manda("_oi", [1, {"nome": "Bytes"}]); f.manda("_cheguei", []); await ate(func() -> bool: return R.jogadores.has(i), 3.0)
+		var r := RandomNumberGenerator.new(); r.seed = quantos; ouve.n = 0; ouve.tipos.clear(); var p: MultiplayerPeer = f.m.multiplayer_peer; var t0 := Time.get_ticks_msec(); var pior := 0
+		for k in quantos:
+			if p.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED: break
+			var b := PackedByteArray(); for n in r.randi_range(1, 40): b.append(r.randi() % 256)
+			b[0] = [0, 1, 2, 4, 5, 6, 0x40][k % 7]; p.set_target_peer(1); p.transfer_channel = 0; p.transfer_mode = MultiplayerPeer.TRANSFER_MODE_RELIABLE; p.put_packet(b)
+			if k % 50 == 49: var t := Time.get_ticks_usec(); await passo(); pior = maxi(pior, Time.get_ticks_usec() - t)
+		await seg(0.8); var saiu: bool = not R.jogadores.has(i); print("%d pacotes sem sentido: %d linhas no registro, %s, pior quadro %d ms, %s" % [quantos, ouve.n, "desligado" if saiu else "continua na sala", pior / 1000, str(ouve.tipos.keys().slice(0, 3)).left(200)])
+		ok(saiu == (quantos > 10), "%d pacotes sem sentido: %s" % [quantos, "foi desligado" if saiu else "continua na sala"]); ok(ouve.n <= 60, "%d pacotes sem sentido deixaram %d linhas no registro" % [quantos, ouve.n]); ok(R.jogadores.has(am) and j.bonecos.has(am), "o amigo continua na sala")
+		ouve.n = 0; ouve.tipos.clear(); f.fecha(); await ate(func() -> bool: return R.jogadores.size() == 2, 5.0); sem_erro("depois dos pacotes sem sentido")
+	# mensagem bem maior que qualquer uma do jogo: nem é lida; insistindo, sai
+	var g := await conecta("grande", am); var q: int = g.m.get_unique_id(); g.manda("_oi", [1, {"nome": "Grande"}]); await ate(func() -> bool: return R.jogadores.has(q), 3.0); falas.clear(); g.manda("_fala", ["y".repeat(5000)]); g.manda("_fala", ["curta"]); await seg(0.4)
+	ok(falas.size() == 1 and falas[0][1] == "curta" and R.jogadores.has(q), "mensagem grande demais: ouvi %d falas" % falas.size()); for k in 40: g.manda("_fala", ["y".repeat(5000)])
+	ok(await ate(func() -> bool: return not R.jogadores.has(q), 2.0), "quem insiste em mensagem grande continua na sala"); g.fecha(); await ate(func() -> bool: return R.jogadores.size() == 2, 5.0); sem_erro("mensagem grande demais")
+
 ## Tudo o que alguém manda para entrar e, no mesmo quadro, a ferida.
 func fere_ao_chegar(f: Fio, al: RefCounted, hemo: float) -> void:
 	var p: Vector3 = al.pos + Vector3(20, 0, 0); var o := PackedByteArray(); o.resize(32); o.encode_float(0, p.x); o.encode_float(4, p.y); o.encode_float(8, p.z); o.encode_u8(22, 2)
@@ -138,7 +156,7 @@ func aceito(am: int) -> void:
 	var f := await conecta("abusado", am); var i: int = f.m.get_unique_id()
 	for v: Variant in RUINS: f.manda("_oi", [v, v]); f.manda("_oi", [1, v] if not v is Dictionary else [v, v])
 	await seg(0.6); ok(not R.jogadores.has(i), "apresentação sem sentido foi aceita"); sem_erro("apresentação ruim"); f.fecha(); await seg(0.2)
-	f = await conecta("aceito", am); i = f.m.get_unique_id(); f.manda("_oi", [1, {"nome": "N".repeat(100000), "roupa": {"chapeu": 99, "cor": NAN, "lenco": []}, "nivel": 1e300, "ping": -4}]); await seg(0.5); ok(R.jogadores.has(i), "quem se apresenta entra"); ok(str(R.jogadores.get(i, {}).get("nome", "")).length() == 18, "nome cortado"); f.manda("_cheguei", []); await seg(0.5); ok(j.bonecos.has(i), "o aceito aparece")
+	f = await conecta("aceito", am); i = f.m.get_unique_id(); f.manda("_oi", [1, {"nome": "N".repeat(700), "roupa": {"chapeu": 99, "cor": NAN, "lenco": []}, "nivel": 1e300, "ping": -4}]); await seg(0.5); ok(R.jogadores.has(i), "quem se apresenta entra"); ok(str(R.jogadores.get(i, {}).get("nome", "")).length() == 18, "nome cortado"); f.manda("_cheguei", []); await seg(0.5); ok(j.bonecos.has(i), "o aceito aparece")
 	var bom: Array = plausivel(i, vivo_perto()); f.manda("eu_estou", bom[2][1]); await seg(0.2); var din := int(pf.d.dinheiro); var bar: int = j.lugares.barracas.size(); sem_erro("aceito entrou")
 	for q: Array in MENSAGENS: for v: Variant in RUINS: lixo(f, q, v, am)
 	for q: Array in bom:
@@ -146,7 +164,7 @@ func aceito(am: int) -> void:
 			for v: Variant in RUINS: if typeof(v) != typeof(q[1][k]) or q[0] not in ["_fala", "eu_estou", "pede_colheita", "feriu"]: var x: Array = q[1].duplicate(); x[k] = v; f.manda(q[0], x); f.manda(q[0], x, am)
 	await seg(1.5); ok(int(pf.d.dinheiro) == din, "dinheiro mudou"); ok(is_finite(j.ceu.hora) and is_finite(j.eu.saude), "hora ou saúde sem valor"); ok(j.eu.global_position.is_finite(), "posição sem valor"); ok(R.jogadores.has(i), "valor ruim uma vez não desliga ninguém"); ok(j.lugares.barracas.size() <= bar + 25, "barracas demais: %d" % j.lugares.barracas.size()); sem_erro("aceito, valores ruins")
 	# mil por segundo, de cada tipo que ele poderia mandar: o jogo continua andando e, com a insistência, ele é desligado
-	var al := vivo_perto(); var cheio: Array = plausivel(i, al); cheio[5][1][2] = {"orgaos": {"coluna": 1}, "hemo": 0.0, "morte": false}; cheio[3][1] = ["g".repeat(20000)]; cheio[4][1][2] = "12_chumbo"; cheio[4][1][3] = "taquari"; var t0 := Time.get_ticks_msec(); var pior := 0; var n := 0
+	var al := vivo_perto(); var cheio: Array = plausivel(i, al); cheio[5][1][2] = {"orgaos": {"coluna": 1}, "hemo": 0.0, "morte": false}; cheio[3][1] = ["g".repeat(900)]; cheio[4][1][2] = "12_chumbo"; cheio[4][1][3] = "taquari"; var t0 := Time.get_ticks_msec(); var pior := 0; var n := 0
 	while Time.get_ticks_msec() - t0 < 9000 and R.jogadores.has(i):
 		var a := Time.get_ticks_usec()
 		for k in 17: for q: int in [3, 4, 5, 6, 7]: f.manda(cheio[q][0], cheio[q][1]); n += 1

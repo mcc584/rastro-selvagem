@@ -87,6 +87,7 @@ func hospedar(bioma: String, semente: int) -> String:
 	sair(); if _adeus and _adeus.get_unique_id() == 1: _adeus.close()      # a sala anterior ainda segura a porta
 	var p := PortaSala.new()
 	if p.create_server(PORTA, MAX - 1 + NA_PORTA) != OK: return "Não consegui abrir a porta %d (UDP). Já existe uma sala aberta neste computador?" % PORTA
+	var esta := p.get_instance_id(); p.abusou.connect(func(i: int) -> void: if multiplayer.multiplayer_peer.get_instance_id() == esta: _desliga(i))
 	multiplayer.multiplayer_peer = p; online = true; jogadores = {1: _eu()}; sala = {"bioma": bioma, "semente": semente}; _farol = PacketPeerUDP.new(); _farol.set_broadcast_enabled(true); _farol.set_dest_address("255.255.255.255", PORTA_LAN); upnp = "abrindo"; _vez += 1; _fios[_vez] = Thread.new(); _fios[_vez].start(_abrir_porta.bind(_vez)); if jogo and is_instance_valid(jogo) and jogo.pronto: _chegaram[1] = true
 	mudou.emit(); return ""
 
