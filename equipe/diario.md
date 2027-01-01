@@ -125,3 +125,6 @@
   - `seguranca` aprovou e pediu três acertos pequenos, feitos e testados antes do segundo portão; eles não tiveram segunda leitura.
   - Partidas com a 1.1.2: certas, menos as obras guardadas do amigo, que a 1.1.2 ainda não mostra (T-0014).
   - Nenhuma recusa do portão. Não verificado: nada foi visto na tela, nem no Windows.
+- 2027-01-01, rodada das 19:37 UTC, feita pela sessão da equipe sem chamar agentes. O jogo não mudou e o portão não rodou.
+  - Vigia: 26 testes passaram, nenhum problema; o do GitHub passou.
+  - T-0044: analisada e não começada. O ganho é pequeno e há risco de recusar tiro honesto; espera a decisão do dono.

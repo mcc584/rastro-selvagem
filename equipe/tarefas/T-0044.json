@@ -9,7 +9,7 @@
 	"origem": "equipe",
 	"chave": "ligar-cada-ferida-de-um-amigo-a-um-tiro-que-ele-deu",
 	"criada": "2026-12-31T13:58:58Z",
-	"atualizada": "2026-12-31T13:58:58Z",
+	"atualizada": "2027-01-01T19:39:58Z",
 	"status": "PENDENTE",
 	"pulso": null,
 	"agente_id": null,
@@ -23,6 +23,11 @@
 			"quando": "2026-12-31T13:58:58Z",
 			"por": "equipe",
 			"oque": "criada"
+		},
+		{
+			"quando": "2027-01-01T19:39:58Z",
+			"por": "equipe",
+			"oque": "Analisada em 2027-01-01, não começada; a equipe recomenda não fazer. Quem altera o próprio jogo também pode avisar o tiro, então a conferência não o impede, e a T-0017 já limita cada ferida ao que a munição faz. Em troca, um aviso de tiro ignorado pelo limite de envio ou pela posição atrasada faria o anfitrião recusar ferida honesta. Espera a decisão do dono: encerrar ou fazer assim mesmo."
 		}
 	]
 }
