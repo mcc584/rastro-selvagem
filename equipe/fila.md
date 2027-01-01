@@ -2,8 +2,10 @@
 
 Gerada por `node tools/equipe/fila.mjs`; não edite aqui. Cada tarefa inteira está em `equipe/tarefas/`. O passo a passo da rodada está em `.claude/skills/rodada/SKILL.md`.
 
-## PENDENTE
+## EM EXECUÇÃO
 - **T-0020** O teste de três jogadores falha por pressa quando a internet imitada é ruim (baixa, `rede`)
+
+## PENDENTE
 - **T-0044** Ligar cada ferida de um amigo a um tiro que ele deu (baixa, `rede`)
 
 ## CONCLUÍDA (46)

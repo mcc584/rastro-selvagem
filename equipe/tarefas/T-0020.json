@@ -5,13 +5,15 @@
 	"prioridade": "BAIXA",
 	"agente": "rede",
 	"depende": [],
-	"reserva": [],
+	"reserva": [
+		"tools/testes/mp.gd"
+	],
 	"origem": "rede",
 	"chave": "o-teste-de-tres-jogadores-falha-por-pressa-quando-a-internet-imitada-e-ruim",
 	"criada": "2026-12-24T14:58:57Z",
-	"atualizada": "2026-12-24T14:58:57Z",
-	"status": "PENDENTE",
-	"pulso": null,
+	"atualizada": "2027-01-01T13:37:54Z",
+	"status": "EM EXECUÇÃO",
+	"pulso": "2027-01-01T13:39:31Z",
 	"agente_id": null,
 	"arquivos": [],
 	"resultado": "",
@@ -23,6 +25,11 @@
 			"quando": "2026-12-24T14:58:57Z",
 			"por": "rede",
 			"oque": "criada"
+		},
+		{
+			"quando": "2027-01-01T13:37:54Z",
+			"por": "rede",
+			"oque": "PENDENTE → EM EXECUÇÃO"
 		}
 	]
 }
